@@ -17,13 +17,33 @@ import {
     type Connection,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
+import StartNode from './components/StartNode.tsx';
 
+const nodeTypes = {
+    startNode: StartNode,
+};
 
 const initialNodes = [
-    {id: 'n1', position: {x: 0, y: 0}, data: {label: 'Start'}},
-    {id: 'n2', position: {x: 0, y: 100}, data: {label: 'End'}},
+    {
+        id: 'start',
+        type: 'startNode',
+        position: {x: 0, y: 0},
+        data: {label: 'Start'},
+    },
+    {
+        id: 'genericPhase',
+        type: 'default',
+        position: {x: 0, y: 150},
+        data: {label: 'Generic Phase'},
+    },
+    {
+        id: 'end',
+        type: 'output',
+        position: {x: 0, y: 300},
+        data: {label: 'End'}
+    }
 ];
-const initialEdges = [{id: 'n1-n2', source: 'n1', target: 'n2'}];
+const initialEdges = [{id: 'start-end', source: 'start', target: 'end'}];
 
 const defaultEdgeOptions = {
     type: 'floating',
@@ -70,6 +90,7 @@ const VisualProgrammingUI = ()=>  {
                 defaultEdgeOptions={defaultEdgeOptions}
                 onNodesChange={onNodesChange}
                 onEdgesChange={onEdgesChange}
+                nodeTypes={nodeTypes}
                 snapToGrid
                 onReconnect={onReconnect}
                 onReconnectStart={onReconnectStart}
