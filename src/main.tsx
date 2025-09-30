@@ -1,10 +1,12 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
-import App from './VisualProgrammingUI/VisProgUI.tsx'
+import App from './App.tsx'
+import VisualProgrammingUI from "./VisualProgrammingUI/VisProgUI.tsx";
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />
+      <VisualProgrammingUI />
   </StrictMode>,
 )
