@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import reactLogo from '../../assets/react.svg'
 import viteLogo from '../../assets/vite.svg'
+import pepperLogo from '../../assets/pepper transp2 small.svg'
 import style from './Home.module.css'
 import Counter from '../../components/components.tsx'
 
@@ -12,6 +13,12 @@ function Home() {
   return (
     <>
       <div>
+        <div className = "logoPepperScaling">
+          <a href="https://git.science.uu.nl/ics/sp/2025/n25b" target="_blank">
+            <img src={pepperLogo} className="logopepper" alt="Pepper logo" />
+          </a>
+        </div>
+        
         <a href="https://vite.dev" target="_blank">
           <img src={viteLogo} className="logo" alt="Vite logo" />
         </a>
