@@ -33,10 +33,34 @@
   }
 }
 
-.card {
-  padding: 2em;
+
+
+button.reset {
+  background-color: crimson;
+  color: white;
+}
+button.reset:hover {
+  background-color: darkred;
 }
 
-.read-the-docs {
-  color: #888;
+button.movePage {
+  position: fixed;          /* Position the button relative to the viewport (screen),
+                               not inside its parent. It stays in place even when you scroll. */
+
+  top: 50%;                 /* Place the button halfway down from the top of the screen. */
+                   /* Stick the button to the left edge of the screen. */
+  border: 3px solid black;
+  outline: 1px solid white;
+  transform: translateY(-50%); 
+  background-color: aquamarine;
+  color: white;
+}
+button.movePage.left{
+  left: 5%;
+}
+button.movePage.right{
+  right: 5%;
+}
+button.movePage:hover{
+  background-color: rgb(0, 176, 176);
 }
