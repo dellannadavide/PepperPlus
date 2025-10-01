@@ -2,7 +2,6 @@ import {Handle, NodeToolbar, Position, useReactFlow} from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import '../VisProgUI.css';
 
-
 // Datatypes for NodeTypes
 
 type defaultNodeData = {
@@ -16,7 +15,6 @@ type phaseNodeData = defaultNodeData & {
 };
 
 export type nodeData = defaultNodeData | startNodeData | phaseNodeData | endNodeData;
-
 
 // Node Toolbar definition
 
