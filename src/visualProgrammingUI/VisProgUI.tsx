@@ -17,7 +17,7 @@ import {
     type Connection,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import StartNode from './components/StartNode.tsx';
+import StartNode from "./components/NodeDefinitions.tsx";
 
 const nodeTypes = {
     startNode: StartNode,
@@ -28,7 +28,7 @@ const initialNodes = [
         id: 'start',
         type: 'startNode',
         position: {x: 0, y: 0},
-        data: {label: 'Start'},
+        data: {label: 'start'}
     },
     {
         id: 'genericPhase',
