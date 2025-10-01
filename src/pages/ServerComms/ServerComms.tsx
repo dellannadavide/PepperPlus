@@ -1,15 +1,12 @@
-import { useState, useEffect } from 'react'
-import { Link } from 'react-router'
-//import Counter from '../../components/components.tsx'
+import { useState, useEffect, useRef } from 'react'
 
-
-//this is your css file where you can style your buttons and such
-//you can still use css parts from App.css, but also overwrite them
-
-function ServerComms() {
+export default function ServerComms() {
   const [message, setMessage] = useState('');
-  const [sseMessage, setSseMessage] = useState('');
-  const [spoken, setSpoken] = useState<string>("");
+
+  const [listening, setListening] = useState(false);
+  const [conversation, setConversation] = useState<{"role": "user" | "assistant", "content": string}[]>([])
+  const conversationRef = useRef<HTMLDivElement | null>(null);
+  const [conversationIndex, setConversationIndex] = useState(0);
 
   const sendMessage = async () => {
     try {
@@ -31,22 +28,31 @@ function ServerComms() {
     const eventSource = new EventSource("http://localhost:8000/sse");
 
     eventSource.onmessage = (event) => {
-      setSseMessage(event.data);
-
       try {
           const data = JSON.parse(event.data);
-          if (data.speech) setSpoken(data.speech);
-      } catch {}
+          if ("voice_active" in data) setListening(data.voice_active);
+          if ("speech" in data) setConversation(conversation => [...conversation, {"role": "user", "content": data.speech}]);
+          if ("llm_response" in data) setConversation(conversation => [...conversation, {"role": "assistant", "content": data.llm_response}]);
+      } catch {
+          console.log("Unparsable SSE message:", event.data);
+      }
     };
 
     return () => {
       eventSource.close();
     };
-  }, []);
+  }, [conversationIndex]);
+
+  useEffect(() => {
+    if (!conversationRef || !conversationRef.current) return;
+    conversationRef.current.scrollTop = conversationRef.current.scrollHeight;
+  }, [conversation]);
 
   return (
-    <div className="App">
-      <div>
+    <div>
+      <h1>Robot interaction</h1>
+      <h2>Force robot speech</h2>
+      <div className={"flex-row gap-md justify-center"}>
         <input
           type="text"
           value={message}
@@ -54,27 +60,35 @@ function ServerComms() {
           onKeyDown={(e) => e.key === "Enter" && sendMessage().then(() => setMessage(""))}
           placeholder="Enter a message"
         />
-        <button onClick={sendMessage}>Send Message to Backend</button>
+        <button onClick={sendMessage}>Speak</button>
       </div>
-      <div>
-        <h2>Message from Server (SSE):</h2>
-        <p>{sseMessage}</p>
-      </div>
-      <div>
-        <h2>Spoken text (SSE):</h2>
-        <p>{spoken}</p>
-      </div>
-      <div>
-        <Link to = {"/"}> {/* here you link to the homepage, in App.tsx you can link new pages */}
-          <button className= 'movePage left' onClick={() :void => {}}>
-            Page {'<'}-- Go Home
-          </button>
-        </Link>
+      <div className={"flex-col gap-lg"}>
+        <h2>Conversation</h2>
+        <p>Listening {listening ? "🟢" : "🔴"}</p>
+        <div style={{ maxHeight: "200px", maxWidth: "600px", overflowY: "auto"}} ref={conversationRef}>
+          {conversation.map((item) => (
+            <p
+              style={{
+                  backgroundColor: item["role"] == "user"
+                      ? "color-mix(in oklab, canvas, blue 20%)"
+                      : "color-mix(in oklab, canvas, gray 20%)",
+                  whiteSpace: "pre-line",
+              }}
+              className={"round-md padding-md"}
+            >{item["content"]}</p>
+          ))}
+        </div>
+        <div className={"flex-row gap-md justify-center"}>
+          <button onClick={() => {
+              setConversationIndex((conversationIndex) => conversationIndex + 1)
+              setConversation([])
+          }}>Reset</button>
+          <button onClick={() => {
+              setConversationIndex((conversationIndex) => conversationIndex == -1 ? 0 : -1)
+              setConversation([])
+          }}>{conversationIndex == -1 ? "Start" : "Stop"}</button>
+        </div>
       </div>
     </div>
-    
-    
   );
 }
-
-export default ServerComms

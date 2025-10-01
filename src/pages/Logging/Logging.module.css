@@ -1,0 +1,17 @@
+.DivToScroll{
+    background-color: color-mix(in srgb, canvas, #000 5%);
+    border: 1px solid color-mix(in srgb, canvas, #000 15%);
+    border-radius: 4px 0 4px 0;
+    color: #3B3C3E;
+    font-size: 12px;
+    font-weight: bold;
+    left: -1px;
+    padding: 10px 7px 5px;
+}
+
+.DivWithScroll{
+    height:50vh;
+    width:100vh;
+    overflow:scroll;
+    overflow-x:hidden;
+}

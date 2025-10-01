@@ -5,18 +5,6 @@
   text-align: center;
 }
 
-.logo {
-  height: 6em;
-  padding: 1.5em;
-  will-change: filter;
-  transition: filter 300ms;
-}
-.logo:hover {
-  filter: drop-shadow(0 0 2em #646cffaa);
-}
-.logo.react:hover {
-  filter: drop-shadow(0 0 2em #61dafbaa);
-}
 
 
 .logopepper {
@@ -32,26 +20,20 @@
   filter: drop-shadow(0 0 10em #4eff14aa);
 }
 
-@keyframes logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-
 @keyframes logo-pepper-spin {
-  from {
-    transform: rotate(-20deg);
+  0% {
+    transform: rotate(0);
   }
-  to {
+  25% {
     transform: rotate(20deg);
   }
+  75% {
+    transform: rotate(-20deg);
+  }
+  100% {
+    transform: rotate(0);
+  }
 }
-
-
 
 @keyframes logo-pepper-scale {
   from {
@@ -63,19 +45,13 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  a:nth-of-type(2) .logo {
-    animation: logo-spin infinite 20s linear;
+  .logopepper:hover {
+    animation: logo-pepper-spin infinite 1s linear;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .logopepper {
-    animation: logo-pepper-spin infinite 1s linear alternate;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .logoPepperScaling {
+  .logoPepperScaling:hover {
     animation: logo-pepper-scale infinite 1s linear alternate;
   }
 }
@@ -112,4 +88,65 @@ button.movePage.right{
 }
 button.movePage:hover{
   background-color: rgb(0, 176, 176);
+}
+
+
+
+
+
+.flex-row {
+    display: flex;
+    flex-direction: row;
+}
+.flex-col {
+    display: flex;
+    flex-direction: column;
+}
+
+.flex-1 {
+    flex: 1;
+}
+
+.flex-wrap {
+    flex-wrap: wrap;
+}
+
+.align-center {
+    align-items: center;
+}
+.justify-center {
+    justify-content: center;
+}
+.justify-between {
+    justify-content: space-between;
+}
+
+.gap-sm {
+    gap: .25rem;
+}
+.gap-md {
+    gap: .5rem;
+}
+.gap-lg {
+    gap: 1rem;
+}
+
+.padding-sm {
+    padding: .25rem;
+}
+.padding-md {
+    padding: .5rem;
+}
+.padding-lg {
+    padding: 1rem;
+}
+
+.round-sm {
+    border-radius: .25rem;
+}
+.round-md {
+    border-radius: .5rem;
+}
+.round-lg {
+    border-radius: 1rem;
 }

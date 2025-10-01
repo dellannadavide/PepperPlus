@@ -4,3 +4,9 @@
 .card {
   padding: 2em;
 }
+
+.links {
+    display: flex;
+    flex-direction: column;
+    gap: 1em;
+}
