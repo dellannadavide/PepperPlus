@@ -1,4 +1,4 @@
-import { useState } from 'react'
+//import { useState } from 'react'
 import { Link } from 'react-router'
 import reactLogo from '../../assets/react.svg'
 import viteLogo from '../../assets/vite.svg'
@@ -29,7 +29,7 @@ function Home() {
       <h1>Vite + React</h1>
       
         <Counter />
-        <Link to = '/Template'>
+        <Link to = '/ServerComms'>
             <button className='movePage right' onClick={() : void => {}}>
             Page Cool --{'>'}
             </button>

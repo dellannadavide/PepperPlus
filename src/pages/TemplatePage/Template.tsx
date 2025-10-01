@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import Counter from '../../components/components.tsx'
-import style from './Template.module.css'
+//import style from './Template.module.css'
+import '../../App.css'
 
 //this is your css file where you can style your buttons and such
 //you can still use css parts from App.css, but also overwrite them
