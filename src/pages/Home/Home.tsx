@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import reactLogo from '../../assets/react.svg'
 import viteLogo from '../../assets/vite.svg'
-import pepperLogo from '../../assets/pepper transp2 small.svg'
+import pepperLogo from '../../assets/pepper_transp2_small.svg'
 import style from './Home.module.css'
 import Counter from '../../components/components.tsx'
 
