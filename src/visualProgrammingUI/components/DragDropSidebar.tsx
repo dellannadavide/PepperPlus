@@ -95,6 +95,13 @@ export function Sidebar() {
                                 position,
                                 data: {label: `new end node`},
                             };
+                        case "norm":
+                            return {
+                                id: getId(),
+                                type: nodeType,
+                                position,
+                                data: {label: `new norm node`},
+                            };
                         default: {
                             return {
                                 id: getId(),
@@ -125,6 +132,9 @@ export function Sidebar() {
             </DraggableNode>
             <DraggableNode className="default" nodeType="phase" onDrop={handleNodeDrop}>
                 phase Node
+            </DraggableNode>
+            <DraggableNode className="default" nodeType="norm" onDrop={handleNodeDrop}>
+                norm Node
             </DraggableNode>
         </aside>
     );
