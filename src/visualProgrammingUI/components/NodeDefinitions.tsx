@@ -48,7 +48,7 @@ export const StartNode= ({ id, data }: StartNodeProps) => {
     return (
         <>
             <Toolbar nodeId={id} />
-            <div className="default-node">
+            <div className="default-node__start">
                 <div> data test {data.label} </div>
                 <Handle type="source" position={Position.Right} id="start" />
             </div>
@@ -65,7 +65,7 @@ export const EndNode= ({ id, data }: EndNodeProps) => {
     return (
         <>
             <Toolbar nodeId={id}/>
-            <div className="default-node">
+            <div className="default-node__end">
                 <div> {data.label} </div>
                 <Handle type="target" position={Position.Left} id="end" />
             </div>
@@ -83,7 +83,7 @@ export const PhaseNode= ({ id, data }: PhaseNodeProps) => {
     return (
         <>
             <Toolbar nodeId={id}/>
-            <div className="default-node">
+            <div className="default-node__phase">
                 <div> phase {data.number} {data.label} </div>
                 <Handle type="target" position={Position.Left} id="target" />
                 <Handle type="target" position={Position.Bottom } id="norms" />
@@ -102,7 +102,7 @@ export const NormNode= ({ id, data }: NormNodeProps) => {
     return (
         <>
             <Toolbar nodeId={id} />
-            <div className="default-node">
+            <div className="default-node__norm">
                 <div> Norm {data.label} </div>
                 <Handle type="source" position={Position.Right} id="NormSource" />
             </div>

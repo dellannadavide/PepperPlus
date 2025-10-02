@@ -120,20 +120,20 @@ export function Sidebar() {
     );
 
     return (
-        <aside>
+        <aside style={{padding: '10px 10px',outline: '2.5pt solid black',borderRadius: '5pt', borderColor:'dimgrey',  display:'flex', flexDirection: 'column', gap: '1rem'}}>
             <div className="description">
                 You can drag these nodes to the pane to create new nodes.
             </div>
-            <DraggableNode className="default" nodeType="start" onDrop={handleNodeDrop}>
+            <DraggableNode className="start" nodeType="start" onDrop={handleNodeDrop}>
                 start Node
             </DraggableNode>
-            <DraggableNode className="default" nodeType="end" onDrop={handleNodeDrop}>
+            <DraggableNode className="end" nodeType="end" onDrop={handleNodeDrop}>
                 end Node
             </DraggableNode>
-            <DraggableNode className="default" nodeType="phase" onDrop={handleNodeDrop}>
+            <DraggableNode className="phase" nodeType="phase" onDrop={handleNodeDrop}>
                 phase Node
             </DraggableNode>
-            <DraggableNode className="default" nodeType="norm" onDrop={handleNodeDrop}>
+            <DraggableNode className="norm" nodeType="norm" onDrop={handleNodeDrop}>
                 norm Node
             </DraggableNode>
         </aside>

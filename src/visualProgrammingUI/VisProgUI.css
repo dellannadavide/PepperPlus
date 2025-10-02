@@ -1,7 +1,39 @@
 .default-node {
-    padding: 10px 20px;
+    padding: 10px 15px;
     background-color: white;
-    outline-style: solid;
     border-radius: 5pt;
-    outline-width: 1pt;
+    outline: black solid 2pt;
+    filter: drop-shadow(0 0 0.75rem black);
+}
+
+.default-node__norm {
+    padding: 10px 15px;
+    background-color: white;
+    border-radius: 5pt;
+    outline: forestgreen solid 2pt;
+    filter: drop-shadow(0 0 0.25rem forestgreen);
+}
+
+.default-node__phase {
+    padding: 10px 15px;
+    background-color: white;
+    border-radius: 5pt;
+    outline: dodgerblue solid 2pt;
+    filter: drop-shadow(0 0 0.25rem dodgerblue);
+}
+
+.default-node__start {
+    padding: 10px 15px;
+    background-color: white;
+    border-radius: 5pt;
+    outline: orange solid 2pt;
+    filter: drop-shadow(0 0 0.25rem orange);
+}
+
+.default-node__end {
+    padding: 10px 15px;
+    background-color: white;
+    border-radius: 5pt;
+    outline: red solid 2pt;
+    filter: drop-shadow(0 0 0.25rem red);
 }
