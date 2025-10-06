@@ -27,3 +27,12 @@ npm run dev
 ```
 
 It should automatically reload when you save changes.
+
+## GitHooks
+
+To activate automatic commits/branch name checks in Windows run:
+
+```shell
+git config core.hooksPath .githooks
+```
+
