@@ -21,8 +21,8 @@ async def lifespan(app: FastAPI):
 
     subport = 5555
     pubport = 5556
-    asyncio.create_task(zmq_subscriber(subport))
-    asyncio.create_task(zmq_publisher(pubport))
+    # asyncio.create_task(zmq_subscriber(subport))
+    # asyncio.create_task(zmq_publisher(pubport))
 
     sse_queue = asyncio.Queue()
 
