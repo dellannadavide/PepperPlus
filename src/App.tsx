@@ -3,6 +3,7 @@ import './App.css'
 import TemplatePage from './pages/TemplatePage/Template.tsx'
 import Home from './pages/Home/Home.tsx'
 import ServerComms from './pages/ServerComms/ServerComms.tsx'
+import ConnectedRobots from './pages/ConnectedRobots/ConnectedRobots.tsx'
 import Logging from './pages/Logging/Logging.tsx'
 import VisProg from "./pages/VisProgPage/VisProg.tsx";
 
@@ -18,6 +19,7 @@ function App(){
         <Route path="/ServerComms" element = {<ServerComms />} />
         <Route path="/visprog" element={<VisProg />} />
         <Route path="/logging" element = {<Logging />} />
+        <Route path="/ConnectedRobots" element = {<ConnectedRobots />} />
       </Routes>
     </div>
   )

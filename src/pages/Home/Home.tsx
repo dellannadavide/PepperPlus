@@ -14,6 +14,7 @@ function Home() {
         <Link to={"/ServerComms"}>Robot interaction →</Link>
         <Link to={"/visprog"}>Node editor →</Link>
         <Link to={"/logging"}>Logs →</Link>
+        <Link to={"/ConnectedRobots"}>Connected Robots →</Link>
       </div>
     </>
   )
