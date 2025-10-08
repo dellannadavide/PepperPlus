@@ -17,4 +17,8 @@ uv sync
 ```
 
 ## Running
-<!-- TODO: run instructions -->
+To run the project (development server), execute the following command (while inside the root repository):
+
+```bash
+uv run fastapi dev src/control_backend/main.py
+```
