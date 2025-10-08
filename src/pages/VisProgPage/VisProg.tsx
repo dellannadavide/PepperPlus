@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import VisProgUI from "../../visualProgrammingUI/VisProgUI.tsx";
+import VisProgUI from "./visualProgrammingUI/VisProgUI.tsx";
 
 
 //this is your css file where you can style your buttons and such
