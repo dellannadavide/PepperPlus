@@ -48,7 +48,7 @@ function DraggableNode({ className, children, nodeType, onDrop }: DraggableNodeP
     });
 
     return (
-        <div className={className === "default" ? "default-node" :  "default-node" + "__" + className} ref={draggableRef}>
+        <div className={className === "default" ? "draggable-node" :  "draggable-node" + "__" + className} ref={draggableRef}>
             {children}
         </div>
     );
@@ -120,16 +120,18 @@ export function Sidebar() {
     );
 
     return (
-        <aside style={{padding: '10px 10px',outline: '2.5pt solid black',borderRadius: '5pt', borderColor:'dimgrey',  display:'flex', flexDirection: 'column', gap: '1rem'}}>
+        <aside style={{padding: '10px 10px',outline: '2.5pt solid black',borderRadius: '0pt 0pt 5pt 5pt', borderColor:'dimgrey', backgroundColor:'canvas',  display:'flex', flexDirection: 'column', gap: '1rem'}}>
             <div className="description">
                 You can drag these nodes to the pane to create new nodes.
             </div>
-            <DraggableNode className="phase" nodeType="phase" onDrop={handleNodeDrop}>
-                phase Node
-            </DraggableNode>
-            <DraggableNode className="norm" nodeType="norm" onDrop={handleNodeDrop}>
-                norm Node
-            </DraggableNode>
+            <div className="DraggableNodeContainer" style={{backgroundColor:'canvas', display: 'flex', flexDirection: 'row', gap: '1rem', justifyContent: 'center'}}>
+                <DraggableNode className="phase" nodeType="phase" onDrop={handleNodeDrop}>
+                    phase Node
+                </DraggableNode>
+                <DraggableNode className="norm" nodeType="norm" onDrop={handleNodeDrop}>
+                    norm Node
+                </DraggableNode>
+            </div>
         </aside>
     );
 }
