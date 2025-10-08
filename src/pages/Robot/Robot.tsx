@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 
-export default function ServerComms() {
+export default function Robot() {
   const [message, setMessage] = useState('');
 
   const [listening, setListening] = useState(false);
@@ -29,12 +29,12 @@ export default function ServerComms() {
 
     eventSource.onmessage = (event) => {
       try {
-          const data = JSON.parse(event.data);
-          if ("voice_active" in data) setListening(data.voice_active);
-          if ("speech" in data) setConversation(conversation => [...conversation, {"role": "user", "content": data.speech}]);
-          if ("llm_response" in data) setConversation(conversation => [...conversation, {"role": "assistant", "content": data.llm_response}]);
+        const data = JSON.parse(event.data);
+        if ("voice_active" in data) setListening(data.voice_active);
+        if ("speech" in data) setConversation(conversation => [...conversation, {"role": "user", "content": data.speech}]);
+        if ("llm_response" in data) setConversation(conversation => [...conversation, {"role": "assistant", "content": data.llm_response}]);
       } catch {
-          console.log("Unparsable SSE message:", event.data);
+        console.log("Unparsable SSE message:", event.data);
       }
     };
 
@@ -49,7 +49,7 @@ export default function ServerComms() {
   }, [conversation]);
 
   return (
-    <div>
+    <>
       <h1>Robot interaction</h1>
       <h2>Force robot speech</h2>
       <div className={"flex-row gap-md justify-center"}>
@@ -62,17 +62,17 @@ export default function ServerComms() {
         />
         <button onClick={sendMessage}>Speak</button>
       </div>
-      <div className={"flex-col gap-lg"}>
+      <div className={"flex-col gap-lg align-center"}>
         <h2>Conversation</h2>
         <p>Listening {listening ? "🟢" : "🔴"}</p>
         <div style={{ maxHeight: "200px", maxWidth: "600px", overflowY: "auto"}} ref={conversationRef}>
-          {conversation.map((item) => (
-            <p
+          {conversation.map((item, i) => (
+            <p key={i}
               style={{
-                  backgroundColor: item["role"] == "user"
-                      ? "color-mix(in oklab, canvas, blue 20%)"
-                      : "color-mix(in oklab, canvas, gray 20%)",
-                  whiteSpace: "pre-line",
+                backgroundColor: item["role"] == "user"
+                  ? "color-mix(in oklab, canvas, blue 20%)"
+                  : "color-mix(in oklab, canvas, gray 20%)",
+                whiteSpace: "pre-line",
               }}
               className={"round-md padding-md"}
             >{item["content"]}</p>
@@ -80,15 +80,15 @@ export default function ServerComms() {
         </div>
         <div className={"flex-row gap-md justify-center"}>
           <button onClick={() => {
-              setConversationIndex((conversationIndex) => conversationIndex + 1)
-              setConversation([])
+            setConversationIndex((conversationIndex) => conversationIndex + 1)
+            setConversation([])
           }}>Reset</button>
           <button onClick={() => {
-              setConversationIndex((conversationIndex) => conversationIndex == -1 ? 0 : -1)
-              setConversation([])
+            setConversationIndex((conversationIndex) => conversationIndex == -1 ? 0 : -1)
+            setConversation([])
           }}>{conversationIndex == -1 ? "Start" : "Stop"}</button>
         </div>
       </div>
-    </div>
+    </>
   );
 }
