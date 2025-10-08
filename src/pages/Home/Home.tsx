@@ -11,6 +11,7 @@ function Home() {
         </a>
       </div>
       <div className={styles.links}>
+        <Link to={"/robot"}>Robot Interaction →</Link>
         <Link to={"/template"}>Template →</Link>
       </div>
     </div>
