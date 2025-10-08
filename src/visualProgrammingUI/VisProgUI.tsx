@@ -57,7 +57,7 @@ const initialNodes = [
 const initialEdges = [{id: 'start-end', source: 'start', target: 'end'}];
 
 const defaultEdgeOptions = {
-    type: 'floating',
+    type: 'default',
     markerEnd: {
         type: MarkerType.ArrowClosed,
         color: '#505050',
