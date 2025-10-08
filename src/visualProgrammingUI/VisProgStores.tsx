@@ -38,7 +38,7 @@ const initialEdges = [
 ];
 
 // this is our useStore hook that we can use in our components to get parts of the store and call actions
-const useStore = create<FlowState>((set, get) => ({
+const useFlowStore = create<FlowState>((set, get) => ({
     nodes: initialNodes,
     edges: initialEdges,
     edgeReconnectSuccessful: true,
@@ -52,6 +52,7 @@ const useStore = create<FlowState>((set, get) => ({
             edges: applyEdgeChanges(changes, get().edges)
         });
     },
+    // handles connection of newly created edges
     onConnect: (connection) => {
         set({
             edges: addEdge(connection, get().edges)
@@ -87,6 +88,7 @@ const useStore = create<FlowState>((set, get) => ({
     setEdges: (edges) => {
         set({ edges });
     },
-}));
+}),
+);
 
-export default useStore;
+export default useFlowStore;

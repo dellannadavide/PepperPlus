@@ -19,7 +19,7 @@ import {
 
 import { Sidebar } from './components/DragDropSidebar.tsx';
 
-import useStore from "./VisProgStores.tsx";
+import useFlowStore from "./VisProgStores.tsx";
 import {useShallow} from "zustand/react/shallow";
 import type {FlowState} from "./VisProgTypes.tsx";
 
@@ -32,10 +32,6 @@ const nodeTypes = {
     phase: PhaseNode,
     norm: NormNode
 };
-
-
-
-
 
 const defaultEdgeOptions = {
     type: 'default',
@@ -60,12 +56,9 @@ const selector = (state: FlowState) => ({
 
 const VisProgUI = ()=>  {
 
-    const { nodes, edges, onNodesChange, onEdgesChange, onConnect, onReconnect, onReconnectStart, onReconnectEnd } = useStore(
+    const { nodes, edges, onNodesChange, onEdgesChange, onConnect, onReconnect, onReconnectStart, onReconnectEnd } = useFlowStore(
         useShallow(selector),
     );
-
-    // handles connection of newly created edges
-
 
     return (
         <div style={{marginInline: 'auto',display: 'flex',justifySelf: 'center', padding:'10px', alignItems: 'center', width: '80vw', height: '80vh'}}>
