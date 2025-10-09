@@ -1,7 +1,7 @@
 from abc import ABCMeta
 
 
-class EndpointBase(object):
+class SocketBase(object):
     __metaclass__ = ABCMeta
 
     name = None
