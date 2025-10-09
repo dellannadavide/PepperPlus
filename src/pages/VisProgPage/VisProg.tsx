@@ -6,8 +6,6 @@ import VisProgUI from "./visualProgrammingUI/VisProgUI.tsx";
 //you can still use css parts from App.css, but also overwrite them
 
 function VisProgPage() {
-  
-
   return (
     <>
       <VisProgUI />
