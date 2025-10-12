@@ -1,5 +1,3 @@
-import './VisProgUI.css'
-
 import {
   Background,
   Controls,
@@ -9,18 +7,18 @@ import {
   MarkerType,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
+import {useShallow} from 'zustand/react/shallow';
+
 import {
   StartNode,
   EndNode,
   PhaseNode,
   NormNode
 } from './components/NodeDefinitions.tsx';
-
-import {Sidebar} from './components/DragDropSidebar.tsx';
-
+import {DndToolbar} from './components/DragDropSidebar.tsx';
 import useFlowStore from './VisProgStores.tsx';
-import {useShallow} from 'zustand/react/shallow';
 import type {FlowState} from './VisProgTypes.tsx';
+import './VisProgUI.css'
 
 // --| config starting params for flow |--
 
@@ -45,6 +43,11 @@ const DEFAULT_EDGE_OPTIONS = {
   },
 };
 
+
+/**
+ * defines what functions in the FlowState store map to which names,
+ * @param state
+ */
 const selector = (state: FlowState) => ({
   nodes: state.nodes,
   edges: state.edges,
@@ -58,6 +61,12 @@ const selector = (state: FlowState) => ({
 
 // --| define ReactFlow editor |--
 
+/**
+ * Defines the ReactFlow visual programming editor component
+ * any implementations of editor logic should be encapsulated where possible
+ * so the Component definition stays as readable as possible
+ * @constructor
+ */
 const VisProgUI = () => {
   const {
     nodes, edges,
@@ -70,8 +79,8 @@ const VisProgUI = () => {
   } = useFlowStore(useShallow(selector)); // instructs the editor to use the corresponding functions from the FlowStore
 
   return (
-    <div className={'outer-editor-container'}>
-      <div className={'inner-editor-container'}>
+    <div className={"outer-editor-container"}>
+      <div className={"inner-editor-container"}>
         <ReactFlow
           nodes={nodes}
           edges={edges}
@@ -87,8 +96,8 @@ const VisProgUI = () => {
           fitView
           proOptions={{hideAttribution: true}}
         >
-          <Panel position="top-center" className={'dnd-panel'}>
-            <Sidebar/> {/* contains the drag and drop panel for nodes */}
+          <Panel position="top-center" className={"dnd-panel"}>
+            <DndToolbar/> {/* contains the drag and drop panel for nodes */}
           </Panel>
           <Controls/>
           <Background/>
