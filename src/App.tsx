@@ -1,16 +1,23 @@
-import { Routes, Route } from 'react-router'
+import { Routes, Route, Link } from 'react-router'
 import './App.css'
-import VisProg from './pages/VisProgPage/VisProg.tsx'
+import TemplatePage from './pages/TemplatePage/Template.tsx'
 import Home from './pages/Home/Home.tsx'
-
+import Robot from './pages/Robot/Robot.tsx';
 
 function App(){
-  
   return (
-    <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/visprog" element={<VisProg />} />
-    </Routes>
+    <div>
+      <header>
+        <Link to={"/"}>Home</Link>
+      </header>
+      <main className={"flex-col align-center"}>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/template" element={<TemplatePage />} />
+          <Route path="/robot" element={<Robot />} />
+        </Routes>
+      </main>
+    </div>
   )
 }
 
