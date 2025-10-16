@@ -20,7 +20,7 @@ class VideoSender(SocketBase):
             logging.info("No QI session available, not starting video loop")
             return
 
-        video = state.session.service("ALVideoDevice")
+        video = state.qi_session.service("ALVideoDevice")
 
         camera_index = 0
         kQVGA = 2
