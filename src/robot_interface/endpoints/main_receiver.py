@@ -15,7 +15,7 @@ class MainReceiver(ReceiverBase):
         :param port: The port to use.
         :type port: int
         """
-        super(MainReceiver, self).__init__("main", "json")
+        super(MainReceiver, self).__init__("main")
         self.create_socket(zmq_context, zmq.REP, port, bind=False)
 
     @staticmethod
