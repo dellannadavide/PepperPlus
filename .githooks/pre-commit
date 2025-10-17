@@ -9,7 +9,6 @@ fi
 
 # allowed pattern <type/>
 if echo "$branch" | grep -Eq "^(feat|fix|refactor|perf|style|test|docs|build|chore|revert)\/\w+(-\w+){0,5}$"; then
-  echo "✅ Branch name valid: $branch"
   exit 0
 else
   echo "❌ Invalid branch name: $branch"
