@@ -148,6 +148,7 @@ export function DndToolbar() {
       borderColor: 'dimgrey',
       backgroundColor: 'canvas',
       display: 'flex',
+      alignItems: 'center',
       flexDirection: 'column',
       gap: '1rem'
     }}>

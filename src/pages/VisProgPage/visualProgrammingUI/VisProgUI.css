@@ -21,6 +21,7 @@
     margin-inline-start: auto;
     margin-inline-end: auto;
     background-color: canvas;
+    align-content: center;
     margin-bottom: 0.5rem;
     margin-top:auto;
     width: 50%;
