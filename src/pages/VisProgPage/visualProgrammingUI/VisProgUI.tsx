@@ -18,7 +18,7 @@ import {
 import {DndToolbar} from './components/DragDropSidebar.tsx';
 import useFlowStore from './VisProgStores.tsx';
 import type {FlowState} from './VisProgTypes.tsx';
-import './VisProgUI.css'
+import styles from './VisProgUI.module.css'
 
 // --| config starting params for flow |--
 
@@ -79,8 +79,8 @@ const VisProgUI = () => {
   } = useFlowStore(useShallow(selector)); // instructs the editor to use the corresponding functions from the FlowStore
 
   return (
-    <div className={"outer-editor-container"}>
-      <div className={"inner-editor-container"}>
+    <div className={styles.outerEditorContainer}>
+      <div className={styles.innerEditorContainer}>
         <ReactFlow
           nodes={nodes}
           edges={edges}
@@ -96,7 +96,7 @@ const VisProgUI = () => {
           fitView
           proOptions={{hideAttribution: true}}
         >
-          <Panel position="top-center" className={"dnd-panel"}>
+          <Panel position="top-center" className={styles.dndPanel}>
             <DndToolbar/> {/* contains the drag and drop panel for nodes */}
           </Panel>
           <Controls/>

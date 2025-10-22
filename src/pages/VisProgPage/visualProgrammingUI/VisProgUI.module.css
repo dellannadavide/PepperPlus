@@ -38,7 +38,7 @@
     filter: drop-shadow(0 0 0.75rem black);
 }
 
-.default-node__norm {
+.default-node-norm {
     padding: 10px 15px;
     background-color: canvas;
     border-radius: 5pt;
@@ -46,7 +46,7 @@
     filter: drop-shadow(0 0 0.25rem forestgreen);
 }
 
-.default-node__phase {
+.default-node-phase {
     padding: 10px 15px;
     background-color: canvas;
     border-radius: 5pt;
@@ -54,7 +54,7 @@
     filter: drop-shadow(0 0 0.25rem dodgerblue);
 }
 
-.default-node__start {
+.default-node-start {
     padding: 10px 15px;
     background-color: canvas;
     border-radius: 5pt;
@@ -62,7 +62,7 @@
     filter: drop-shadow(0 0 0.25rem orange);
 }
 
-.default-node__end {
+.default-node-end {
     padding: 10px 15px;
     background-color: canvas;
     border-radius: 5pt;
@@ -78,7 +78,7 @@
     filter: drop-shadow(0 0 0.75rem black);
 }
 
-.draggable-node__norm {
+.draggable-node-norm {
     padding: 3px 10px;
     background-color: canvas;
     border-radius: 5pt;
@@ -86,7 +86,7 @@
     filter: drop-shadow(0 0 0.25rem forestgreen);
 }
 
-.draggable-node__phase {
+.draggable-node-phase {
     padding: 3px 10px;
     background-color: canvas;
     border-radius: 5pt;
@@ -94,7 +94,7 @@
     filter: drop-shadow(0 0 0.25rem dodgerblue);
 }
 
-.draggable-node__start {
+.draggable-node-start {
     padding: 3px 10px;
     background-color: canvas;
     border-radius: 5pt;
@@ -102,7 +102,7 @@
     filter: drop-shadow(0 0 0.25rem orange);
 }
 
-.draggable-node__end {
+.draggable-node-end {
     padding: 3px 10px;
     background-color: canvas;
     border-radius: 5pt;
