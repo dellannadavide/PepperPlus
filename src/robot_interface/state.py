@@ -2,6 +2,8 @@ import logging
 import signal
 import threading
 
+from robot_interface.utils.qi_utils import get_qi_session
+
 
 class State(object):
     """
@@ -15,6 +17,7 @@ class State(object):
         self.is_initialized = False
         self.exit_event = None
         self.sockets = []  # type: List[SocketBase]
+        self.qi_session = None  # type: None | ssl.SSLSession
 
     def initialize(self):
         if self.is_initialized:
@@ -27,6 +30,8 @@ class State(object):
             self.exit_event.set()
         signal.signal(signal.SIGINT, handle_exit)
         signal.signal(signal.SIGTERM, handle_exit)
+
+        self.qi_session = get_qi_session()
 
         self.is_initialized = True
 
