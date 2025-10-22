@@ -27,8 +27,6 @@ async def lifespan(app: FastAPI):
     logger.info("Internal publishing socket bound to %s", internal_comm_socket)
 
     # Initiate agents
-    logger.info(settings.agent_settings.ri_communication_agent_name + '@' + settings.agent_settings.host)
-    logger.info(settings.agent_settings.ri_communication_agent_name)
     ri_communication_agent = RICommunicationAgent(settings.agent_settings.ri_communication_agent_name + '@' + settings.agent_settings.host, 
                                                   settings.agent_settings.ri_communication_agent_name, 
                                                   address="tcp://*:5555", bind=True)

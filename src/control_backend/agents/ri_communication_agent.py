@@ -24,6 +24,9 @@ class RICommunicationAgent(Agent):
 
     class ListenBehaviour(CyclicBehaviour):
         async def run(self):
+            """
+            Run the listening (ping) loop indefinetely.
+            """
             assert self.agent is not None
 
             # We need to listen and sent pings.
@@ -56,6 +59,9 @@ class RICommunicationAgent(Agent):
                 
 
     async def setup(self, max_retries: int = 5):
+        """
+        Try to setup the communication agent, we have 5 retries in case we dont have a response yet.
+        """
         logger.info("Setting up %s", self.jid)
         retries = 0
 
