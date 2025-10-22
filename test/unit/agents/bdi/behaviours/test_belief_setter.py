@@ -1,10 +1,8 @@
-import asyncio
 import json
 import logging
 from unittest.mock import MagicMock, AsyncMock, call
 
 import pytest
-from spade.agent import Message
 
 from control_backend.agents.bdi.behaviours.belief_setter import BeliefSetter
 
@@ -40,6 +38,15 @@ def belief_setter(mock_agent, mocker):
     return setter
 
 
+def create_mock_message(sender_node: str, body: str, thread: str) -> MagicMock:
+    """Helper function to create a configured mock message."""
+    msg = MagicMock()
+    msg.sender.node = sender_node  # MagicMock automatically creates nested mocks
+    msg.body = body
+    msg.thread = thread
+    return msg
+
+
 @pytest.mark.asyncio
 async def test_run_no_message_received(belief_setter, mocker):
     """
@@ -62,7 +69,7 @@ async def test_run_message_received(belief_setter, mocker):
     Test that when a message is received, _process_message is called.
     """
     # Arrange
-    msg = Message(to="bdi_agent@test")
+    msg = MagicMock();
     belief_setter.receive.return_value = msg
     mocker.patch.object(belief_setter, "_process_message")
 
@@ -78,7 +85,7 @@ def test_process_message_from_belief_collector(belief_setter, mocker):
     Test processing a message from the correct belief collector agent.
     """
     # Arrange
-    msg = Message(to="bdi_agent@test", sender=COLLECTOR_AGENT_JID)
+    msg = create_mock_message(sender_node=COLLECTOR_AGENT_NAME, body="", thread="")
     mock_process_belief = mocker.patch.object(belief_setter, "_process_belief_message")
 
     # Act
@@ -93,7 +100,7 @@ def test_process_message_from_other_agent(belief_setter, mocker):
     Test that messages from other agents are ignored.
     """
     # Arrange
-    msg = Message(to="bdi_agent@test", sender="other_agent@test")
+    msg = create_mock_message(sender_node="other_agent", body="", thread="")
     mock_process_belief = mocker.patch.object(belief_setter, "_process_belief_message")
 
     # Act
@@ -112,9 +119,8 @@ def test_process_belief_message_valid_json(belief_setter, mocker):
         "is_hot": [["kitchen"]],
         "is_clean": [["kitchen"], ["bathroom"]]
     }
-    msg = Message(
-        to="bdi_agent@test",
-        sender=COLLECTOR_AGENT_JID,
+    msg = create_mock_message(
+        sender_node=COLLECTOR_AGENT_JID,
         body=json.dumps(beliefs_payload),
         thread="beliefs"
     )
@@ -132,9 +138,8 @@ def test_process_belief_message_invalid_json(belief_setter, mocker, caplog):
     Test that a message with invalid JSON is handled gracefully and an error is logged.
     """
     # Arrange
-    msg = Message(
-        to="bdi_agent@test",
-        sender=COLLECTOR_AGENT_JID,
+    msg = create_mock_message(
+        sender_node=COLLECTOR_AGENT_JID,
         body="this is not a json string",
         thread="beliefs"
     )
@@ -154,9 +159,8 @@ def test_process_belief_message_wrong_thread(belief_setter, mocker):
     Test that a message with an incorrect thread is ignored.
     """
     # Arrange
-    msg = Message(
-        to="bdi_agent@test",
-        sender=COLLECTOR_AGENT_JID,
+    msg = create_mock_message(
+        sender_node=COLLECTOR_AGENT_JID,
         body='{"some": "data"}',
         thread="not_beliefs"
     )
@@ -173,9 +177,8 @@ def test_process_belief_message_empty_body(belief_setter, mocker):
     Test that a message with an empty body is ignored.
     """
     # Arrange
-    msg = Message(
-        to="bdi_agent@test",
-        sender=COLLECTOR_AGENT_JID,
+    msg = create_mock_message(
+        sender_node=COLLECTOR_AGENT_JID,
         body="",
         thread="beliefs"
     )
