@@ -17,6 +17,10 @@
     height: 100%;
 }
 
+
+
+
+
 .dnd-panel {
     margin-inline-start: auto;
     margin-inline-end: auto;
@@ -26,6 +30,19 @@
     margin-top:auto;
     width: 50%;
     height:7%;
+}
+
+.inner-dnd-panel {
+    outline: 2.5pt solid black;
+    border-radius: 0 0 5pt 5pt;
+    border-color: dimgrey;
+    background-color: canvas;
+    align-items: center;
+}
+
+.dnd-node-container {
+    background-color: canvas;
+    justify-content: center;
 }
 
 /* Node Styles */
