@@ -2,8 +2,6 @@ import random
 import sys
 from StringIO import StringIO
 
-import mock
-
 from robot_interface.utils.microphone import choose_mic_default, choose_mic_interactive, get_microphones
 
 
