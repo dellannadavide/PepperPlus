@@ -63,8 +63,7 @@ export const mockReactFlow = () => {
   });
 };
 
-afterEach(() => {
-  cleanup();
-  useFlowStore.setState({ nodes: [], edges: [] });
-});
+beforeEach(() => { useFlowStore.setState({ nodes: [], edges: [] }); })
+
+afterEach(() => { cleanup(); });
 
