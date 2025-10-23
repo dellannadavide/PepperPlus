@@ -358,7 +358,7 @@ async def test_listen_behaviour_ping_correct(caplog):
     agent.add_behaviour(behaviour)
 
     # Run once (CyclicBehaviour normally loops)
-    with caplog.at_level("INFO"):
+    with caplog.at_level("DEBUG"):
         await behaviour.run()
 
     fake_socket.send_json.assert_awaited()
