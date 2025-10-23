@@ -20,6 +20,9 @@ dependencies = [
 ]
 
 [dependency-groups]
+integration-test = [
+    "soundfile>=0.13.1",
+]
 test = [
     "pytest>=8.4.2",
     "pytest-asyncio>=1.2.0",
