@@ -10,10 +10,12 @@ from control_backend.schemas.ri_message import SpeechCommand
 async def test_setup_bind(monkeypatch):
     """Test setup with bind=True"""
     fake_socket = MagicMock()
-    monkeypatch.setattr("control_backend.agents.ri_command_agent.context.socket", lambda _: fake_socket)
+    monkeypatch.setattr("control_backend.agents.ri_command_agent.context.socket", 
+                    lambda _: fake_socket)
 
     agent = RICommandAgent("test@server", "password", address="tcp://localhost:5555", bind=True)
-    monkeypatch.setattr("control_backend.agents.ri_command_agent.settings", MagicMock(zmq_settings=MagicMock(internal_comm_address="tcp://internal:1234")))
+    monkeypatch.setattr("control_backend.agents.ri_command_agent.settings", 
+                    MagicMock(zmq_settings=MagicMock(internal_comm_address="tcp://internal:1234")))
 
     await agent.setup()
 
@@ -30,10 +32,12 @@ async def test_setup_bind(monkeypatch):
 async def test_setup_connect(monkeypatch):
     """Test setup with bind=False"""
     fake_socket = MagicMock()
-    monkeypatch.setattr("control_backend.agents.ri_command_agent.context.socket", lambda _: fake_socket)
+    monkeypatch.setattr("control_backend.agents.ri_command_agent.context.socket", 
+                    lambda _: fake_socket)
 
     agent = RICommandAgent("test@server", "password", address="tcp://localhost:5555", bind=False)
-    monkeypatch.setattr("control_backend.agents.ri_command_agent.settings", MagicMock(zmq_settings=MagicMock(internal_comm_address="tcp://internal:1234")))
+    monkeypatch.setattr("control_backend.agents.ri_command_agent.settings", 
+                    MagicMock(zmq_settings=MagicMock(internal_comm_address="tcp://internal:1234")))
 
     await agent.setup()
 
@@ -45,7 +49,8 @@ async def test_send_commands_behaviour_valid_message():
     """Test behaviour with valid JSON message"""
     fake_socket = AsyncMock()
     message_dict = {"message": "hello"}
-    fake_socket.recv_multipart = AsyncMock(return_value=(b"command", json.dumps(message_dict).encode("utf-8")))
+    fake_socket.recv_multipart = AsyncMock(return_value=(b"command", 
+                                                         json.dumps(message_dict).encode("utf-8")))
     fake_socket.send_json = AsyncMock()
 
     agent = RICommandAgent("test@server", "password")

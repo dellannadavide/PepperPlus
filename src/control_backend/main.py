@@ -33,12 +33,16 @@ async def lifespan(app: FastAPI):
     logger.info("Internal publishing socket bound to %s", internal_comm_socket)
 
     # Initiate agents
-    ri_communication_agent = RICommunicationAgent(settings.agent_settings.ri_communication_agent_name + '@' + settings.agent_settings.host, 
+    ri_communication_agent = RICommunicationAgent(settings.agent_settings.ri_communication_agent_name + 
+                                                  '@' + settings.agent_settings.host, 
                                                   settings.agent_settings.ri_communication_agent_name, 
                                                   address="tcp://*:5555", bind=True)
     await ri_communication_agent.start()
 
-    bdi_core = BDICoreAgent(settings.agent_settings.bdi_core_agent_name + '@' + settings.agent_settings.host, settings.agent_settings.bdi_core_agent_name, "src/control_backend/agents/bdi/rules.asl")
+    bdi_core = BDICoreAgent(settings.agent_settings.bdi_core_agent_name + 
+                            '@' + settings.agent_settings.host, 
+                            settings.agent_settings.bdi_core_agent_name, 
+                            "src/control_backend/agents/bdi/rules.asl")
     await bdi_core.start()
     
     yield
