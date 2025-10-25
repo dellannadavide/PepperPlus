@@ -13,11 +13,6 @@ import useFlowStore from "../VisProgStores.tsx";
 import styles from "../../VisProg.module.css"
 
 
-// Is used to make sure each subsequent node gets a unique id, so the ReactFlow implementation
-// can distinguish between different nodes.
-let id = 0;
-const getId = () => `dndnode_${id++}`;
-
 /**
  * DraggableNodeProps dictates the type properties of a DraggableNode
  */
@@ -97,12 +92,7 @@ export function addNode(nodeType: string, position: XYPosition) {
         };
       }
       default: {
-        return {
-          id: getId(),
-          type: nodeType,
-          position,
-          data: {label: `new default node`},
-        };
+        throw new Error(`Node ${nodeType} not found`);
       }
     }
   }

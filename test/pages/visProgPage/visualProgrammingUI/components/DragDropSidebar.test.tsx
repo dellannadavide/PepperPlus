@@ -27,4 +27,7 @@ describe('Drag-and-Drop sidebar', () => {
     expect(updatedState.nodes[0].id).toBe(`${nodeType}-0`);
     expect(updatedState.nodes[1].id).toBe(`${nodeType}-1`);
   });
+  test('throws error on unexpected node type', () => {
+      expect(() => addNode('I do not Exist', {x:100, y:100})).toThrow("Node I do not Exist not found");
+  })
 });
