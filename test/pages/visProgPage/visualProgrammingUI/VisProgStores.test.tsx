@@ -73,7 +73,6 @@ describe('FlowStore Functionality', () => {
       const {onReconnectStart} = useFlowStore.getState();
 
       act(() => {
-        useFlowStore.setState({edgeReconnectSuccessful: true});
         onReconnectStart();
       });
 
