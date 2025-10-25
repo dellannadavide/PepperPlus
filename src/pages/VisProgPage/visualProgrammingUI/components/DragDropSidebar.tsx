@@ -69,7 +69,9 @@ function DraggableNode({className, children, nodeType, onDrop}: DraggableNodePro
   );
 }
 
-function addNode(nodeType: string, position: XYPosition) {
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function addNode(nodeType: string, position: XYPosition) {
   const {setNodes} = useFlowStore.getState();
   const nds = useFlowStore.getState().nodes;
   const newNode = () => {
