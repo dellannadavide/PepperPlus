@@ -93,6 +93,12 @@ const useFlowStore = create<FlowState>((set, get) => ({
         edgeReconnectSuccessful: true
       });
     },
+    deleteNode: (nodeId: string) => {
+      set({
+        nodes: get().nodes.filter((n) => n.id !== nodeId),
+        edges: get().edges.filter((e) => e.source !== nodeId && e.target !== nodeId)
+      });
+    },
     setNodes: (nodes) => {
       set({nodes});
     },
