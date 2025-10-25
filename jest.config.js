@@ -10,5 +10,7 @@ export default {
   testMatch: ['<rootDir>/test/**/*.test.(ts|tsx)'],
   transform: {
     '^.+\\.(ts|tsx)$': ['ts-jest', { useESM: true, tsconfig: 'tsconfig.jest.json' }]
-  }
+  },
+  collectCoverage:true,
+  collectCoverageFrom: ['<rootDir>/src/**/*.{ts,tsx,js,jsx}'],
 };
