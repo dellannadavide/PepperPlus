@@ -6,9 +6,10 @@ class ZMQSettings(BaseModel):
     internal_comm_address: str = "tcp://localhost:5560"
 
 class AgentSettings(BaseModel):
-    host: str = "localhost"
+    host: str = "xmpp.twirre.dev"    
     bdi_core_agent_name: str = "bdi_core"
     belief_collector_agent_name: str = "belief_collector"
+    llm_agent_name: str = "llm_agent"
     test_agent_name: str = "test_agent"
 
 class Settings(BaseSettings):
