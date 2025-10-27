@@ -1,6 +1,6 @@
-from fastapi import APIRouter, Request
 import logging
 
+from fastapi import APIRouter, Request
 from zmq import Socket
 
 from control_backend.schemas.message import Message
@@ -8,6 +8,7 @@ from control_backend.schemas.message import Message
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
+
 
 @router.post("/message", status_code=202)
 async def receive_message(message: Message, request: Request):
