@@ -1365,6 +1365,7 @@ dev = [
 ]
 integration-test = [
     { name = "asyncio" },
+    { name = "pydantic" },
     { name = "pytest" },
     { name = "pytest-asyncio" },
     { name = "pytest-cov" },
@@ -1407,6 +1408,7 @@ dev = [
 ]
 integration-test = [
     { name = "asyncio", specifier = ">=4.0.0" },
+    { name = "pydantic", specifier = ">=2.12.0" },
     { name = "pytest", specifier = ">=8.4.2" },
     { name = "pytest-asyncio", specifier = ">=1.2.0" },
     { name = "pytest-cov", specifier = ">=7.0.0" },
