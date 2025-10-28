@@ -13,7 +13,7 @@ from control_backend.core.config import settings
 
 class BDICoreAgent(BDIAgent):
     """
-    This is the Brain agent that does the belief inference with AgentSpeak. 
+    This is the Brain agent that does the belief inference with AgentSpeak.
     This is a continous process that happens automatically in the background.
     This class contains all the actions that can be called from AgentSpeak plans.
     It has the BeliefSetter behaviour and can aks and recieve requests from the LLM agent.

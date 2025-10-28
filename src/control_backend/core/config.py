@@ -1,9 +1,10 @@
-from re import L
 from pydantic import BaseModel
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+
 class ZMQSettings(BaseModel):
     internal_comm_address: str = "tcp://localhost:5560"
+
 
 class AgentSettings(BaseModel):
     host: str = "xmpp.twirre.dev"    
@@ -11,6 +12,10 @@ class AgentSettings(BaseModel):
     belief_collector_agent_name: str = "belief_collector"
     llm_agent_name: str = "llm_agent"
     test_agent_name: str = "test_agent"
+
+    ri_communication_agent_name: str = "ri_communication_agent"
+    ri_command_agent_name: str = "ri_command_agent"
+
 
 class LLMSettings(BaseModel):
     local_llm_url: str = "http://127.0.0.1:1234/v1/chat/completions"
@@ -26,9 +31,7 @@ class Settings(BaseSettings):
     agent_settings: AgentSettings = AgentSettings()
 
     llm_settings: LLMSettings = LLMSettings()
-    
+
     model_config = SettingsConfigDict(env_file=".env")
     
-
-
 settings = Settings()
