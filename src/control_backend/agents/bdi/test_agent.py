@@ -2,8 +2,7 @@ import spade
 from spade.agent import Agent
 from spade.behaviour import OneShotBehaviour
 from spade.message import Message
-from spade.template import Template
-from control_backend.core.config import AgentSettings, settings
+from control_backend.core.config import settings
 
 class SenderAgent(Agent):
     class InformBehav(OneShotBehaviour):

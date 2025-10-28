@@ -43,7 +43,7 @@ class BeliefFromText(CyclicBehaviour):
                 # TODO: Change to Transcriber agent name once implemented
                 case settings.agent_settings.test_agent_name:
                     self.logger.info("Received text from transcriber.")
-                    await self._process_transcription(msg.body)
+                    await self._process_transcription_demo(msg.body)
                 case _:
                     self.logger.info("Received message from other agent.")
                     pass
@@ -74,3 +74,18 @@ class BeliefFromText(CyclicBehaviour):
         except:
             #loading failed so the response is in wrong format, throw warning (let LLM respond to ask again?)
             self.logger.warning("Received LLM response in incorrect format.")
+
+    async def _process_transcription_demo(self, txt: str):
+        """
+        Demo version to process the transcription input to beliefs. For the demo only the belief 'user_said' is relevant so
+        this function simply makes a dict with key: "user_said", value: txt and passes this to the Belief Collector agent.
+        """
+        belief = {"user_said": [[txt]]}
+        payload = json.dumps(belief)
+        # TODO: Change to belief collector
+        belief_msg = Message(to=settings.agent_settings.bdi_core_agent_name + '@' + settings.agent_settings.host, body=payload)
+        belief_msg.thread = "beliefs"
+        
+        await self.send(belief_msg)
+        self.logger.info("Sent beliefs to Belief Collector.")
+        
