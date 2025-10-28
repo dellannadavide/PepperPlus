@@ -32,11 +32,11 @@ class RICommandAgent(Agent):
             
             # Try to get body
             try:
+                body = json.loads(body)
                 message = SpeechCommand.model_validate(body)
                 
-
                 # Send to the robot.
-                await self.agent.pubsocket.send_json(message)
+                await self.agent.pubsocket.send_json(message.model_dump())
             except Exception as e:
                 logger.error("Error processing message: %s", e)
 
