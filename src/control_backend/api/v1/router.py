@@ -6,12 +6,6 @@ api_router = APIRouter()
 
 api_router.include_router(message.router, tags=["Messages"])
 
-api_router.include_router(
-    sse.router,
-    tags=["SSE"]
-)
+api_router.include_router(sse.router, tags=["SSE"])
 
-api_router.include_router(
-    command.router,
-    tags=["Commands"]
-)
+api_router.include_router(command.router, tags=["Commands"])

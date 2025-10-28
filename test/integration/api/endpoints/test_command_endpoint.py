@@ -6,6 +6,7 @@ from unittest.mock import MagicMock
 from control_backend.api.v1.endpoints import command
 from control_backend.schemas.ri_message import SpeechCommand
 
+
 @pytest.fixture
 def app():
     """
@@ -49,7 +50,7 @@ def test_receive_command_endpoint(client, app):
 
     assert sent_data[0] == b"command"
     # Check JSON encoding roughly matches
-    assert isinstance(sent_data[1], SpeechCommand)
+    assert isinstance(SpeechCommand.model_validate_json(sent_data[1].decode()), SpeechCommand)
 
 
 def test_receive_command_invalid_payload(client):

@@ -12,7 +12,7 @@ class RIEndpoint(str, Enum):
 
 class RIMessage(BaseModel):
     endpoint: RIEndpoint
-    data: Any   
+    data: Any
 
 
 class SpeechCommand(RIMessage):
