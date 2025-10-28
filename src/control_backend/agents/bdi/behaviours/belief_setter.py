@@ -8,15 +8,17 @@ from spade_bdi.bdi import BDIAgent
 
 from control_backend.core.config import settings
 
+
 class BeliefSetter(CyclicBehaviour):
     """
-    This is the behaviour that the BDI agent runs.
-    This behaviour waits for incoming message and processes it based on sender.
-    Currently, t only waits for messages containing beliefs from Belief Collector and adds these to its KB.
+    This is the behaviour that the BDI agent runs. This behaviour waits for incoming
+    message and processes it based on sender. Currently, it only waits for messages
+    containing beliefs from BeliefCollector and adds these to its KB.
     """
+
     agent: BDIAgent
     logger = logging.getLogger("BDI/Belief Setter")
-    
+
     async def run(self):
         msg = await self.receive(timeout=0.1)
         if msg:
@@ -36,7 +38,8 @@ class BeliefSetter(CyclicBehaviour):
                 pass
 
     def _process_belief_message(self, message: Message):
-        if not message.body: return
+        if not message.body:
+            return
 
         match message.thread:
             case "beliefs":
@@ -47,7 +50,6 @@ class BeliefSetter(CyclicBehaviour):
                     self.logger.error("Could not decode beliefs into JSON format: %s", e)
             case _:
                 pass
-
 
     def _set_beliefs(self, beliefs: dict[str, list[list[str]]]):
         if self.agent.bdi is None:
