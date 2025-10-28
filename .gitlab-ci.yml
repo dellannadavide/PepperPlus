@@ -22,6 +22,6 @@ test:
   tags:
     - test
   script:
-    - uv run --only-group test pytest test/integration 
+    - uv run --only-group integration-test pytest test/integration 
     - uv run --only-group test pytest test/unit  
 
