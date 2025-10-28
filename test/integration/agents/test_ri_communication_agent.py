@@ -81,45 +81,47 @@ def fake_json_invalid_id_negototiate():
         }
     )
 
-def mock_command_agent():
-    """Fixture to create a mock BDIAgent."""
-    agent = MagicMock()
-    agent.bdi = MagicMock()
-    agent.jid = "ri_command_agent@test"
-    return agent
-    
-
-
 
 @pytest.mark.asyncio
 async def test_setup_creates_socket_and_negotiate_1(monkeypatch):
+    """
+    Test the setup of the communication agent
+    """
+    # --- Arrange ---
     fake_socket = MagicMock()
     fake_socket.send_json = AsyncMock()
-    fake_socket.recv_json = AsyncMock(return_value={
-        "endpoint": "negotiate/ports",
-        "data": [
-            {"id": "main", "port": 5555, "bind": False},
-            {"id": "actuation", "port": 5556, "bind": True},
-        ],
-    })
+    fake_socket.recv_json = fake_json_correct_negototiate_1()
 
+    # Mock context.socket to return our fake socket
     monkeypatch.setattr(
         "control_backend.agents.ri_communication_agent.context.socket", lambda _: fake_socket
     )
 
-    with patch("control_backend.agents.ri_communication_agent.RICommandAgent") as MockCommandAgent:
+    # Mock RICommandAgent agent startup
+    with patch(
+        "control_backend.agents.ri_communication_agent.RICommandAgent", autospec=True
+    ) as MockCommandAgent:
         fake_agent_instance = MockCommandAgent.return_value
         fake_agent_instance.start = AsyncMock()
 
-        agent = RICommunicationAgent("test@server", "password", address="tcp://localhost:5555", bind=False)
+        # --- Act ---
+        agent = RICommunicationAgent(
+            "test@server", "password", address="tcp://localhost:5555", bind=False
+        )
         await agent.setup()
 
+        # --- Assert ---
         fake_socket.connect.assert_any_call("tcp://localhost:5555")
         fake_socket.send_json.assert_any_call({"endpoint": "negotiate/ports", "data": None})
+        fake_socket.recv_json.assert_awaited()
         fake_agent_instance.start.assert_awaited()
         MockCommandAgent.assert_called_once_with(
-            ANY, ANY, address="tcp://*:5556", bind=True
+            ANY,  # Server Name
+            ANY,  # Server Password
+            address="tcp://*:5556",  # derived from the 'port' value in negotiation
+            bind=True,
         )
+        # Ensure the agent attached a ListenBehaviour
         assert any(isinstance(b, agent.ListenBehaviour) for b in agent.behaviours)
 
 
@@ -139,9 +141,6 @@ async def test_setup_creates_socket_and_negotiate_2(monkeypatch):
     )
 
     # Mock RICommandAgent agent startup
-
-    patch("control_backend.agents.ri_communication_agent.RICommandAgent", mock_command_agent)
-
     with patch(
         "control_backend.agents.ri_communication_agent.RICommandAgent", autospec=True
     ) as MockCommandAgent:
