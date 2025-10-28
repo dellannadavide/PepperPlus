@@ -29,6 +29,9 @@ dev = [
     "ruff>=0.14.2",
     "ruff-format>=0.3.0",
 ]
+integration-test = [
+    "soundfile>=0.13.1",
+]
 test = [
     "pytest>=8.4.2",
     "pytest-asyncio>=1.2.0",
