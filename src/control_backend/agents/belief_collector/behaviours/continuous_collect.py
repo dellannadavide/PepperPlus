@@ -104,14 +104,8 @@ class ContinuousBeliefCollector(CyclicBehaviour):
 
         to_jid = f"{settings.agent_settings.bdi_core_agent_name}@{settings.agent_settings.host}"
 
-        packet = {
-            "type": "belief_packet",
-            "origin": origin,
-            "beliefs": beliefs,
-        }
-
-        msg = Message(to=to_jid)
-        msg.body = json.dumps(packet)
+        msg = Message(to=to_jid, sender=self.agent.jid, thread="beliefs")
+        msg.body = json.dumps(beliefs)
 
 
         await self.send(msg)

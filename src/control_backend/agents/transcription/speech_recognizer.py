@@ -86,6 +86,7 @@ class MLXWhisperSpeechRecognizer(SpeechRecognizer):
         return mlx_whisper.transcribe(audio,
                                       path_or_hf_repo=self.model_name,
                                       decode_options=self._get_decode_options(audio))["text"]
+        return mlx_whisper.transcribe(audio, path_or_hf_repo=self.model_name)["text"].strip()
 
 
 class OpenAIWhisperSpeechRecognizer(SpeechRecognizer):

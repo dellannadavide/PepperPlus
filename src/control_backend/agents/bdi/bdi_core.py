@@ -31,9 +31,6 @@ class BDICoreAgent(BDIAgent):
         self.add_behaviour(BeliefSetterBehaviour())
         self.add_behaviour(ReceiveLLMResponseBehaviour())
 
-        await self._send_to_llm("Hi pepper, how are you?")
-        # This is the example message currently sent to the llm at the start of the Program
-
         self.logger.info("BDICoreAgent setup complete")
 
     def add_custom_actions(self, actions) -> None:
@@ -50,10 +47,10 @@ class BDICoreAgent(BDIAgent):
             message_text = agentspeak.grounded(term.args[0], intention.scope)
             self.logger.info("Reply action sending: %s", message_text)
 
-            self._send_to_llm(message_text)
+            self._send_to_llm(str(message_text))
             yield
 
-    async def _send_to_llm(self, text: str):
+    def _send_to_llm(self, text: str):
         """
         Sends a text query to the LLM Agent asynchronously.
         """
@@ -66,6 +63,6 @@ class BDICoreAgent(BDIAgent):
                 )
 
                 await self.send(msg)
-                self.agent.logger.debug("Message sent to LLM: %s", text)
+                self.agent.logger.info("Message sent to LLM: %s", text)
 
         self.add_behaviour(SendBehaviour())
