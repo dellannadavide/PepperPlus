@@ -41,8 +41,7 @@ class BeliefFromText(CyclicBehaviour):
         if msg:
             sender = msg.sender.node
             match sender:
-                # TODO: Change to Transcriber agent name once implemented
-                case settings.agent_settings.test_agent_name:
+                case settings.agent_settings.transcription_agent_name:
                     self.logger.info("Received text from transcriber.")
                     await self._process_transcription_demo(msg.body)
                 case _:
@@ -84,10 +83,9 @@ class BeliefFromText(CyclicBehaviour):
         'user_said' is relevant, so this function simply makes a dict with key: "user_said",
         value: txt and passes this to the Belief Collector agent.
         """
-        belief = {"user_said": [txt]}
+        belief = {"beliefs": {"user_said": [txt]}, "type": "belief_extraction_text"}
         payload = json.dumps(belief)
-        # TODO: Change to belief collector
-        belief_msg = Message(to=settings.agent_settings.bdi_core_agent_name
+        belief_msg = Message(to=settings.agent_settings.belief_collector_agent_name
                              + '@' + settings.agent_settings.host,
                              body=payload)
         belief_msg.thread = "beliefs"

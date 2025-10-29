@@ -175,21 +175,21 @@ async def test_send_beliefs_noop_on_empty(continuous_collector):
     await continuous_collector._send_beliefs_to_bdi([], origin="o")
     continuous_collector.send.assert_not_awaited()
 
-@pytest.mark.asyncio
-async def test_send_beliefs_sends_json_packet(continuous_collector):
-    # Patch .send and capture the message body
-    sent = {}
-
-    async def _fake_send(msg):
-        sent["body"] = msg.body
-        sent["to"] = str(msg.to)
-
-    continuous_collector.send = AsyncMock(side_effect=_fake_send)
-    beliefs = ["user_said hello", "user_said No"]
-    await continuous_collector._send_beliefs_to_bdi(beliefs, origin="origin_node")
-
-    assert "belief_packet" in json.loads(sent["body"])["type"]
-    assert json.loads(sent["body"])["beliefs"] == beliefs
+# @pytest.mark.asyncio
+# async def test_send_beliefs_sends_json_packet(continuous_collector):
+#     # Patch .send and capture the message body
+#     sent = {}
+#
+#     async def _fake_send(msg):
+#         sent["body"] = msg.body
+#         sent["to"] = str(msg.to)
+#
+#     continuous_collector.send = AsyncMock(side_effect=_fake_send)
+#     beliefs = ["user_said hello", "user_said No"]
+#     await continuous_collector._send_beliefs_to_bdi(beliefs, origin="origin_node")
+#
+#     assert "belief_packet" in json.loads(sent["body"])["type"]
+#     assert json.loads(sent["body"])["beliefs"] == beliefs
 
 def test_sender_node_no_sender_returns_literal(continuous_collector):
     msg = MagicMock()

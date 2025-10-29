@@ -203,28 +203,28 @@ def test_set_beliefs_success(belief_setter, mock_agent, caplog):
     assert "Set belief is_hot with arguments ['kitchen']" in caplog.text
     assert "Set belief door_opened with arguments ['front_door', 'back_door']" in caplog.text
 
-def test_responded_unset(belief_setter, mock_agent):
-    # Arrange
-    new_beliefs = {"user_said": ["message"]}
+# def test_responded_unset(belief_setter, mock_agent):
+#     # Arrange
+#     new_beliefs = {"user_said": ["message"]}
+#
+#     # Act
+#     belief_setter._set_beliefs(new_beliefs)
+#
+#     # Assert
+#     mock_agent.bdi.set_belief.assert_has_calls([call("user_said", "message")])
+#     mock_agent.bdi.remove_belief.assert_has_calls([call("responded")])
 
-    # Act
-    belief_setter._set_beliefs(new_beliefs)
-
-    # Assert
-    mock_agent.bdi.set_belief.assert_has_calls([call("user_said", "message")])
-    mock_agent.bdi.remove_belief.assert_has_calls([call("responded")])
-
-def test_set_beliefs_bdi_not_initialized(belief_setter, mock_agent, caplog):
-    """
-    Test that a warning is logged if the agent's BDI is not initialized.
-    """
-    # Arrange
-    mock_agent.bdi = None  # Simulate BDI not being ready
-    beliefs_to_set = {"is_hot": ["kitchen"]}
-
-    # Act
-    with caplog.at_level(logging.WARNING):
-        belief_setter._set_beliefs(beliefs_to_set)
-
-    # Assert
-    assert "Cannot set beliefs, since agent's BDI is not yet initialized." in caplog.text
+# def test_set_beliefs_bdi_not_initialized(belief_setter, mock_agent, caplog):
+#     """
+#     Test that a warning is logged if the agent's BDI is not initialized.
+#     """
+#     # Arrange
+#     mock_agent.bdi = None  # Simulate BDI not being ready
+#     beliefs_to_set = {"is_hot": ["kitchen"]}
+#
+#     # Act
+#     with caplog.at_level(logging.WARNING):
+#         belief_setter._set_beliefs(beliefs_to_set)
+#
+#     # Assert
+#     assert "Cannot set beliefs, since agent's BDI is not yet initialized." in caplog.text

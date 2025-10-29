@@ -7,16 +7,14 @@ class ZMQSettings(BaseModel):
 
 
 class AgentSettings(BaseModel):
-    host: str = "localhost"    
+    host: str = "localhost"
     bdi_core_agent_name: str = "bdi_core"
     belief_collector_agent_name: str = "belief_collector"
     text_belief_extractor_agent_name: str = "text_belief_extractor"
     vad_agent_name: str = "vad_agent"
     llm_agent_name: str = "llm_agent"
     test_agent_name: str = "test_agent"
-    #mock agents for belief collector
-    emo_text_agent_mock_name: str = "emo_text_agent_mock"
-    belief_text_agent_mock_name: str = "belief_text_agent_mock"
+    transcription_agent_name: str = "transcription_agent"
 
     ri_communication_agent_name: str = "ri_communication_agent"
     ri_command_agent_name: str = "ri_command_agent"
@@ -38,5 +36,5 @@ class Settings(BaseSettings):
     llm_settings: LLMSettings = LLMSettings()
 
     model_config = SettingsConfigDict(env_file=".env")
-    
+
 settings = Settings()
