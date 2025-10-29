@@ -14,6 +14,9 @@ class AgentSettings(BaseModel):
     vad_agent_name: str = "vad_agent"
     llm_agent_name: str = "llm_agent"
     test_agent_name: str = "test_agent"
+    #mock agents for belief collector
+    emo_text_agent_mock_name: str = "emo_text_agent_mock"
+    belief_text_agent_mock_name: str = "belief_text_agent_mock"
 
     ri_communication_agent_name: str = "ri_communication_agent"
     ri_command_agent_name: str = "ri_command_agent"
