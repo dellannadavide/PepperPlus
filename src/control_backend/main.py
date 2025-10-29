@@ -11,6 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 # Internal imports
 from control_backend.agents.ri_communication_agent import RICommunicationAgent
 from control_backend.agents.bdi.bdi_core import BDICoreAgent
+from control_backend.agents.vad_agent import VADAgent
 from control_backend.api.v1.router import api_router
 from control_backend.core.config import settings
 from control_backend.core.zmq_context import context
@@ -45,6 +46,9 @@ async def lifespan(app: FastAPI):
         "src/control_backend/agents/bdi/rules.asl",
     )
     await bdi_core.start()
+
+    _temp_vad_agent = VADAgent("tcp://localhost:5558", False)
+    await _temp_vad_agent.start()
 
     yield
 
