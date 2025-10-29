@@ -62,7 +62,7 @@ class ContinuousBeliefCollector(CyclicBehaviour):
         Expected payload:
          {
             "type": "belief_extraction_text",
-            "beliefs": {"user_said": [["hello","test"],["Can you help me?"],["stop talking to me"],["No"],["Pepper do a dance"]]}
+            "beliefs": {"user_said": ["hello"","Can you help me?","stop talking to me","No","Pepper do a dance"]}
 
         }
 
@@ -82,9 +82,9 @@ class ContinuousBeliefCollector(CyclicBehaviour):
             return
 
         logger.info("BeliefCollector: forwarding %d beliefs.", len(beliefs))
-        for belief_name, belief_lists in beliefs.items():
-            for args in belief_lists:
-                logger.info("  - %s %s", belief_name, " ".join(map(str, args)))
+        for belief_name, belief_list in beliefs.items():
+            for belief in belief_list:
+                logger.info("  - %s %s", belief_name,str(belief))
 
         await self._send_beliefs_to_bdi(beliefs, origin=origin)
     
