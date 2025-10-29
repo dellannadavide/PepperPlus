@@ -1,14 +1,15 @@
+import asyncio
 import logging
 
 import agentspeak
+import spade_bdi.bdi
 from spade.behaviour import OneShotBehaviour
 from spade.message import Message
 from spade_bdi.bdi import BDIAgent
 
-from control_backend.agents.bdi.behaviours.belief_setter import BeliefSetter
-from control_backend.agents.bdi.behaviours.receive_llm_resp_behaviour import (
-    ReceiveLLMResponseBehaviour,
-)
+from control_backend.agents.bdi.behaviours.belief_setter import BeliefSetterBehaviour
+from control_backend.agents.bdi.behaviours.receive_llm_resp_behaviour import ReceiveLLMResponseBehaviour
+
 from control_backend.core.config import settings
 
 
@@ -28,7 +29,7 @@ class BDICoreAgent(BDIAgent):
         """
         self.logger.info("BDICoreAgent setup started")
 
-        self.add_behaviour(BeliefSetter())
+        self.add_behaviour(BeliefSetterBehaviour())
         self.add_behaviour(ReceiveLLMResponseBehaviour())
 
         await self._send_to_llm("Hi pepper, how are you?")
