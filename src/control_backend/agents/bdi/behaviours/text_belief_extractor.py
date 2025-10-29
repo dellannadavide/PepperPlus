@@ -84,7 +84,7 @@ class BeliefFromText(CyclicBehaviour):
         'user_said' is relevant, so this function simply makes a dict with key: "user_said",
         value: txt and passes this to the Belief Collector agent.
         """
-        belief = {"user_said": [[txt]]}
+        belief = {"user_said": [txt]}
         payload = json.dumps(belief)
         # TODO: Change to belief collector
         belief_msg = Message(to=settings.agent_settings.bdi_core_agent_name
