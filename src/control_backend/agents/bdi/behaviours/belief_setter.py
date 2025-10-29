@@ -33,6 +33,7 @@ class BeliefSetterBehaviour(CyclicBehaviour):
                 self.logger.debug("Processing message from belief collector.")
                 self._process_belief_message(message)
             case _:
+                self.logger.debug("Not the belief agent, discarding message")
                 pass
 
     def _process_belief_message(self, message: Message):
@@ -59,7 +60,7 @@ class BeliefSetterBehaviour(CyclicBehaviour):
         for belief, arguments in beliefs.items():
             self.agent.bdi.set_belief(belief, *arguments)
 
-            # Special case: if there's a new user message, we need to flag that we haven't responded yet
+            # Special case: if there's a new user message, flag that we haven't responded yet
             if belief == "user_said":
                 try:
                     self.agent.bdi.remove_belief("responded")

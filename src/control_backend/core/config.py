@@ -7,14 +7,20 @@ class ZMQSettings(BaseModel):
 
 
 class AgentSettings(BaseModel):
-    host: str = "localhost"
+    host: str = "localhost"    
     bdi_core_agent_name: str = "bdi_core"
     belief_collector_agent_name: str = "belief_collector"
     vad_agent_name: str = "vad_agent"
+    llm_agent_name: str = "llm_agent"
+    test_agent_name: str = "test_agent"
 
     ri_communication_agent_name: str = "ri_communication_agent"
     ri_command_agent_name: str = "ri_command_agent"
 
+
+class LLMSettings(BaseModel):
+    local_llm_url: str = "http://145.107.82.68:1234/v1/chat/completions"
+    local_llm_model: str = "openai/gpt-oss-120b"
 
 class Settings(BaseSettings):
     app_title: str = "PepperPlus"
@@ -25,7 +31,8 @@ class Settings(BaseSettings):
 
     agent_settings: AgentSettings = AgentSettings()
 
+    llm_settings: LLMSettings = LLMSettings()
+
     model_config = SettingsConfigDict(env_file=".env")
-
-
+    
 settings = Settings()
