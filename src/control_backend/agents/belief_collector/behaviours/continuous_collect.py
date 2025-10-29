@@ -67,7 +67,7 @@ class ContinuousBeliefCollector(CyclicBehaviour):
         }
 
         """
-        beliefs = payload.get("beliefs", dict)
+        beliefs = payload.get("beliefs", {})
 
         if not beliefs:
             logger.info("BeliefCollector: no beliefs to process.")
