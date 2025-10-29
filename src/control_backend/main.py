@@ -44,10 +44,10 @@ async def lifespan(app: FastAPI):
     
     
     llm_agent = LLMAgent(settings.agent_settings.llm_agent_name + '@' + settings.agent_settings.host,
-                          "secret, ask twirre")
+                          settings.agent_settings.llm_agent_name)
     await llm_agent.start()
     bdi_core = BDICoreAgent(settings.agent_settings.bdi_core_agent_name + '@' + settings.agent_settings.host,
-                             "secret, ask twirre", "src/control_backend/agents/bdi/rules.asl")
+                             settings.agent_settings.bdi_core_agent_name, "src/control_backend/agents/bdi/rules.asl")
     await bdi_core.start()
 
     _temp_vad_agent = VADAgent("tcp://localhost:5558", False)
