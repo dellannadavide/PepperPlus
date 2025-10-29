@@ -32,11 +32,12 @@ async def lifespan(app: FastAPI):
 
     # Initiate agents
     ri_communication_agent = RICommunicationAgent(
-        settings.agent_settings.ri_communication_agent_name + "@" + settings.agent_settings.host,
-        settings.agent_settings.ri_communication_agent_name,
+        jid=settings.agent_settings.ri_communication_agent_name + "@" + settings.agent_settings.host,
+        password=settings.agent_settings.ri_communication_agent_name,
+        pub_socket=internal_comm_socket,
         address="tcp://*:5555",
         bind=True,
-    )
+        )
     await ri_communication_agent.start()
 
     bdi_core = BDICoreAgent(
