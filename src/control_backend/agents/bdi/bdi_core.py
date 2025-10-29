@@ -1,8 +1,6 @@
-import asyncio
 import logging
 
 import agentspeak
-import spade_bdi.bdi
 from spade.behaviour import OneShotBehaviour
 from spade.message import Message
 from spade_bdi.bdi import BDIAgent
