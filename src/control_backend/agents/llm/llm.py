@@ -3,19 +3,16 @@ LLM Agent module for routing text queries from the BDI Core Agent to a local LLM
 service and returning its responses back to the BDI Core Agent.
 """
 
-import json
 import logging
 from typing import Any
 
-import asyncio
 import httpx
 from spade.agent import Agent
 from spade.behaviour import CyclicBehaviour
 from spade.message import Message
-from spade.template import Template
 
-from control_backend.core.config import settings
 from control_backend.agents.llm.llm_instructions import LLMInstructions
+from control_backend.core.config import settings
 
 
 class LLMAgent(Agent):
@@ -68,8 +65,8 @@ class LLMAgent(Agent):
             Sends a response message back to the BDI Core Agent.
             """
             reply = Message(
-                to= settings.agent_settings.bdi_core_agent_name + '@' + settings.agent_settings.host,
-                body= msg
+                to=settings.agent_settings.bdi_core_agent_name + '@' + settings.agent_settings.host,
+                body=msg
             )
             await self.send(reply)
             self.agent.logger.info("Reply sent to BDI Core Agent")

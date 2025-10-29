@@ -1,12 +1,9 @@
-import asyncio
-import json
 import logging
 
-from spade.agent import Message
 from spade.behaviour import CyclicBehaviour
-from spade_bdi.bdi import BDIAgent
 
 from control_backend.core.config import settings
+
 
 class ReceiveLLMResponseBehaviour(CyclicBehaviour):
     """
