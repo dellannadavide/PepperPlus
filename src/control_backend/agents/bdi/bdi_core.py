@@ -34,13 +34,3 @@ class BDICoreAgent(BDIAgent):
     def _send_to_llm(self, message) -> str:
         """TODO: implement"""
         return f"This is a reply to {message}"
-
-
-async def main():
-    bdi = BDICoreAgent("test_agent@localhost", "test_agent", "src/control_backend/agents/bdi/rules.asl")
-    await bdi.start()
-    bdi.bdi.set_belief("test", "one", "two")
-    print(bdi.bdi.get_beliefs())
-
-if __name__ == "__main__":
-    asyncio.run(main())
