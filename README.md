@@ -16,6 +16,17 @@ Using UV, installing the packages and virtual environment is as simple as typing
 uv sync
 ```
 
+## Local LLM
+
+To run a LLM locally download https://lmstudio.ai
+When installing select developer mode, download a model (it will already suggest one) and run it (see developer window, status: running)
+
+copy the url at the top right and replace local_llm_url with it + v1/chat/completions.
+This + part might differ based on what model you choose.
+
+copy the model name in the module loaded and replace local_llm_modelL. In settings.
+
+
 ## Running
 To run the project (development server), execute the following command (while inside the root repository):
 
@@ -24,10 +35,16 @@ uv run fastapi dev src/control_backend/main.py
 ```
 
 ## Testing
-Testing happens automatically when opening a merge request to any branch. If you want to manually run the test suite, you can do so by running the following:
+Testing happens automatically when opening a merge request to any branch. If you want to manually run the test suite, you can do so by running the following for unit tests:
 
 ```bash
-uv run --only-group test pytest
+uv run --only-group test pytest test/unit
+```
+
+Or for integration tests:
+
+```bash
+uv run --group integration-test pytest test/integration
 ```
 
 ## GitHooks
@@ -42,3 +59,9 @@ If your commit fails its either:
 branch name != <type>/description-of-branch , 
 commit name !=  <type>: description of the commit.
                 <ref>: N25B-Num's
+
+To add automatic linting and formatting, run:
+
+```shell
+uv run pre-commit install
+```

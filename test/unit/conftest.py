@@ -1,8 +1,6 @@
 import sys
 from unittest.mock import MagicMock
 
-import sys
-from unittest.mock import MagicMock
 
 def pytest_configure(config):
     """
@@ -17,21 +15,31 @@ def pytest_configure(config):
     mock_spade_bdi.bdi = MagicMock()
 
     mock_spade.agent.Message = MagicMock()
-    mock_spade.behaviour.CyclicBehaviour = type('CyclicBehaviour', (object,), {})
-    mock_spade_bdi.bdi.BDIAgent = type('BDIAgent', (object,), {})
+    mock_spade.behaviour.CyclicBehaviour = type("CyclicBehaviour", (object,), {})
+    mock_spade_bdi.bdi.BDIAgent = type("BDIAgent", (object,), {})
 
-    sys.modules['spade'] = mock_spade
-    sys.modules['spade.agent'] = mock_spade.agent
-    sys.modules['spade.behaviour'] = mock_spade.behaviour
-    sys.modules['spade_bdi'] = mock_spade_bdi
-    sys.modules['spade_bdi.bdi'] = mock_spade_bdi.bdi
+    sys.modules["spade"] = mock_spade
+    sys.modules["spade.agent"] = mock_spade.agent
+    sys.modules["spade.behaviour"] = mock_spade.behaviour
+    sys.modules["spade_bdi"] = mock_spade_bdi
+    sys.modules["spade_bdi.bdi"] = mock_spade_bdi.bdi
 
     # --- Mock the config module to prevent Pydantic ImportError ---
     mock_config_module = MagicMock()
-    
+
     # The code under test does `from ... import settings`, so our mock module
     # must have a `settings` attribute. We'll make it a MagicMock so we can
     # configure it later in our tests using mocker.patch.
     mock_config_module.settings = MagicMock()
-    
-    sys.modules['control_backend.core.config'] = mock_config_module
+
+    sys.modules["control_backend.core.config"] = mock_config_module
+
+    # --- Mock torch and zmq for VAD ---
+    mock_torch = MagicMock()
+    mock_zmq = MagicMock()
+    mock_zmq.asyncio = mock_zmq
+
+    # In individual tests, these can be imported and the return values changed
+    sys.modules["torch"] = mock_torch
+    sys.modules["zmq"] = mock_zmq
+    sys.modules["zmq.asyncio"] = mock_zmq.asyncio
