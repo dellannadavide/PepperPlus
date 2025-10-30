@@ -86,6 +86,9 @@ class RICommunicationAgent(Agent):
             # See what endpoint we received
             match message["endpoint"]:
                 case "ping":
+                    topic = b"ping"
+                    data = json.dumps(True).encode()
+                    await self.agent._pub_socket.send_multipart([topic, data])
                     await asyncio.sleep(1)
                 case _:
                     logger.info(
