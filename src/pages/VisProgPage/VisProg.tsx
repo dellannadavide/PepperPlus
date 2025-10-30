@@ -1,13 +1,3 @@
-<<<<<<< HEAD
-import VisProgUI from "../../visualProgrammingUI/VisProgUI.tsx";
-
-function VisProgPage() {
-    return (
-        <>
-            <VisProgUI />
-        </>
-    )
-=======
 import {
   Background,
   Controls,
@@ -144,7 +134,6 @@ function VisProgPage() {
       <VisualProgrammingUI/>
     </>
   )
->>>>>>> origin/dev
 }
 
 export default VisProgPage
