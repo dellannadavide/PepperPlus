@@ -1,6 +1,6 @@
 from fastapi.routing import APIRouter
 
-from control_backend.api.v1.endpoints import message, sse, robot
+from control_backend.api.v1.endpoints import message, robot, sse
 
 api_router = APIRouter()
 

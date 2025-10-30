@@ -1,6 +1,7 @@
 import pytest
-from control_backend.schemas.ri_message import RIMessage, RIEndpoint, SpeechCommand
 from pydantic import ValidationError
+
+from control_backend.schemas.ri_message import RIEndpoint, RIMessage, SpeechCommand
 
 
 def valid_command_1():
@@ -13,24 +14,14 @@ def invalid_command_1():
 
 def test_valid_speech_command_1():
     command = valid_command_1()
-    try:
-        RIMessage.model_validate(command)
-        SpeechCommand.model_validate(command)
-        assert True
-    except ValidationError:
-        assert False
+    RIMessage.model_validate(command)
+    SpeechCommand.model_validate(command)
+    assert True
 
 
 def test_invalid_speech_command_1():
     command = invalid_command_1()
-    passed_ri_message_validation = False
-    try:
-        # Should succeed, still.
-        RIMessage.model_validate(command)
-        passed_ri_message_validation = True
-
-        # Should fail.
+    RIMessage.model_validate(command)
+    with pytest.raises(ValidationError):
         SpeechCommand.model_validate(command)
-        assert False
-    except ValidationError:
-        assert passed_ri_message_validation
+    assert True

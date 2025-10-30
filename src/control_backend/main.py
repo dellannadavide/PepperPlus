@@ -8,9 +8,10 @@ import zmq
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from control_backend.agents.bdi.bdi_core import BDICoreAgent
+
 # Internal imports
 from control_backend.agents.ri_communication_agent import RICommunicationAgent
-from control_backend.agents.bdi.bdi_core import BDICoreAgent
 from control_backend.api.v1.router import api_router
 from control_backend.core.config import settings
 from control_backend.core.zmq_context import context
@@ -32,12 +33,14 @@ async def lifespan(app: FastAPI):
 
     # Initiate agents
     ri_communication_agent = RICommunicationAgent(
-        jid=settings.agent_settings.ri_communication_agent_name + "@" + settings.agent_settings.host,
+        jid=settings.agent_settings.ri_communication_agent_name
+        + "@"
+        + settings.agent_settings.host,
         password=settings.agent_settings.ri_communication_agent_name,
         pub_socket=internal_comm_socket,
         address="tcp://*:5555",
         bind=True,
-        )
+    )
     await ri_communication_agent.start()
 
     bdi_core = BDICoreAgent(
