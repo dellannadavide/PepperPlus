@@ -28,14 +28,14 @@ def setup_sockets():
     context = Context.instance()
 
     internal_pub_socket = context.socket(zmq.XPUB)
-    internal_pub_socket.bind(settings.zmq_settings.internal_pub_address)
+    internal_pub_socket.bind(settings.zmq_settings.internal_sub_address)
     logger.debug("Internal publishing socket bound to %s", internal_pub_socket)
 
     internal_sub_socket = context.socket(zmq.XSUB)
-    internal_sub_socket.bind(settings.zmq_settings.internal_sub_address)
+    internal_sub_socket.bind(settings.zmq_settings.internal_pub_address)
     logger.debug("Internal subscribing socket bound to %s", internal_sub_socket)
     try:
-        zmq.proxy(internal_pub_socket, internal_sub_socket)
+        zmq.proxy(internal_sub_socket, internal_pub_socket)
     except zmq.ZMQError:
         logger.warning("Error while handling PUB/SUB proxy. Closing sockets.")
     finally:
@@ -50,6 +50,12 @@ async def lifespan(app: FastAPI):
     proxy_thread = threading.Thread(target=setup_sockets)
     proxy_thread.daemon = True
     proxy_thread.start()
+
+    context = Context.instance()
+
+    endpoints_pub_socket = context.socket(zmq.PUB)
+    endpoints_pub_socket.connect(settings.zmq_settings.internal_pub_address)
+    app.state.endpoints_pub_socket = endpoints_pub_socket
 
     # Initiate agents
     ri_communication_agent = RICommunicationAgent(
