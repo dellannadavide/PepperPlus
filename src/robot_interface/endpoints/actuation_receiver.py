@@ -1,3 +1,4 @@
+from __future__ import unicode_literals  # So that we can log texts with Unicode characters
 import logging
 
 import zmq
