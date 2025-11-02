@@ -49,19 +49,9 @@ uv run --group integration-test pytest test/integration
 
 ## GitHooks
 
-To activate automatic commits/branch name checks run:
-
-```shell
-git config --local core.hooksPath .githooks
-```
-
-If your commit fails its either:
-branch name != <type>/description-of-branch , 
-commit name !=  <type>: description of the commit.
-                <ref>: N25B-Num's
-
-To add automatic linting and formatting, run:
+To activate automatic linting, formatting, branch name checks and commit message checks, run:
 
 ```shell
 uv run pre-commit install
+uv run pre-commit install --hook-type commit-msg
 ```
