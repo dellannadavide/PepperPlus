@@ -1,8 +1,9 @@
 import json
 import logging
+
+import zmq
 from spade.agent import Agent
 from spade.behaviour import CyclicBehaviour
-import zmq
 
 from control_backend.core.config import settings
 from control_backend.core.zmq_context import context
