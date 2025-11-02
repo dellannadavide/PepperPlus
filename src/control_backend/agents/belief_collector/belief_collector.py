@@ -1,9 +1,11 @@
 import logging
+
 from spade.agent import Agent
 
 from .behaviours.continuous_collect import ContinuousBeliefCollector
 
 logger = logging.getLogger(__name__)
+
 
 class BeliefCollectorAgent(Agent):
     async def setup(self):
