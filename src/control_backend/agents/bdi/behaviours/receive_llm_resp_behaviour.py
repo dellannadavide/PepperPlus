@@ -11,6 +11,7 @@ class ReceiveLLMResponseBehaviour(CyclicBehaviour):
     """
     Adds behavior to receive responses from the LLM Agent.
     """
+
     logger = logging.getLogger("BDI/LLM Receiver")
 
     async def run(self):
@@ -18,7 +19,7 @@ class ReceiveLLMResponseBehaviour(CyclicBehaviour):
         if not msg:
             return
 
-        sender = msg.sender.node 
+        sender = msg.sender.node
         match sender:
             case settings.agent_settings.llm_agent_name:
                 content = msg.body
@@ -26,10 +27,13 @@ class ReceiveLLMResponseBehaviour(CyclicBehaviour):
 
                 speech_command = SpeechCommand(data=content)
 
-                message = Message(to=settings.agent_settings.ri_command_agent_name
-                                  + '@' + settings.agent_settings.host,
-                                  sender=self.agent.jid,
-                                  body=speech_command.model_dump_json())
+                message = Message(
+                    to=settings.agent_settings.ri_command_agent_name
+                    + "@"
+                    + settings.agent_settings.host,
+                    sender=self.agent.jid,
+                    body=speech_command.model_dump_json(),
+                )
 
                 self.logger.debug("Sending message: %s", message)
 
