@@ -24,6 +24,7 @@ class LLMSettings(BaseModel):
     local_llm_url: str = "http://localhost:1234/v1/chat/completions"
     local_llm_model: str = "openai/gpt-oss-20b"
 
+
 class Settings(BaseSettings):
     app_title: str = "PepperPlus"
 
@@ -36,5 +37,6 @@ class Settings(BaseSettings):
     llm_settings: LLMSettings = LLMSettings()
 
     model_config = SettingsConfigDict(env_file=".env")
+
 
 settings = Settings()
