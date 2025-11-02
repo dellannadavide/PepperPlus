@@ -37,17 +37,15 @@ class BeliefFromText(CyclicBehaviour):
     }
 
     async def run(self):
-        msg = await self.receive(timeout=0.1)
-        if msg:
-            sender = msg.sender.node
-            match sender:
-                case settings.agent_settings.transcription_agent_name:
-                    self.logger.info("Received text from transcriber.")
-                    await self._process_transcription_demo(msg.body)
-                case _:
-                    self.logger.info("Received message from other agent.")
-                    pass
-        await asyncio.sleep(1)
+        msg = await self.receive()
+        sender = msg.sender.node
+        match sender:
+            case settings.agent_settings.transcription_agent_name:
+                self.logger.debug("Received text from transcriber: %s", msg.body)
+                await self._process_transcription_demo(msg.body)
+            case _:
+                self.logger.info("Discarding message from %s", sender)
+                pass
 
     async def _process_transcription(self, text: str):
         text_prompt = f"Text: {text}"
@@ -91,4 +89,4 @@ class BeliefFromText(CyclicBehaviour):
         belief_msg.thread = "beliefs"
 
         await self.send(belief_msg)
-        self.logger.info("Sent beliefs to Belief Collector.")
+        self.logger.info("Sent %d beliefs to the belief collector.", len(belief["beliefs"]))

@@ -1,6 +1,3 @@
-# Standard library imports
-
-# External imports
 import contextlib
 import logging
 
@@ -8,74 +5,116 @@ import zmq
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from control_backend.agents.bdi.bdi_core import BDICoreAgent
-from control_backend.agents.bdi.text_extractor import TBeliefExtractor
-from control_backend.agents.belief_collector.belief_collector import BeliefCollectorAgent
-from control_backend.agents.llm.llm import LLMAgent
-
-# Internal imports
-from control_backend.agents.ri_communication_agent import RICommunicationAgent
-from control_backend.agents.vad_agent import VADAgent
+from control_backend.agents import (
+    BeliefCollectorAgent,
+    LLMAgent,
+    RICommunicationAgent,
+    VADAgent,
+)
+from control_backend.agents.bdi import BDICoreAgent, TBeliefExtractorAgent
 from control_backend.api.v1.router import api_router
 from control_backend.core.config import settings
 from control_backend.core.zmq_context import context
 from control_backend.logging import setup_logging
 
+logger = logging.getLogger(__name__)
+
 
 @contextlib.asynccontextmanager
 async def lifespan(app: FastAPI):
+    """
+    Application lifespan context manager to handle startup and shutdown events.
+    """
+    # --- APPLICATION STARTUP ---
     setup_logging()
-    logger = logging.getLogger(__name__)
+    logger.info("%s is starting up.", app.title)
 
-    logger.info("%s starting up.", app.title)
+    # --- Initialize Sockets ---
+    logger.info("Initializing ZeroMQ sockets.")
+    try:
+        internal_comm_socket = context.socket(zmq.PUB)
+        internal_comm_address = settings.zmq_settings.internal_comm_address
+        logger.debug("Binding internal PUB socket to address: %s", internal_comm_address)
+        internal_comm_socket.bind(internal_comm_address)
+        app.state.internal_comm_socket = internal_comm_socket
+        logger.info("Internal communication socket bound successfully.")
+    except Exception as e:
+        logger.error("Failed to bind internal communication socket: %s", e, exc_info=True)
+        raise
 
-    # Initiate sockets
-    internal_comm_socket = context.socket(zmq.PUB)
-    internal_comm_address = settings.zmq_settings.internal_comm_address
-    internal_comm_socket.bind(internal_comm_address)
-    app.state.internal_comm_socket = internal_comm_socket
-    logger.info("Internal publishing socket bound to %s", internal_comm_socket)
+    # --- Initialize Agents ---
+    logger.info("Initializing and starting agents.")
+    agents_to_start = {
+        "RICommunicationAgent": (
+            RICommunicationAgent,
+            {
+                "name": settings.agent_settings.ri_communication_agent_name,
+                "jid": f"{settings.agent_settings.ri_communication_agent_name}@{settings.agent_settings.host}",
+                "password": settings.agent_settings.ri_communication_agent_name,
+                "address": "tcp://*:5555",
+                "bind": True,
+            },
+        ),
+        "LLMAgent": (
+            LLMAgent,
+            {
+                "name": settings.agent_settings.llm_agent_name,
+                "jid": f"{settings.agent_settings.llm_agent_name}@{settings.agent_settings.host}",
+                "password": settings.agent_settings.llm_agent_name,
+            },
+        ),
+        "BDICoreAgent": (
+            BDICoreAgent,
+            {
+                "name": settings.agent_settings.bdi_core_agent_name,
+                "jid": f"{settings.agent_settings.bdi_core_agent_name}@{settings.agent_settings.host}",
+                "password": settings.agent_settings.bdi_core_agent_name,
+                "asl": "src/control_backend/agents/bdi/rules.asl",
+            },
+        ),
+        "BeliefCollectorAgent": (
+            BeliefCollectorAgent,
+            {
+                "name": settings.agent_settings.belief_collector_agent_name,
+                "jid": f"{settings.agent_settings.belief_collector_agent_name}@{settings.agent_settings.host}",
+                "password": settings.agent_settings.belief_collector_agent_name,
+            },
+        ),
+        "TBeliefExtractor": (
+            TBeliefExtractorAgent,
+            {
+                "name": settings.agent_settings.text_belief_extractor_agent_name,
+                "jid": f"{settings.agent_settings.text_belief_extractor_agent_name}@{settings.agent_settings.host}",
+                "password": settings.agent_settings.text_belief_extractor_agent_name,
+            },
+        ),
+        "VADAgent": (
+            VADAgent,
+            {"audio_in_address": "tcp://localhost:5558", "audio_in_bind": False},
+        ),
+    }
 
-    # Initiate agents
-    ri_communication_agent = RICommunicationAgent(
-        settings.agent_settings.ri_communication_agent_name + "@" + settings.agent_settings.host,
-        settings.agent_settings.ri_communication_agent_name,
-        address="tcp://*:5555",
-        bind=True,
-    )
-    await ri_communication_agent.start()
+    for name, (agent_class, kwargs) in agents_to_start.items():
+        try:
+            logger.debug("Starting agent: %s", name)
+            agent_instance = agent_class(**{k: v for k, v in kwargs.items() if k != "name"})
+            await agent_instance.start()
+            logger.info("Agent '%s' started successfully.", name)
+        except Exception as e:
+            logger.error("Failed to start agent '%s': %s", name, e, exc_info=True)
+            # Consider if the application should continue if an agent fails to start.
+            raise
 
-    llm_agent = LLMAgent(
-        settings.agent_settings.llm_agent_name + '@' + settings.agent_settings.host,
-        settings.agent_settings.llm_agent_name,
-    )
-    await llm_agent.start()
-
-    bdi_core = BDICoreAgent(
-        settings.agent_settings.bdi_core_agent_name + '@' + settings.agent_settings.host,
-        settings.agent_settings.bdi_core_agent_name,
-        "src/control_backend/agents/bdi/rules.asl",
-    )
-    await bdi_core.start()
-
-    belief_collector = BeliefCollectorAgent(
-        settings.agent_settings.belief_collector_agent_name + '@' + settings.agent_settings.host,
-        settings.agent_settings.belief_collector_agent_name,
-    )
-    await belief_collector.start()
-
-    text_belief_extractor = TBeliefExtractor(
-        settings.agent_settings.text_belief_extractor_agent_name + '@' + settings.agent_settings.host,
-        settings.agent_settings.text_belief_extractor_agent_name,
-    )
-    await text_belief_extractor.start()
-
-    _temp_vad_agent = VADAgent("tcp://localhost:5558", False)
-    await _temp_vad_agent.start()
+    logger.info("Application startup complete.")
 
     yield
 
-    logger.info("%s shutting down.", app.title)
+    # --- APPLICATION SHUTDOWN ---
+    logger.info("%s is shutting down.", app.title)
+
+    # Potential shutdown logic goes here
+
+    logger.info("Application shutdown complete.")
 
 
 # if __name__ == "__main__":

@@ -5,10 +5,8 @@ from spade.behaviour import OneShotBehaviour
 from spade.message import Message
 from spade_bdi.bdi import BDIAgent
 
-from control_backend.agents.bdi.behaviours.belief_setter import BeliefSetterBehaviour
-from control_backend.agents.bdi.behaviours.receive_llm_resp_behaviour import (
-    ReceiveLLMResponseBehaviour,
-)
+from .behaviours.belief_setter import BeliefSetterBehaviour
+from .behaviours.receive_llm_resp_behaviour import ReceiveLLMResponseBehaviour
 from control_backend.core.config import settings
 
 
@@ -26,12 +24,12 @@ class BDICoreAgent(BDIAgent):
         """
         Initializes belief behaviors and message routing.
         """
-        self.logger.info("BDICoreAgent setup started")
+        self.logger.info("BDICoreAgent setup started.")
 
         self.add_behaviour(BeliefSetterBehaviour())
         self.add_behaviour(ReceiveLLMResponseBehaviour())
 
-        self.logger.info("BDICoreAgent setup complete")
+        self.logger.info("BDICoreAgent setup complete.")
 
     def add_custom_actions(self, actions) -> None:
         """
@@ -45,7 +43,7 @@ class BDICoreAgent(BDIAgent):
             Example: .reply("Hello LLM!")
             """
             message_text = agentspeak.grounded(term.args[0], intention.scope)
-            self.logger.info("Reply action sending: %s", message_text)
+            self.logger.debug("Reply action sending: %s", message_text)
 
             self._send_to_llm(str(message_text))
             yield
@@ -63,6 +61,6 @@ class BDICoreAgent(BDIAgent):
                 )
 
                 await self.send(msg)
-                self.agent.logger.info("Message sent to LLM: %s", text)
+                self.agent.logger.info("Message sent to LLM agent: %s", text)
 
         self.add_behaviour(SendBehaviour())
