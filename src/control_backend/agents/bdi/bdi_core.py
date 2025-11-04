@@ -5,9 +5,10 @@ from spade.behaviour import OneShotBehaviour
 from spade.message import Message
 from spade_bdi.bdi import BDIAgent
 
+from control_backend.core.config import settings
+
 from .behaviours.belief_setter import BeliefSetterBehaviour
 from .behaviours.receive_llm_resp_behaviour import ReceiveLLMResponseBehaviour
-from control_backend.core.config import settings
 
 
 class BDICoreAgent(BDIAgent):
@@ -18,7 +19,7 @@ class BDICoreAgent(BDIAgent):
     It has the BeliefSetter behaviour and can aks and recieve requests from the LLM agent.
     """
 
-    logger = logging.getLogger("bdi_core_agent")
+    logger = logging.getLogger(__package__).getChild(__name__)
 
     async def setup(self) -> None:
         """
@@ -56,8 +57,8 @@ class BDICoreAgent(BDIAgent):
         class SendBehaviour(OneShotBehaviour):
             async def run(self) -> None:
                 msg = Message(
-                    to= settings.agent_settings.llm_agent_name + '@' + settings.agent_settings.host,
-                    body= text
+                    to=settings.agent_settings.llm_agent_name + "@" + settings.agent_settings.host,
+                    body=text,
                 )
 
                 await self.send(msg)

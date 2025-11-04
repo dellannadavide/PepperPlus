@@ -1,6 +1,4 @@
-import asyncio
 import json
-import logging
 
 from spade.behaviour import CyclicBehaviour
 from spade.message import Message
@@ -9,8 +7,6 @@ from control_backend.core.config import settings
 
 
 class BeliefFromText(CyclicBehaviour):
-    logger = logging.getLogger("Belief From Text")
-
     # TODO: LLM prompt nog hardcoded
     llm_instruction_prompt = """
     You are an information extraction assistent for a BDI agent. Your task is to extract values from a user's text to bind a list of ungrounded beliefs. Rules:
@@ -25,16 +21,13 @@ class BeliefFromText(CyclicBehaviour):
     """
 
     # on_start agent receives message containing the beliefs to look out for and sets up the LLM with instruction prompt
-    #async def on_start(self):
+    # async def on_start(self):
     #    msg = await self.receive(timeout=0.1)
     #    self.beliefs = dict uit message
     #    send instruction prompt to LLM
 
     beliefs: dict[str, list[str]]
-    beliefs = {
-        "mood": ["X"],
-        "car": ["Y"]
-    }
+    beliefs = {"mood": ["X"], "car": ["Y"]}
 
     async def run(self):
         msg = await self.receive()
@@ -56,8 +49,8 @@ class BeliefFromText(CyclicBehaviour):
 
         prompt = text_prompt + beliefs_prompt
         self.logger.info(prompt)
-        #prompt_msg = Message(to="LLMAgent@whatever")
-        #response = self.send(prompt_msg)
+        # prompt_msg = Message(to="LLMAgent@whatever")
+        # response = self.send(prompt_msg)
 
         # Mock response; response is beliefs in JSON format, it parses do dict[str,list[list[str]]]
         response = '{"mood": [["happy"]]}'
@@ -65,15 +58,16 @@ class BeliefFromText(CyclicBehaviour):
         try:
             json.loads(response)
             belief_message = Message(
-                to=settings.agent_settings.bdi_core_agent_name + '@' + settings.agent_settings.host,
-                body=response)
+                to=settings.agent_settings.bdi_core_agent_name + "@" + settings.agent_settings.host,
+                body=response,
+            )
             belief_message.thread = "beliefs"
 
             await self.send(belief_message)
-            self.logger.info("Sent beliefs to BDI.")
+            self.agent.logger.info("Sent beliefs to BDI.")
         except json.JSONDecodeError:
             # Parsing failed, so the response is in the wrong format, log warning
-            self.logger.warning("Received LLM response in incorrect format.")
+            self.agent.logger.warning("Received LLM response in incorrect format.")
 
     async def _process_transcription_demo(self, txt: str):
         """
@@ -83,9 +77,12 @@ class BeliefFromText(CyclicBehaviour):
         """
         belief = {"beliefs": {"user_said": [txt]}, "type": "belief_extraction_text"}
         payload = json.dumps(belief)
-        belief_msg = Message(to=settings.agent_settings.belief_collector_agent_name
-                             + '@' + settings.agent_settings.host,
-                             body=payload)
+        belief_msg = Message(
+            to=settings.agent_settings.belief_collector_agent_name
+            + "@"
+            + settings.agent_settings.host,
+            body=payload,
+        )
         belief_msg.thread = "beliefs"
 
         await self.send(belief_msg)

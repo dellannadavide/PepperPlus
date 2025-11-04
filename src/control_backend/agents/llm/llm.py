@@ -1,28 +1,21 @@
-"""
-LLM Agent module for routing text queries from the BDI Core Agent to a local LLM
-service and returning its responses back to the BDI Core Agent.
-"""
-
-import logging
 from typing import Any
 
 import httpx
-from spade.agent import Agent
 from spade.behaviour import CyclicBehaviour
 from spade.message import Message
 
-from .llm_instructions import LLMInstructions
+from control_backend.agents import BaseAgent
 from control_backend.core.config import settings
 
+from .llm_instructions import LLMInstructions
 
-class LLMAgent(Agent):
+
+class LLMAgent(BaseAgent):
     """
     Agent responsible for processing user text input and querying a locally
     hosted LLM for text generation. Receives messages from the BDI Core Agent
     and responds with processed LLM output.
     """
-
-    logger = logging.getLogger("llm_agent")
 
     class ReceiveMessageBehaviour(CyclicBehaviour):
         """
@@ -63,8 +56,8 @@ class LLMAgent(Agent):
             Sends a response message back to the BDI Core Agent.
             """
             reply = Message(
-                to=settings.agent_settings.bdi_core_agent_name + '@' + settings.agent_settings.host,
-                body=msg
+                to=settings.agent_settings.bdi_core_agent_name + "@" + settings.agent_settings.host,
+                body=msg,
             )
             await self.send(reply)
             self.agent.logger.info("Reply sent to BDI Core Agent")
@@ -78,35 +71,31 @@ class LLMAgent(Agent):
             """
             async with httpx.AsyncClient(timeout=120.0) as client:
                 # Example dynamic content for future (optional)
-                
+
                 instructions = LLMInstructions()
                 developer_instruction = instructions.build_developer_instruction()
-                
+
                 response = await client.post(
                     settings.llm_settings.local_llm_url,
                     headers={"Content-Type": "application/json"},
                     json={
                         "model": settings.llm_settings.local_llm_model,
                         "messages": [
-                            {
-                                "role": "developer",
-                                "content": developer_instruction
-                            },
-                            {
-                                "role": "user",
-                                "content": prompt
-                            }
+                            {"role": "developer", "content": developer_instruction},
+                            {"role": "user", "content": prompt},
                         ],
-                        "temperature": 0.3
+                        "temperature": 0.3,
                     },
                 )
 
                 try:
                     response.raise_for_status()
                     data: dict[str, Any] = response.json()
-                    return data.get("choices", [{}])[0].get(
-                        "message", {}
-                    ).get("content", "No response")
+                    return (
+                        data.get("choices", [{}])[0]
+                        .get("message", {})
+                        .get("content", "No response")
+                    )
                 except httpx.HTTPError as err:
                     self.agent.logger.error("HTTP error: %s", err)
                     return "LLM service unavailable."
