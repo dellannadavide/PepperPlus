@@ -7,7 +7,6 @@ from spade.behaviour import CyclicBehaviour
 from control_backend.core.config import settings
 
 
-
 class ContinuousBeliefCollector(CyclicBehaviour):
     """
     Continuously collects beliefs/emotions from extractor agents:
@@ -24,8 +23,8 @@ class ContinuousBeliefCollector(CyclicBehaviour):
         # Parse JSON payload
         try:
             payload = json.loads(msg.body)
-        except Exception as e:
-            logger.warning(
+        except JSONDecodeError as e:
+            self.agent.logger.warning(
                 "BeliefCollector: failed to parse JSON from %s. Body=%r Error=%s",
                 sender_node,
                 msg.body,
