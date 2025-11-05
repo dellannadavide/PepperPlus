@@ -13,7 +13,7 @@ class MockEventSource {
     mockInstances.push(this);
   }
 
-  sendMessage(data: any) {
+  sendMessage(data: string) {
     // Trigger whatever the component listens to
     this.onmessage?.({ data } as MessageEvent);
   }
