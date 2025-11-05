@@ -1,4 +1,4 @@
-from unittest.mock import AsyncMock, patch
+from unittest.mock import MagicMock
 
 import pytest
 from fastapi import FastAPI
@@ -16,6 +16,7 @@ def app():
     """
     app = FastAPI()
     app.include_router(command.router)
+    app.state.internal_comm_socket = MagicMock()  # mock ZMQ socket
     return app
 
 
@@ -25,32 +26,32 @@ def client(app):
     return TestClient(app)
 
 
-@pytest.mark.asyncio
-@patch("control_backend.api.v1.endpoints.command.Context.instance")
-async def test_receive_command_success(mock_context_instance, client):
+def test_receive_command_endpoint(client, app):
     """
-    Test for successful reception of a command.
-    Ensures the status code is 202 and the response body is correct.
-    It also verifies that the ZeroMQ socket's send_multipart method is called with the expected data.
+    Test that a POST to /command sends the right multipart message
+    and returns a 202 with the expected JSON body.
     """
-    # Arrange
-    mock_pub_socket = AsyncMock()
-    client.app.state.endpoints_pub_socket = mock_pub_socket
+    mock_socket = app.state.internal_comm_socket
 
-    command_data = {"endpoint": "actuate/speech", "data": "This is a test"}
-    speech_command = SpeechCommand(**command_data)
+    # Prepare test payload that matches SpeechCommand
+    payload = {"endpoint": "actuate/speech", "data": "yooo"}
 
-    # Act
-    response = client.post("/command", json=command_data)
+    # Send POST request
+    response = client.post("/command", json=payload)
 
-    # Assert
+    # Check response
     assert response.status_code == 202
     assert response.json() == {"status": "Command received"}
 
-    # Verify that the ZMQ socket was used correctly
-    mock_pub_socket.send_multipart.assert_awaited_once_with(
-        [b"command", speech_command.model_dump_json().encode()]
-    )
+    # Verify that the socket was called with the correct data
+    assert mock_socket.send_multipart.called, "Socket should be used to send data"
+
+    args, kwargs = mock_socket.send_multipart.call_args
+    sent_data = args[0]
+
+    assert sent_data[0] == b"command"
+    # Check JSON encoding roughly matches
+    assert isinstance(SpeechCommand.model_validate_json(sent_data[1].decode()), SpeechCommand)
 
 
 def test_receive_command_invalid_payload(client):

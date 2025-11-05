@@ -58,8 +58,8 @@ class BDICoreAgent(BDIAgent):
         class SendBehaviour(OneShotBehaviour):
             async def run(self) -> None:
                 msg = Message(
-                    to= settings.agent_settings.llm_agent_name + '@' + settings.agent_settings.host,
-                    body= text
+                    to=settings.agent_settings.llm_agent_name + "@" + settings.agent_settings.host,
+                    body=text,
                 )
 
                 await self.send(msg)

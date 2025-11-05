@@ -1,10 +1,7 @@
 import logging
 
-import zmq
 from fastapi import APIRouter, Request
-from zmq.asyncio import Context
 
-from control_backend.core.config import settings
 from control_backend.schemas.ri_message import SpeechCommand
 
 logger = logging.getLogger(__name__)
