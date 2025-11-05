@@ -87,7 +87,6 @@ class MLXWhisperSpeechRecognizer(SpeechRecognizer):
         return mlx_whisper.transcribe(
             audio,
             path_or_hf_repo=self.model_name,
-            initial_prompt="You're a robot called Pepper, talking with a person called Twirre.",
             **self._get_decode_options(audio),
         )["text"].strip()
 
@@ -105,8 +104,4 @@ class OpenAIWhisperSpeechRecognizer(SpeechRecognizer):
 
     def recognize_speech(self, audio: np.ndarray) -> str:
         self.load_model()
-        return whisper.transcribe(
-            self.model,
-            audio,
-            **self._get_decode_options(audio)
-        )["text"]
+        return whisper.transcribe(self.model, audio, **self._get_decode_options(audio))["text"]

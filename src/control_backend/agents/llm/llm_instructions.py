@@ -30,7 +30,7 @@ class LLMInstructions:
             "You are a Pepper robot engaging in natural human conversation.",
             "Keep responses between 1–3 sentences, unless told otherwise.\n",
             "You're given goals to reach. Reach them in order, but make the conversation feel "
-            "natural. Some turns you should not try to achieve your goals.\n"
+            "natural. Some turns you should not try to achieve your goals.\n",
         ]
 
         if self.norms:
