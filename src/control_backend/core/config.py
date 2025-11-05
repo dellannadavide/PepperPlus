@@ -30,8 +30,6 @@ class AgentSettings(BaseModel):
 
 
 class BehaviourSettings(BaseModel):
-    default_rcv_timeout: float = 0.1
-    llm_response_rcv_timeout: float = 1.0
     ping_sleep_s: float = 1.0
     comm_setup_max_retries: int = 5
     socket_poller_timeout_ms: int = 100
