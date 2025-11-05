@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 # This script checks if the current branch name follows the specified format.
 # It's designed to be used as a 'pre-commit' git hook.
@@ -10,7 +10,7 @@
 # An array of allowed commit types
 ALLOWED_TYPES=(feat fix refactor perf style test docs build chore revert)
 # An array of branches to ignore
-IGNORED_BRANCHES=(main dev)
+IGNORED_BRANCHES=(main dev demo)
 
 # --- Colors for Output ---
 RED='\033[0;31m'
