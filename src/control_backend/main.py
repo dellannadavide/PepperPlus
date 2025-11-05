@@ -39,7 +39,7 @@ async def lifespan(app: FastAPI):
     ri_communication_agent = RICommunicationAgent(
         settings.agent_settings.ri_communication_agent_name + "@" + settings.agent_settings.host,
         settings.agent_settings.ri_communication_agent_name,
-        address="tcp://*:5555",
+        address=settings.zmq_settings.ri_communication_address,
         bind=True,
     )
     await ri_communication_agent.start()
@@ -71,7 +71,7 @@ async def lifespan(app: FastAPI):
     )
     await text_belief_extractor.start()
 
-    _temp_vad_agent = VADAgent("tcp://localhost:5558", False)
+    _temp_vad_agent = VADAgent(settings.zmq_settings.vad_agent_address, False)
     await _temp_vad_agent.start()
 
     yield

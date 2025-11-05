@@ -35,7 +35,8 @@ class LLMAgent(Agent):
             Receives SPADE messages and processes only those originating from the
             configured BDI agent.
             """
-            msg = await self.receive(timeout=1)
+            t = settings.behaviour_settings.llm_response_rcv_timeout
+            msg = await self.receive(timeout=t)
             if not msg:
                 return
 
@@ -78,7 +79,8 @@ class LLMAgent(Agent):
             :param prompt: Input text prompt to pass to the LLM.
             :return: LLM-generated content or fallback message.
             """
-            async with httpx.AsyncClient(timeout=120.0) as client:
+            t = settings.llm_settings.request_timeout_s
+            async with httpx.AsyncClient(timeout=t) as client:
                 # Example dynamic content for future (optional)
 
                 instructions = LLMInstructions()

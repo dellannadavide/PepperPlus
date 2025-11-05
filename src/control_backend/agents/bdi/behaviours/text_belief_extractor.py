@@ -39,7 +39,8 @@ class BeliefFromText(CyclicBehaviour):
     beliefs = {"mood": ["X"], "car": ["Y"]}
 
     async def run(self):
-        msg = await self.receive(timeout=0.1)
+        t = settings.behaviour_settings.default_rcv_timeout
+        msg = await self.receive(timeout=t)
         if msg:
             sender = msg.sender.node
             match sender:

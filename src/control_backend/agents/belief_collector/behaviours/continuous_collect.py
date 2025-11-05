@@ -16,7 +16,8 @@ class ContinuousBeliefCollector(CyclicBehaviour):
     """
 
     async def run(self):
-        msg = await self.receive(timeout=0.1)  # Wait for 0.1s
+        t = settings.behaviour_settings.default_rcv_timeout
+        msg = await self.receive(timeout=t)
         if msg:
             await self._process_message(msg)
 

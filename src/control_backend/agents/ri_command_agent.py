@@ -22,9 +22,9 @@ class RICommandAgent(Agent):
         self,
         jid: str,
         password: str,
-        port: int = 5222,
+        port: int = settings.agent_settings.default_spade_port,
         verify_security: bool = False,
-        address="tcp://localhost:0000",
+        address=settings.zmq_settings.ri_command_address,
         bind=False,
     ):
         super().__init__(jid, password, port, verify_security)

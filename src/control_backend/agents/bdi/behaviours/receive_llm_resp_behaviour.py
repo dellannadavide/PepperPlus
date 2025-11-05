@@ -13,7 +13,8 @@ class ReceiveLLMResponseBehaviour(CyclicBehaviour):
     logger = logging.getLogger("BDI/LLM Reciever")
 
     async def run(self):
-        msg = await self.receive(timeout=2)
+        t = settings.llm_settings.llm_response_rcv_timeout
+        msg = await self.receive(timeout=t)
         if not msg:
             return
 

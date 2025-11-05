@@ -18,7 +18,8 @@ class BeliefSetterBehaviour(CyclicBehaviour):
     logger = logging.getLogger("BDI/Belief Setter")
 
     async def run(self):
-        msg = await self.receive(timeout=0.1)
+        t = settings.behaviour_settings.default_rcv_timeout
+        msg = await self.receive(timeout=t)
         if msg:
             self.logger.info(f"Received message {msg.body}")
             self._process_message(msg)
