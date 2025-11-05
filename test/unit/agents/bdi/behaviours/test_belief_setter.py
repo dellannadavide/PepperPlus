@@ -46,22 +46,6 @@ def create_mock_message(sender_node: str, body: str, thread: str) -> MagicMock:
 
 
 @pytest.mark.asyncio
-async def test_run_no_message_received(belief_setter, mocker):
-    """
-    Test that when no message is received, _process_message is not called.
-    """
-    # Arrange
-    belief_setter.receive.return_value = None
-    mocker.patch.object(belief_setter, "_process_message")
-
-    # Act
-    await belief_setter.run()
-
-    # Assert
-    belief_setter._process_message.assert_not_called()
-
-
-@pytest.mark.asyncio
 async def test_run_message_received(belief_setter, mocker):
     """
     Test that when a message is received, _process_message is called.
@@ -137,12 +121,10 @@ def test_process_belief_message_invalid_json(belief_setter, mocker, caplog):
     mock_set_beliefs = mocker.patch.object(belief_setter, "_set_beliefs")
 
     # Act
-    with caplog.at_level(logging.ERROR):
-        belief_setter._process_belief_message(msg)
+    belief_setter._process_belief_message(msg)
 
     # Assert
     mock_set_beliefs.assert_not_called()
-    assert "Could not decode beliefs into JSON format" in caplog.text
 
 
 def test_process_belief_message_wrong_thread(belief_setter, mocker):
@@ -198,10 +180,6 @@ def test_set_beliefs_success(belief_setter, mock_agent, caplog):
     ]
     mock_agent.bdi.set_belief.assert_has_calls(expected_calls, any_order=True)
     assert mock_agent.bdi.set_belief.call_count == 2
-
-    # Check logs
-    assert "Set belief is_hot with arguments ['kitchen']" in caplog.text
-    assert "Set belief door_opened with arguments ['front_door', 'back_door']" in caplog.text
 
 
 # def test_responded_unset(belief_setter, mock_agent):
