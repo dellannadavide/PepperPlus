@@ -95,6 +95,8 @@ async def lifespan(app: FastAPI):
 
     _temp_vad_agent = VADAgent(settings.zmq_settings.vad_agent_address, False)
     await _temp_vad_agent.start()
+    logger.info("VAD agent started, now making ready...")
+    await _temp_vad_agent.streaming_behaviour.reset()
 
     yield
 

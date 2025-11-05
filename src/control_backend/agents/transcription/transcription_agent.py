@@ -59,6 +59,10 @@ class TranscriptionAgent(Agent):
             audio = await self.audio_in_socket.recv()
             audio = np.frombuffer(audio, dtype=np.float32)
             speech = await self._transcribe(audio)
+            if not speech:
+                logger.info("Nothing transcribed.")
+                return
+
             logger.info("Transcribed speech: %s", speech)
 
             await self._share_transcription(speech)
