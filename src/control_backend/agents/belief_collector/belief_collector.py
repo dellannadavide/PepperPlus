@@ -1,15 +1,11 @@
-import logging
-
-from spade.agent import Agent
+from control_backend.agents.base import BaseAgent
 
 from .behaviours.continuous_collect import ContinuousBeliefCollector
 
-logger = logging.getLogger(__name__)
 
-
-class BeliefCollectorAgent(Agent):
+class BeliefCollectorAgent(BaseAgent):
     async def setup(self):
-        logger.info("BeliefCollectorAgent starting (%s)", self.jid)
+        self.logger.info("BeliefCollectorAgent starting (%s)", self.jid)
         # Attach the continuous collector behaviour (listens and forwards to BDI)
         self.add_behaviour(ContinuousBeliefCollector())
-        logger.info("BeliefCollectorAgent ready.")
+        self.logger.info("BeliefCollectorAgent ready.")

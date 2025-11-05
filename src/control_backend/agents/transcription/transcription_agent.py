@@ -1,20 +1,18 @@
 import asyncio
-import logging
 
 import numpy as np
 import zmq
 import zmq.asyncio as azmq
-from spade.agent import Agent
 from spade.behaviour import CyclicBehaviour
 from spade.message import Message
 
-from control_backend.agents.transcription.speech_recognizer import SpeechRecognizer
+from control_backend.agents import BaseAgent
 from control_backend.core.config import settings
 
-logger = logging.getLogger(__name__)
+from .speech_recognizer import SpeechRecognizer
 
 
-class TranscriptionAgent(Agent):
+class TranscriptionAgent(BaseAgent):
     """
     An agent which listens to audio fragments with voice, transcribes them, and sends the
     transcription to other agents.
@@ -60,10 +58,10 @@ class TranscriptionAgent(Agent):
             audio = np.frombuffer(audio, dtype=np.float32)
             speech = await self._transcribe(audio)
             if not speech:
-                logger.info("Nothing transcribed.")
+                self.agent.logger.info("Nothing transcribed.")
                 return
 
-            logger.info("Transcribed speech: %s", speech)
+            self.agent.logger.info("Transcribed speech: %s", speech)
 
             await self._share_transcription(speech)
 
@@ -78,7 +76,7 @@ class TranscriptionAgent(Agent):
         self.audio_in_socket.connect(self.audio_in_address)
 
     async def setup(self):
-        logger.info("Setting up %s", self.jid)
+        self.logger.info("Setting up %s", self.jid)
 
         self._connect_audio_in_socket()
 
@@ -86,4 +84,4 @@ class TranscriptionAgent(Agent):
         transcribing.warmup()
         self.add_behaviour(transcribing)
 
-        logger.info("Finished setting up %s", self.jid)
+        self.logger.info("Finished setting up %s", self.jid)

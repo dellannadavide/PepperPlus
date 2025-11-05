@@ -1,6 +1,4 @@
-import asyncio
 import json
-import logging
 
 from spade.behaviour import CyclicBehaviour
 from spade.message import Message
@@ -9,8 +7,6 @@ from control_backend.core.config import settings
 
 
 class BeliefFromText(CyclicBehaviour):
-    logger = logging.getLogger("Belief From Text")
-
     # TODO: LLM prompt nog hardcoded
     llm_instruction_prompt = """
     You are an information extraction assistent for a BDI agent. Your task is to extract values \
@@ -39,18 +35,15 @@ class BeliefFromText(CyclicBehaviour):
     beliefs = {"mood": ["X"], "car": ["Y"]}
 
     async def run(self):
-        t = settings.behaviour_settings.default_rcv_timeout
-        msg = await self.receive(timeout=t)
-        if msg:
-            sender = msg.sender.node
-            match sender:
-                case settings.agent_settings.transcription_agent_name:
-                    self.logger.info("Received text from transcriber.")
-                    await self._process_transcription_demo(msg.body)
-                case _:
-                    self.logger.info("Received message from other agent.")
-                    pass
-        await asyncio.sleep(1)
+        msg = await self.receive()
+        sender = msg.sender.node
+        match sender:
+            case settings.agent_settings.transcription_agent_name:
+                self.logger.debug("Received text from transcriber: %s", msg.body)
+                await self._process_transcription_demo(msg.body)
+            case _:
+                self.logger.info("Discarding message from %s", sender)
+                pass
 
     async def _process_transcription(self, text: str):
         text_prompt = f"Text: {text}"
@@ -76,10 +69,10 @@ class BeliefFromText(CyclicBehaviour):
             belief_message.thread = "beliefs"
 
             await self.send(belief_message)
-            self.logger.info("Sent beliefs to BDI.")
+            self.agent.logger.info("Sent beliefs to BDI.")
         except json.JSONDecodeError:
             # Parsing failed, so the response is in the wrong format, log warning
-            self.logger.warning("Received LLM response in incorrect format.")
+            self.agent.logger.warning("Received LLM response in incorrect format.")
 
     async def _process_transcription_demo(self, txt: str):
         """
@@ -98,4 +91,4 @@ class BeliefFromText(CyclicBehaviour):
         belief_msg.thread = "beliefs"
 
         await self.send(belief_msg)
-        self.logger.info("Sent beliefs to Belief Collector.")
+        self.logger.info("Sent %d beliefs to the belief collector.", len(belief["beliefs"]))

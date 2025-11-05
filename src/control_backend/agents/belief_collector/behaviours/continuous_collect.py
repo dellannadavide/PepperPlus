@@ -1,12 +1,10 @@
 import json
-import logging
+from json import JSONDecodeError
 
 from spade.agent import Message
 from spade.behaviour import CyclicBehaviour
 
 from control_backend.core.config import settings
-
-logger = logging.getLogger(__name__)
 
 
 class ContinuousBeliefCollector(CyclicBehaviour):
@@ -16,19 +14,17 @@ class ContinuousBeliefCollector(CyclicBehaviour):
     """
 
     async def run(self):
-        t = settings.behaviour_settings.default_rcv_timeout
-        msg = await self.receive(timeout=t)
-        if msg:
-            await self._process_message(msg)
+        msg = await self.receive()
+        await self._process_message(msg)
 
     async def _process_message(self, msg: Message):
-        sender_node = self._sender_node(msg)
+        sender_node = msg.sender.node
 
         # Parse JSON payload
         try:
             payload = json.loads(msg.body)
-        except Exception as e:
-            logger.warning(
+        except JSONDecodeError as e:
+            self.agent.logger.warning(
                 "BeliefCollector: failed to parse JSON from %s. Body=%r Error=%s",
                 sender_node,
                 msg.body,
@@ -40,31 +36,18 @@ class ContinuousBeliefCollector(CyclicBehaviour):
 
         # Prefer explicit 'type' field
         if msg_type == "belief_extraction_text" or sender_node == "belief_text_agent_mock":
-            logger.info(
-                "BeliefCollector: message routed to _handle_belief_text (sender=%s)", sender_node
+            self.agent.logger.debug(
+                "Message routed to _handle_belief_text (sender=%s)", sender_node
             )
             await self._handle_belief_text(payload, sender_node)
         # This is not implemented yet, but we keep the structure for future use
         elif msg_type == "emotion_extraction_text" or sender_node == "emo_text_agent_mock":
-            logger.info(
-                "BeliefCollector: message routed to _handle_emo_text (sender=%s)", sender_node
-            )
+            self.agent.logger.debug("Message routed to _handle_emo_text (sender=%s)", sender_node)
             await self._handle_emo_text(payload, sender_node)
         else:
-            logger.info(
-                "BeliefCollector: unrecognized message (sender=%s, type=%r). Ignoring.",
-                sender_node,
-                msg_type,
+            self.agent.logger.warning(
+                "Unrecognized message (sender=%s, type=%r). Ignoring.", sender_node, msg_type
             )
-
-    @staticmethod
-    def _sender_node(msg: Message) -> str:
-        """
-        Extracts the 'node' (localpart) of the sender JID.
-        E.g., 'agent@host/resource' -> 'agent'
-        """
-        s = str(msg.sender) if msg.sender is not None else "no_sender"
-        return s.split("@", 1)[0] if "@" in s else s
 
     async def _handle_belief_text(self, payload: dict, origin: str):
         """
@@ -79,21 +62,13 @@ class ContinuousBeliefCollector(CyclicBehaviour):
         beliefs = payload.get("beliefs", {})
 
         if not beliefs:
-            logger.info("BeliefCollector: no beliefs to process.")
+            self.agent.logger.debug("Received empty beliefs set.")
             return
 
-        if not isinstance(beliefs, dict):
-            logger.warning("BeliefCollector: 'beliefs' is not a dict: %r", beliefs)
-            return
-
-        if not all(isinstance(v, list) for v in beliefs.values()):
-            logger.warning("BeliefCollector: 'beliefs' values are not all lists: %r", beliefs)
-            return
-
-        logger.info("BeliefCollector: forwarding %d beliefs.", len(beliefs))
+        self.agent.logger.debug("Forwarding %d beliefs.", len(beliefs))
         for belief_name, belief_list in beliefs.items():
             for belief in belief_list:
-                logger.info("  - %s %s", belief_name, str(belief))
+                self.agent.logger.debug("  - %s %s", belief_name, str(belief))
 
         await self._send_beliefs_to_bdi(beliefs, origin=origin)
 
@@ -114,4 +89,4 @@ class ContinuousBeliefCollector(CyclicBehaviour):
         msg.body = json.dumps(beliefs)
 
         await self.send(msg)
-        logger.info("BeliefCollector: sent %d belief(s) to BDI at %s", len(beliefs), to_jid)
+        self.agent.logger.info("Sent %d belief(s) to BDI core.", len(beliefs))
