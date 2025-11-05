@@ -27,8 +27,7 @@ function DraggableNode({ className, children, nodeType, onDrop }: DraggableNodeP
     const draggableRef = useRef<HTMLDivElement>(null);
     const [position, setPosition] = useState<XYPosition>({ x: 0, y: 0 });
 
-
-    // @ts-ignore
+    // @ts-expect-error we expect the null referece here.
     useDraggable(draggableRef, {
         position: position,
         onDrag: ({ offsetX, offsetY }) => {
