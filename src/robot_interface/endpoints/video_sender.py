@@ -1,6 +1,5 @@
 import zmq
 import threading
-import qi
 import logging
 
 from robot_interface.endpoints.socket_base import SocketBase

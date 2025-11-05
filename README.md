@@ -34,6 +34,18 @@ python -m virtualenv .venv
 source .venv/bin/activate
 ```
 
+We depend on PortAudio for the `pyaudio` package, so install it with:
+
+```bash
+sudo apt install -y portaudio19-dev
+```
+
+On WSL, also install:
+
+```bash
+sudo apt install -y libasound2-plugins
+```
+
 Install the required packages with
 
 ```bash
@@ -97,6 +109,8 @@ $env:PYTHONPATH="src"; python -m robot_interface.main
 ```
 
 With both, if you want to connect to the actual robot (or simulator), pass the `--qi-url` argument.
+
+There's also a `--microphone` argument that can be used to choose a microphone to use. If not given, the program will try the default microphone. If you don't know the name of the microphone, pass the argument with any value, and it will list the names of available microphones.
 
 
 
