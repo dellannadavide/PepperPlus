@@ -48,6 +48,7 @@ async def lifespan(app: FastAPI):
     # --- APPLICATION STARTUP ---
     setup_logging()
     logger.info("%s is starting up.", app.title)
+    logger.warning("testing extra", extra={"extra1": "one", "extra2": "two"})
 
     # Initiate sockets
     proxy_thread = threading.Thread(target=setup_sockets)
@@ -67,8 +68,8 @@ async def lifespan(app: FastAPI):
             RICommunicationAgent,
             {
                 "name": settings.agent_settings.ri_communication_agent_name,
-                "jid": f"{settings.agent_settings.ri_communication_agent_name}\
-                @{settings.agent_settings.host}",
+                "jid": f"{settings.agent_settings.ri_communication_agent_name}"
+                f"@{settings.agent_settings.host}",
                 "password": settings.agent_settings.ri_communication_agent_name,
                 "address": "tcp://*:5555",
                 "bind": True,
@@ -86,8 +87,8 @@ async def lifespan(app: FastAPI):
             BDICoreAgent,
             {
                 "name": settings.agent_settings.bdi_core_agent_name,
-                "jid": f"{settings.agent_settings.bdi_core_agent_name}@\
-                {settings.agent_settings.host}",
+                "jid": f"{settings.agent_settings.bdi_core_agent_name}@"
+                f"{settings.agent_settings.host}",
                 "password": settings.agent_settings.bdi_core_agent_name,
                 "asl": "src/control_backend/agents/bdi/rules.asl",
             },
@@ -96,8 +97,8 @@ async def lifespan(app: FastAPI):
             BeliefCollectorAgent,
             {
                 "name": settings.agent_settings.belief_collector_agent_name,
-                "jid": f"{settings.agent_settings.belief_collector_agent_name}@\
-                {settings.agent_settings.host}",
+                "jid": f"{settings.agent_settings.belief_collector_agent_name}@"
+                f"{settings.agent_settings.host}",
                 "password": settings.agent_settings.belief_collector_agent_name,
             },
         ),
@@ -105,8 +106,8 @@ async def lifespan(app: FastAPI):
             TBeliefExtractorAgent,
             {
                 "name": settings.agent_settings.text_belief_extractor_agent_name,
-                "jid": f"{settings.agent_settings.text_belief_extractor_agent_name}@\
-                {settings.agent_settings.host}",
+                "jid": f"{settings.agent_settings.text_belief_extractor_agent_name}@"
+                f"{settings.agent_settings.host}",
                 "password": settings.agent_settings.text_belief_extractor_agent_name,
             },
         ),
