@@ -16,12 +16,11 @@ def test_valid_speech_command_1():
     command = valid_command_1()
     RIMessage.model_validate(command)
     SpeechCommand.model_validate(command)
-    assert True
 
 
 def test_invalid_speech_command_1():
     command = invalid_command_1()
     RIMessage.model_validate(command)
+
     with pytest.raises(ValidationError):
         SpeechCommand.model_validate(command)
-    assert True

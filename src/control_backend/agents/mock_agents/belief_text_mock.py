@@ -11,8 +11,9 @@ class BeliefTextAgent(Agent):
     class SendOnceBehaviourBlfText(OneShotBehaviour):
         async def run(self):
             to_jid = (
-                f"{settings.agent_settings.belief_collector_agent_name}"
-                f"@{settings.agent_settings.host}"
+                settings.agent_settings.belief_collector_agent_name
+                + "@"
+                + settings.agent_settings.host
             )
 
             # Send multiple beliefs in one JSON payload
