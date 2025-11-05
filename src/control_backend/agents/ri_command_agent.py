@@ -1,19 +1,16 @@
 import json
-import logging
 
 import spade.agent
 import zmq
-from spade.agent import Agent
 from spade.behaviour import CyclicBehaviour
 from zmq.asyncio import Context
 
+from control_backend.agents import BaseAgent
 from control_backend.core.config import settings
 from control_backend.schemas.ri_message import SpeechCommand
 
-logger = logging.getLogger(__name__)
 
-
-class RICommandAgent(Agent):
+class RICommandAgent(BaseAgent):
     subsocket: zmq.Socket
     pubsocket: zmq.Socket
     address = ""
@@ -51,7 +48,7 @@ class RICommandAgent(Agent):
                 # Send to the robot.
                 await self.agent.pubsocket.send_json(message.model_dump())
             except Exception as e:
-                logger.error("Error processing message: %s", e)
+                self.agent.logger.error("Error processing message: %s", e)
 
     class SendPythonCommandsBehaviour(CyclicBehaviour):
         """Behaviour for sending commands received from other Python agents."""
@@ -63,13 +60,13 @@ class RICommandAgent(Agent):
                     speech_command = SpeechCommand.model_validate_json(message.body)
                     await self.agent.pubsocket.send_json(speech_command.model_dump())
                 except Exception as e:
-                    logger.error("Error processing message: %s", e)
+                    self.agent.logger.error("Error processing message: %s", e)
 
     async def setup(self):
         """
         Setup the command agent
         """
-        logger.info("Setting up %s", self.jid)
+        self.logger.info("Setting up %s", self.jid)
 
         context = Context.instance()
 
@@ -90,4 +87,4 @@ class RICommandAgent(Agent):
         self.add_behaviour(commands_behaviour)
         self.add_behaviour(self.SendPythonCommandsBehaviour())
 
-        logger.info("Finished setting up %s", self.jid)
+        self.logger.info("Finished setting up %s", self.jid)

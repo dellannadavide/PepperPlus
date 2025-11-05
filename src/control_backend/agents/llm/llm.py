@@ -1,30 +1,23 @@
-"""
-LLM Agent module for routing text queries from the BDI Core Agent to a local LLM
-service and returning its responses back to the BDI Core Agent.
-"""
-
 import json
-import logging
 import re
 from collections.abc import AsyncGenerator
 
 import httpx
-from spade.agent import Agent
 from spade.behaviour import CyclicBehaviour
 from spade.message import Message
 
-from control_backend.agents.llm.llm_instructions import LLMInstructions
+from control_backend.agents import BaseAgent
 from control_backend.core.config import settings
 
+from .llm_instructions import LLMInstructions
 
-class LLMAgent(Agent):
+
+class LLMAgent(BaseAgent):
     """
     Agent responsible for processing user text input and querying a locally
     hosted LLM for text generation. Receives messages from the BDI Core Agent
     and responds with processed LLM output.
     """
-
-    logger = logging.getLogger("llm_agent")
 
     class ReceiveMessageBehaviour(CyclicBehaviour):
         """
@@ -37,12 +30,10 @@ class LLMAgent(Agent):
             Receives SPADE messages and processes only those originating from the
             configured BDI agent.
             """
-            msg = await self.receive(timeout=1)
-            if not msg:
-                return
+            msg = await self.receive()
 
             sender = msg.sender.node
-            self.agent.logger.info(
+            self.agent.logger.debug(
                 "Received message: %s from %s",
                 msg.body,
                 sender,
@@ -165,7 +156,6 @@ class LLMAgent(Agent):
         Sets up the SPADE behaviour to filter and process messages from the
         BDI Core Agent.
         """
-        self.logger.info("LLMAgent setup complete")
-
         behaviour = self.ReceiveMessageBehaviour()
         self.add_behaviour(behaviour)
+        self.logger.info("LLMAgent setup complete")

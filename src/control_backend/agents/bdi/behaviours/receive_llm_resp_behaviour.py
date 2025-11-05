@@ -1,5 +1,3 @@
-import logging
-
 from spade.behaviour import CyclicBehaviour
 from spade.message import Message
 
@@ -12,18 +10,14 @@ class ReceiveLLMResponseBehaviour(CyclicBehaviour):
     Adds behavior to receive responses from the LLM Agent.
     """
 
-    logger = logging.getLogger("BDI/LLM Receiver")
-
     async def run(self):
-        msg = await self.receive(timeout=2)
-        if not msg:
-            return
+        msg = await self.receive()
 
         sender = msg.sender.node
         match sender:
             case settings.agent_settings.llm_agent_name:
                 content = msg.body
-                self.logger.info("Received LLM response: %s", content)
+                self.agent.logger.info("Received LLM response: %s", content)
 
                 speech_command = SpeechCommand(data=content)
 
@@ -35,9 +29,9 @@ class ReceiveLLMResponseBehaviour(CyclicBehaviour):
                     body=speech_command.model_dump_json(),
                 )
 
-                self.logger.debug("Sending message: %s", message)
+                self.agent.logger.debug("Sending message: %s", message)
 
                 await self.send(message)
             case _:
-                self.logger.debug("Not from the llm, discarding message")
+                self.agent.logger.debug("Discarding message from %s", sender)
                 pass

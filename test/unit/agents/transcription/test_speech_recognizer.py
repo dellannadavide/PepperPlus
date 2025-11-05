@@ -1,7 +1,9 @@
 import numpy as np
 
-from control_backend.agents.transcription import SpeechRecognizer
-from control_backend.agents.transcription.speech_recognizer import OpenAIWhisperSpeechRecognizer
+from control_backend.agents.transcription.speech_recognizer import (
+    OpenAIWhisperSpeechRecognizer,
+    SpeechRecognizer,
+)
 
 
 def test_estimate_max_tokens():
