@@ -1,9 +1,8 @@
-from spade.agent import Agent
+from control_backend.agents.base import BaseAgent
 
-from control_backend.agents.bdi.behaviours.text_belief_extractor import BeliefFromText
+from .behaviours.text_belief_extractor import BeliefFromText
 
 
-class TBeliefExtractor(Agent):
+class TBeliefExtractorAgent(BaseAgent):
     async def setup(self):
-        self.b = BeliefFromText()
-        self.add_behaviour(self.b)
+        self.add_behaviour(BeliefFromText())

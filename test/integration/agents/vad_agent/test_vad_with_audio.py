@@ -49,6 +49,7 @@ async def test_real_audio(mocker):
 
     vad_streamer = Streaming(audio_in_socket, audio_out_socket)
     vad_streamer._ready = True
+    vad_streamer.agent = MagicMock()
     for _ in audio_chunks:
         await vad_streamer.run()
 
