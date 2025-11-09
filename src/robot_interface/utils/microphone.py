@@ -82,12 +82,12 @@ def choose_mic_arguments(audio):
     :rtype: dict | None
     """
     microphone_name = None
-    microhopone_prefix = "--microphone="
     for i, arg in enumerate(sys.argv):
-        if arg == microhopone_prefix and len(sys.argv) > i+1:
+        if arg == "--microphone" and len(sys.argv) > i+1:
             microphone_name = sys.argv[i+1].strip()
-        if arg.startswith(microhopone_prefix):
-            microphone_name = arg[len(microhopone_prefix):].strip()
+        if arg.startswith("--microphone="):
+            pre_fix_len = len("--microphone=")
+            microphone_name = arg[pre_fix_len:].strip()
 
     if not microphone_name: return None
 
