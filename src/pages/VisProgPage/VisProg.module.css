@@ -40,6 +40,14 @@
     align-items: center;
 }
 
+.save-load-panel {
+    outline: 2.5pt solid black;
+    border-radius: 0 0 5pt 5pt;
+    border-color: dimgrey;
+    background-color: canvas;
+    align-items: center;
+}
+
 .dnd-node-container {
     background-color: canvas;
     justify-content: center;
