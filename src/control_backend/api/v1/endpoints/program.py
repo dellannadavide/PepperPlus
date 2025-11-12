@@ -31,7 +31,7 @@ async def receive_message(program: Message, request: Request):
     try:
         phases: list[Phase] = [Phase(**phase) for phase in program_list]
     except Exception as e:
-        logger.error("❌ Failed to convert to Phase objects: %s", e)
+        logger.error("Failed to convert to Phase objects: %s", e)
         raise HTTPException(status_code=400, detail="Non-Phase String") from None
 
     logger.info(f"Succesfully recieved {len(phases)} Phase(s).")
