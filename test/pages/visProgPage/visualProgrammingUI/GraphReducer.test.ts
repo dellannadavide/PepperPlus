@@ -955,7 +955,7 @@ describe('Graph Reducer Tests', () => {
         state: onlyStartEnd,
         expected: [],
       }
-    ])("`tests state: $state.name`", ({state, expected}) => {
+    ])(`tests state: $state.name`, ({state, expected}) => {
       useFlowStore.setState({nodes: state.nodes, edges: state.edges});
       const output = graphReducer(); // uses default reducers
       expect(output).toEqual(expected);
