@@ -3,7 +3,11 @@ from unittest.mock import ANY, AsyncMock, MagicMock, patch
 
 import pytest
 
-from control_backend.agents.ri_communication_agent import RICommunicationAgent
+from control_backend.agents.com_agents.com_ri_agent import ComRIAgent
+
+
+def act_agent_path():
+    return "control_backend.agents.com_agents.com_ri_agent.ActSpeechAgent"
 
 
 def fake_json_correct_negototiate_1():
@@ -86,7 +90,9 @@ def fake_json_invalid_id_negototiate():
 
 @pytest.fixture
 def zmq_context(mocker):
-    mock_context = mocker.patch("control_backend.agents.vad_agent.azmq.Context.instance")
+    mock_context = mocker.patch(
+        "control_backend.agents.com_agents.com_ri_agent.zmq.Context.instance"
+    )
     mock_context.return_value = MagicMock()
     return mock_context
 
@@ -101,17 +107,13 @@ async def test_setup_creates_socket_and_negotiate_1(zmq_context):
     fake_socket.send_json = AsyncMock()
     fake_socket.recv_json = fake_json_correct_negototiate_1()
 
-    # Mock RICommandAgent agent startup
-    with patch(
-        "control_backend.agents.ri_communication_agent.RICommandAgent", autospec=True
-    ) as MockCommandAgent:
+    # Mock ActSpeechAgent agent startup
+    with patch(act_agent_path(), autospec=True) as MockCommandAgent:
         fake_agent_instance = MockCommandAgent.return_value
         fake_agent_instance.start = AsyncMock()
 
         # --- Act ---
-        agent = RICommunicationAgent(
-            "test@server", "password", address="tcp://localhost:5555", bind=False
-        )
+        agent = ComRIAgent("test@server", "password", address="tcp://localhost:5555", bind=False)
         await agent.setup()
 
         # --- Assert ---
@@ -139,17 +141,13 @@ async def test_setup_creates_socket_and_negotiate_2(zmq_context):
     fake_socket.send_json = AsyncMock()
     fake_socket.recv_json = fake_json_correct_negototiate_2()
 
-    # Mock RICommandAgent agent startup
-    with patch(
-        "control_backend.agents.ri_communication_agent.RICommandAgent", autospec=True
-    ) as MockCommandAgent:
+    # Mock ActSpeechAgent agent startup
+    with patch(act_agent_path(), autospec=True) as MockCommandAgent:
         fake_agent_instance = MockCommandAgent.return_value
         fake_agent_instance.start = AsyncMock()
 
         # --- Act ---
-        agent = RICommunicationAgent(
-            "test@server", "password", address="tcp://localhost:5555", bind=False
-        )
+        agent = ComRIAgent("test@server", "password", address="tcp://localhost:5555", bind=False)
         await agent.setup()
 
         # --- Assert ---
@@ -177,19 +175,17 @@ async def test_setup_creates_socket_and_negotiate_3(zmq_context, caplog):
     fake_socket.send_json = AsyncMock()
     fake_socket.recv_json = fake_json_wrong_negototiate_1()
 
-    # Mock RICommandAgent agent startup
+    # Mock ActSpeechAgent agent startup
 
     # We are sending wrong negotiation info to the communication agent,
     # so we should retry and expect a better response, within a limited time.
-    with patch(
-        "control_backend.agents.ri_communication_agent.RICommandAgent", autospec=True
-    ) as MockCommandAgent:
+    with patch(act_agent_path(), autospec=True) as MockCommandAgent:
         fake_agent_instance = MockCommandAgent.return_value
         fake_agent_instance.start = AsyncMock()
 
         # --- Act ---
         with caplog.at_level("ERROR"):
-            agent = RICommunicationAgent(
+            agent = ComRIAgent(
                 "test@server", "password", address="tcp://localhost:5555", bind=False
             )
             await agent.setup(max_retries=1)
@@ -200,7 +196,7 @@ async def test_setup_creates_socket_and_negotiate_3(zmq_context, caplog):
 
         # Since it failed, there should not be any command agent.
         fake_agent_instance.start.assert_not_awaited()
-        assert "Failed to set up RICommunicationAgent" in caplog.text
+        assert "Failed to set up ComRIAgent" in caplog.text
 
         # Ensure the agent did not attach a ListenBehaviour
         assert not any(isinstance(b, agent.ListenBehaviour) for b in agent.behaviours)
@@ -216,17 +212,13 @@ async def test_setup_creates_socket_and_negotiate_4(zmq_context):
     fake_socket.send_json = AsyncMock()
     fake_socket.recv_json = fake_json_correct_negototiate_3()
 
-    # Mock RICommandAgent agent startup
-    with patch(
-        "control_backend.agents.ri_communication_agent.RICommandAgent", autospec=True
-    ) as MockCommandAgent:
+    # Mock ActSpeechAgent agent startup
+    with patch(act_agent_path(), autospec=True) as MockCommandAgent:
         fake_agent_instance = MockCommandAgent.return_value
         fake_agent_instance.start = AsyncMock()
 
         # --- Act ---
-        agent = RICommunicationAgent(
-            "test@server", "password", address="tcp://localhost:5555", bind=True
-        )
+        agent = ComRIAgent("test@server", "password", address="tcp://localhost:5555", bind=True)
         await agent.setup()
 
         # --- Assert ---
@@ -254,17 +246,13 @@ async def test_setup_creates_socket_and_negotiate_5(zmq_context):
     fake_socket.send_json = AsyncMock()
     fake_socket.recv_json = fake_json_correct_negototiate_4()
 
-    # Mock RICommandAgent agent startup
-    with patch(
-        "control_backend.agents.ri_communication_agent.RICommandAgent", autospec=True
-    ) as MockCommandAgent:
+    # Mock ActSpeechAgent agent startup
+    with patch(act_agent_path(), autospec=True) as MockCommandAgent:
         fake_agent_instance = MockCommandAgent.return_value
         fake_agent_instance.start = AsyncMock()
 
         # --- Act ---
-        agent = RICommunicationAgent(
-            "test@server", "password", address="tcp://localhost:5555", bind=False
-        )
+        agent = ComRIAgent("test@server", "password", address="tcp://localhost:5555", bind=False)
         await agent.setup()
 
         # --- Assert ---
@@ -292,17 +280,13 @@ async def test_setup_creates_socket_and_negotiate_6(zmq_context):
     fake_socket.send_json = AsyncMock()
     fake_socket.recv_json = fake_json_correct_negototiate_5()
 
-    # Mock RICommandAgent agent startup
-    with patch(
-        "control_backend.agents.ri_communication_agent.RICommandAgent", autospec=True
-    ) as MockCommandAgent:
+    # Mock ActSpeechAgent agent startup
+    with patch(act_agent_path(), autospec=True) as MockCommandAgent:
         fake_agent_instance = MockCommandAgent.return_value
         fake_agent_instance.start = AsyncMock()
 
         # --- Act ---
-        agent = RICommunicationAgent(
-            "test@server", "password", address="tcp://localhost:5555", bind=False
-        )
+        agent = ComRIAgent("test@server", "password", address="tcp://localhost:5555", bind=False)
         await agent.setup()
 
         # --- Assert ---
@@ -330,19 +314,17 @@ async def test_setup_creates_socket_and_negotiate_7(zmq_context, caplog):
     fake_socket.send_json = AsyncMock()
     fake_socket.recv_json = fake_json_invalid_id_negototiate()
 
-    # Mock RICommandAgent agent startup
+    # Mock ActSpeechAgent agent startup
 
     # We are sending wrong negotiation info to the communication agent,
     # so we should retry and expect a better response, within a limited time.
-    with patch(
-        "control_backend.agents.ri_communication_agent.RICommandAgent", autospec=True
-    ) as MockCommandAgent:
+    with patch(act_agent_path(), autospec=True) as MockCommandAgent:
         fake_agent_instance = MockCommandAgent.return_value
         fake_agent_instance.start = AsyncMock()
 
         # --- Act ---
         with caplog.at_level("WARNING"):
-            agent = RICommunicationAgent(
+            agent = ComRIAgent(
                 "test@server", "password", address="tcp://localhost:5555", bind=False
             )
             await agent.setup(max_retries=1)
@@ -366,15 +348,13 @@ async def test_setup_creates_socket_and_negotiate_timeout(zmq_context, caplog):
     fake_socket.send_json = AsyncMock()
     fake_socket.recv_json = AsyncMock(side_effect=asyncio.TimeoutError)
 
-    with patch(
-        "control_backend.agents.ri_communication_agent.RICommandAgent", autospec=True
-    ) as MockCommandAgent:
+    with patch(act_agent_path(), autospec=True) as MockCommandAgent:
         fake_agent_instance = MockCommandAgent.return_value
         fake_agent_instance.start = AsyncMock()
 
         # --- Act ---
         with caplog.at_level("WARNING"):
-            agent = RICommunicationAgent(
+            agent = ComRIAgent(
                 "test@server", "password", address="tcp://localhost:5555", bind=False
             )
             await agent.setup(max_retries=1)
@@ -397,7 +377,7 @@ async def test_listen_behaviour_ping_correct(caplog):
     fake_socket.recv_json = AsyncMock(return_value={"endpoint": "ping", "data": {}})
 
     # TODO: Integration test between actual server and password needed for spade agents
-    agent = RICommunicationAgent("test@server", "password")
+    agent = ComRIAgent("test@server", "password")
     agent.req_socket = fake_socket
 
     behaviour = agent.ListenBehaviour()
@@ -431,7 +411,7 @@ async def test_listen_behaviour_ping_wrong_endpoint(caplog):
         }
     )
 
-    agent = RICommunicationAgent("test@server", "password")
+    agent = ComRIAgent("test@server", "password")
     agent.req_socket = fake_socket
 
     behaviour = agent.ListenBehaviour()
@@ -453,7 +433,7 @@ async def test_listen_behaviour_timeout(zmq_context, caplog):
     # recv_json will never resolve, simulate timeout
     fake_socket.recv_json = AsyncMock(side_effect=asyncio.TimeoutError)
 
-    agent = RICommunicationAgent("test@server", "password")
+    agent = ComRIAgent("test@server", "password")
     agent.req_socket = fake_socket
 
     behaviour = agent.ListenBehaviour()
@@ -480,7 +460,7 @@ async def test_listen_behaviour_ping_no_endpoint(caplog):
         }
     )
 
-    agent = RICommunicationAgent("test@server", "password")
+    agent = ComRIAgent("test@server", "password")
     agent.req_socket = fake_socket
 
     behaviour = agent.ListenBehaviour()
@@ -502,9 +482,7 @@ async def test_setup_unexpected_exception(zmq_context, caplog):
     # Simulate unexpected exception during recv_json()
     fake_socket.recv_json = AsyncMock(side_effect=Exception("boom!"))
 
-    agent = RICommunicationAgent(
-        "test@server", "password", address="tcp://localhost:5555", bind=False
-    )
+    agent = ComRIAgent("test@server", "password", address="tcp://localhost:5555", bind=False)
 
     with caplog.at_level("ERROR"):
         await agent.setup(max_retries=1)
@@ -526,16 +504,12 @@ async def test_setup_unpacking_exception(zmq_context, caplog):
     }  # missing 'port' and 'bind'
     fake_socket.recv_json = AsyncMock(return_value=malformed_data)
 
-    # Patch RICommandAgent so it won't actually start
-    with patch(
-        "control_backend.agents.ri_communication_agent.RICommandAgent", autospec=True
-    ) as MockCommandAgent:
+    # Patch ActSpeechAgent so it won't actually start
+    with patch(act_agent_path(), autospec=True) as MockCommandAgent:
         fake_agent_instance = MockCommandAgent.return_value
         fake_agent_instance.start = AsyncMock()
 
-        agent = RICommunicationAgent(
-            "test@server", "password", address="tcp://localhost:5555", bind=False
-        )
+        agent = ComRIAgent("test@server", "password", address="tcp://localhost:5555", bind=False)
 
         # --- Act & Assert ---
         with caplog.at_level("ERROR"):

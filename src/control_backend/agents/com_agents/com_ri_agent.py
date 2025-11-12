@@ -7,10 +7,10 @@ from zmq.asyncio import Context
 from control_backend.agents import BaseAgent
 from control_backend.core.config import settings
 
-from .ri_command_agent import RICommandAgent
+from ..act_agents.act_speech_agent import ActSpeechAgent
 
 
-class RICommunicationAgent(BaseAgent):
+class ComRIAgent(BaseAgent):
     req_socket: zmq.Socket
     _address = ""
     _bind = True
@@ -132,11 +132,11 @@ class RICommunicationAgent(BaseAgent):
                                 else:
                                     self.req_socket.bind(addr)
                         case "actuation":
-                            ri_commands_agent = RICommandAgent(
-                                settings.agent_settings.ri_command_agent_name
+                            ri_commands_agent = ActSpeechAgent(
+                                settings.agent_settings.act_speech_agent_name
                                 + "@"
                                 + settings.agent_settings.host,
-                                settings.agent_settings.ri_command_agent_name,
+                                settings.agent_settings.act_speech_agent_name,
                                 address=addr,
                                 bind=bind,
                             )
@@ -153,7 +153,7 @@ class RICommunicationAgent(BaseAgent):
             break
 
         else:
-            self.logger.error("Failed to set up RICommunicationAgent after %d retries", max_retries)
+            self.logger.error("Failed to set up ComRIAgent after %d retries", max_retries)
             return
 
         # Set up ping behaviour

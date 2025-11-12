@@ -5,7 +5,7 @@ import pytest
 import soundfile as sf
 import zmq
 
-from control_backend.agents.vad_agent import Streaming
+from control_backend.agents.per_agents.per_vad_agent import Streaming
 
 
 def get_audio_chunks() -> list[bytes]:
@@ -42,7 +42,9 @@ async def test_real_audio(mocker):
     audio_in_socket = AsyncMock()
     audio_in_socket.recv.side_effect = audio_chunks
 
-    mock_poller: MagicMock = mocker.patch("control_backend.agents.vad_agent.zmq.Poller")
+    mock_poller: MagicMock = mocker.patch(
+        "control_backend.agents.per_agents.per_vad_agent.zmq.Poller"
+    )
     mock_poller.return_value.poll.return_value = [(audio_in_socket, zmq.POLLIN)]
 
     audio_out_socket = AsyncMock()

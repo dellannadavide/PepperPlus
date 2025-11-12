@@ -39,7 +39,7 @@ class LLMAgent(BaseAgent):
                 sender,
             )
 
-            if sender == settings.agent_settings.bdi_core_agent_name:
+            if sender == settings.agent_settings.bdi_core_agent_agent_name:
                 self.agent.logger.debug("Processing message from BDI Core Agent")
                 await self._process_bdi_message(msg)
             else:
@@ -63,7 +63,9 @@ class LLMAgent(BaseAgent):
             Sends a response message back to the BDI Core Agent.
             """
             reply = Message(
-                to=settings.agent_settings.bdi_core_agent_name + "@" + settings.agent_settings.host,
+                to=settings.agent_settings.bdi_core_agent_agent_name
+                + "@"
+                + settings.agent_settings.host,
                 body=msg,
             )
             await self.send(reply)

@@ -35,7 +35,7 @@ class ContinuousBeliefCollector(CyclicBehaviour):
         msg_type = payload.get("type")
 
         # Prefer explicit 'type' field
-        if msg_type == "belief_extraction_text" or sender_node == "belief_text_agent_mock":
+        if msg_type == "belief_extraction_text" or sender_node == "bel_text_agent_mock":
             self.agent.logger.debug(
                 "Message routed to _handle_belief_text (sender=%s)", sender_node
             )
@@ -83,7 +83,9 @@ class ContinuousBeliefCollector(CyclicBehaviour):
         if not beliefs:
             return
 
-        to_jid = f"{settings.agent_settings.bdi_core_agent_name}@{settings.agent_settings.host}"
+        to_jid = (
+            f"{settings.agent_settings.bdi_core_agent_agent_name}@{settings.agent_settings.host}"
+        )
 
         msg = Message(to=to_jid, sender=self.agent.jid, thread="beliefs")
         msg.body = json.dumps(beliefs)

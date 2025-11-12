@@ -5,43 +5,47 @@ import pytest
 import zmq
 from spade.agent import Agent
 
-from control_backend.agents.vad_agent import VADAgent
+from control_backend.agents.per_agents.per_vad_agent import PerVADAgent
 
 
 @pytest.fixture
 def zmq_context(mocker):
-    mock_context = mocker.patch("control_backend.agents.vad_agent.azmq.Context.instance")
+    mock_context = mocker.patch(
+        "control_backend.agents.per_agents.per_vad_agent.azmq.Context.instance"
+    )
     mock_context.return_value = MagicMock()
     return mock_context
 
 
 @pytest.fixture
 def streaming(mocker):
-    return mocker.patch("control_backend.agents.vad_agent.Streaming")
+    return mocker.patch("control_backend.agents.per_agents.per_vad_agent.Streaming")
 
 
 @pytest.fixture
-def transcription_agent(mocker):
-    return mocker.patch("control_backend.agents.vad_agent.TranscriptionAgent", autospec=True)
+def per_transcription_agent(mocker):
+    return mocker.patch(
+        "control_backend.agents.per_agents.per_vad_agent.PerTranscriptionAgent", autospec=True
+    )
 
 
 @pytest.mark.asyncio
-async def test_normal_setup(streaming, transcription_agent):
+async def test_normal_setup(streaming, per_transcription_agent):
     """
     Test that during normal setup, the VAD agent creates a Streaming behavior and creates audio
-    sockets, and starts the TranscriptionAgent without loading real models.
+    sockets, and starts the PerTranscriptionAgent without loading real models.
     """
-    vad_agent = VADAgent("tcp://localhost:12345", False)
-    vad_agent.add_behaviour = MagicMock()
+    per_vad_agent = PerVADAgent("tcp://localhost:12345", False)
+    per_vad_agent.add_behaviour = MagicMock()
 
-    await vad_agent.setup()
+    await per_vad_agent.setup()
 
     streaming.assert_called_once()
-    vad_agent.add_behaviour.assert_called_once_with(streaming.return_value)
-    transcription_agent.assert_called_once()
-    transcription_agent.return_value.start.assert_called_once()
-    assert vad_agent.audio_in_socket is not None
-    assert vad_agent.audio_out_socket is not None
+    per_vad_agent.add_behaviour.assert_called_once_with(streaming.return_value)
+    per_transcription_agent.assert_called_once()
+    per_transcription_agent.return_value.start.assert_called_once()
+    assert per_vad_agent.audio_in_socket is not None
+    assert per_vad_agent.audio_out_socket is not None
 
 
 @pytest.mark.parametrize("do_bind", [True, False])
@@ -50,11 +54,11 @@ def test_in_socket_creation(zmq_context, do_bind: bool):
     Test that the VAD agent creates an audio input socket, differentiating between binding and
     connecting.
     """
-    vad_agent = VADAgent(f"tcp://{'*' if do_bind else 'localhost'}:12345", do_bind)
+    per_vad_agent = PerVADAgent(f"tcp://{'*' if do_bind else 'localhost'}:12345", do_bind)
 
-    vad_agent._connect_audio_in_socket()
+    per_vad_agent._connect_audio_in_socket()
 
-    assert vad_agent.audio_in_socket is not None
+    assert per_vad_agent.audio_in_socket is not None
 
     zmq_context.return_value.socket.assert_called_once_with(zmq.SUB)
     zmq_context.return_value.socket.return_value.setsockopt_string.assert_called_once_with(
@@ -74,11 +78,11 @@ def test_out_socket_creation(zmq_context):
     """
     Test that the VAD agent creates an audio output socket correctly.
     """
-    vad_agent = VADAgent("tcp://localhost:12345", False)
+    per_vad_agent = PerVADAgent("tcp://localhost:12345", False)
 
-    vad_agent._connect_audio_out_socket()
+    per_vad_agent._connect_audio_out_socket()
 
-    assert vad_agent.audio_out_socket is not None
+    assert per_vad_agent.audio_out_socket is not None
 
     zmq_context.return_value.socket.assert_called_once_with(zmq.PUB)
     zmq_context.return_value.socket.return_value.bind_to_random_port.assert_called_once()
@@ -93,28 +97,28 @@ async def test_out_socket_creation_failure(zmq_context):
         zmq_context.return_value.socket.return_value.bind_to_random_port.side_effect = (
             zmq.ZMQBindError
         )
-        vad_agent = VADAgent("tcp://localhost:12345", False)
+        per_vad_agent = PerVADAgent("tcp://localhost:12345", False)
 
-        await vad_agent.setup()
+        await per_vad_agent.setup()
 
-        assert vad_agent.audio_out_socket is None
+        assert per_vad_agent.audio_out_socket is None
         mock_super_stop.assert_called_once()
 
 
 @pytest.mark.asyncio
-async def test_stop(zmq_context, transcription_agent):
+async def test_stop(zmq_context, per_transcription_agent):
     """
     Test that when the VAD agent is stopped, the sockets are closed correctly.
     """
-    vad_agent = VADAgent("tcp://localhost:12345", False)
+    per_vad_agent = PerVADAgent("tcp://localhost:12345", False)
     zmq_context.return_value.socket.return_value.bind_to_random_port.return_value = random.randint(
         1000,
         10000,
     )
 
-    await vad_agent.setup()
-    await vad_agent.stop()
+    await per_vad_agent.setup()
+    await per_vad_agent.stop()
 
     assert zmq_context.return_value.socket.return_value.close.call_count == 2
-    assert vad_agent.audio_in_socket is None
-    assert vad_agent.audio_out_socket is None
+    assert per_vad_agent.audio_in_socket is None
+    assert per_vad_agent.audio_out_socket is None

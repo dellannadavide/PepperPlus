@@ -44,7 +44,7 @@ class BeliefFromText(CyclicBehaviour):
 
         sender = msg.sender.node
         match sender:
-            case settings.agent_settings.transcription_agent_name:
+            case settings.agent_settings.per_transcription_agent_name:
                 self.logger.debug("Received text from transcriber: %s", msg.body)
                 await self._process_transcription_demo(msg.body)
             case _:
@@ -71,7 +71,7 @@ class BeliefFromText(CyclicBehaviour):
             belief_message = Message()
 
             belief_message.to = (
-                settings.agent_settings.belief_collector_agent_name
+                settings.agent_settings.bel_collector_agent_name
                 + "@"
                 + settings.agent_settings.host
             )
@@ -95,7 +95,7 @@ class BeliefFromText(CyclicBehaviour):
         belief_msg = Message()
 
         belief_msg.to = (
-            settings.agent_settings.belief_collector_agent_name + "@" + settings.agent_settings.host
+            settings.agent_settings.bel_collector_agent_name + "@" + settings.agent_settings.host
         )
         belief_msg.body = payload
         belief_msg.thread = "beliefs"

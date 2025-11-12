@@ -12,15 +12,19 @@ from control_backend.core.config import settings
 from .speech_recognizer import SpeechRecognizer
 
 
-class TranscriptionAgent(BaseAgent):
+class PerTranscriptionAgent(BaseAgent):
     """
     An agent which listens to audio fragments with voice, transcribes them, and sends the
     transcription to other agents.
     """
 
     def __init__(self, audio_in_address: str):
-        jid = settings.agent_settings.transcription_agent_name + "@" + settings.agent_settings.host
-        super().__init__(jid, settings.agent_settings.transcription_agent_name)
+        jid = (
+            settings.agent_settings.per_transcription_agent_name
+            + "@"
+            + settings.agent_settings.host
+        )
+        super().__init__(jid, settings.agent_settings.per_transcription_agent_name)
 
         self.audio_in_address = audio_in_address
         self.audio_in_socket: azmq.Socket | None = None
@@ -43,7 +47,7 @@ class TranscriptionAgent(BaseAgent):
         async def _share_transcription(self, transcription: str):
             """Share a transcription to the other agents that depend on it."""
             receiver_jids = [
-                settings.agent_settings.text_belief_extractor_agent_name
+                settings.agent_settings.texbel_text_extractor_agent_name
                 + "@"
                 + settings.agent_settings.host,
             ]  # Set message receivers here

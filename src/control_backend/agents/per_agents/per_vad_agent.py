@@ -7,7 +7,7 @@ from spade.behaviour import CyclicBehaviour
 from control_backend.agents import BaseAgent
 from control_backend.core.config import settings
 
-from .transcription.transcription_agent import TranscriptionAgent
+from .per_transcription_agent.per_transcription_agent import PerTranscriptionAgent
 
 
 class SocketPoller[T]:
@@ -102,15 +102,15 @@ class Streaming(CyclicBehaviour):
         self.audio_buffer = chunk
 
 
-class VADAgent(BaseAgent):
+class PerVADAgent(BaseAgent):
     """
     An agent which listens to an audio stream, does Voice Activity Detection (VAD), and sends
     fragments with detected speech to other agents over ZeroMQ.
     """
 
     def __init__(self, audio_in_address: str, audio_in_bind: bool):
-        jid = settings.agent_settings.vad_agent_name + "@" + settings.agent_settings.host
-        super().__init__(jid, settings.agent_settings.vad_agent_name)
+        jid = settings.agent_settings.per_vad_agent_name + "@" + settings.agent_settings.host
+        super().__init__(jid, settings.agent_settings.per_vad_agent_name)
 
         self.audio_in_address = audio_in_address
         self.audio_in_bind = audio_in_bind
@@ -166,7 +166,7 @@ class VADAgent(BaseAgent):
         self.add_behaviour(self.streaming_behaviour)
 
         # Start agents dependent on the output audio fragments here
-        transcriber = TranscriptionAgent(audio_out_address)
+        transcriber = PerTranscriptionAgent(audio_out_address)
         await transcriber.start()
 
         self.logger.info("Finished setting up %s", self.jid)

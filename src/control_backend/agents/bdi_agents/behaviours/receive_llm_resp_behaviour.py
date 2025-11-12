@@ -22,7 +22,7 @@ class ReceiveLLMResponseBehaviour(CyclicBehaviour):
                 speech_command = SpeechCommand(data=content)
 
                 message = Message(
-                    to=settings.agent_settings.ri_command_agent_name
+                    to=settings.agent_settings.act_speech_agent_name
                     + "@"
                     + settings.agent_settings.host,
                     sender=self.agent.jid,

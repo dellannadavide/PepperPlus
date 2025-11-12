@@ -1,6 +1,6 @@
 import numpy as np
 
-from control_backend.agents.transcription.speech_recognizer import (
+from control_backend.agents.per_agents.per_transcription_agent.speech_recognizer import (
     OpenAIWhisperSpeechRecognizer,
     SpeechRecognizer,
 )

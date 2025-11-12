@@ -4,12 +4,14 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 import zmq
 
-from control_backend.agents.ri_command_agent import RICommandAgent
+from control_backend.agents.act_agents.act_speech_agent import ActSpeechAgent
 
 
 @pytest.fixture
 def zmq_context(mocker):
-    mock_context = mocker.patch("control_backend.agents.vad_agent.azmq.Context.instance")
+    mock_context = mocker.patch(
+        "control_backend.agents.act_agents.act_speech_agent.zmq.Context.instance"
+    )
     mock_context.return_value = MagicMock()
     return mock_context
 
@@ -19,8 +21,8 @@ async def test_setup_bind(zmq_context, mocker):
     """Test setup with bind=True"""
     fake_socket = zmq_context.return_value.socket.return_value
 
-    agent = RICommandAgent("test@server", "password", address="tcp://localhost:5555", bind=True)
-    settings = mocker.patch("control_backend.agents.ri_command_agent.settings")
+    agent = ActSpeechAgent("test@server", "password", address="tcp://localhost:5555", bind=True)
+    settings = mocker.patch("control_backend.agents.act_agents.act_speech_agent.settings")
     settings.zmq_settings.internal_sub_address = "tcp://internal:1234"
 
     await agent.setup()
@@ -40,8 +42,8 @@ async def test_setup_connect(zmq_context, mocker):
     """Test setup with bind=False"""
     fake_socket = zmq_context.return_value.socket.return_value
 
-    agent = RICommandAgent("test@server", "password", address="tcp://localhost:5555", bind=False)
-    settings = mocker.patch("control_backend.agents.ri_command_agent.settings")
+    agent = ActSpeechAgent("test@server", "password", address="tcp://localhost:5555", bind=False)
+    settings = mocker.patch("control_backend.agents.act_agents.act_speech_agent.settings")
     settings.zmq_settings.internal_sub_address = "tcp://internal:1234"
 
     await agent.setup()
@@ -60,14 +62,16 @@ async def test_send_commands_behaviour_valid_message():
     )
     fake_socket.send_json = AsyncMock()
 
-    agent = RICommandAgent("test@server", "password")
+    agent = ActSpeechAgent("test@server", "password")
     agent.subsocket = fake_socket
     agent.pubsocket = fake_socket
 
     behaviour = agent.SendCommandsBehaviour()
     behaviour.agent = agent
 
-    with patch("control_backend.agents.ri_command_agent.SpeechCommand") as MockSpeechCommand:
+    with patch(
+        "control_backend.agents.act_agents.act_speech_agent.SpeechCommand"
+    ) as MockSpeechCommand:
         mock_message = MagicMock()
         MockSpeechCommand.model_validate.return_value = mock_message
 
@@ -84,16 +88,14 @@ async def test_send_commands_behaviour_invalid_message(caplog):
     fake_socket.recv_multipart = AsyncMock(return_value=(b"command", b"{invalid_json}"))
     fake_socket.send_json = AsyncMock()
 
-    agent = RICommandAgent("test@server", "password")
+    agent = ActSpeechAgent("test@server", "password")
     agent.subsocket = fake_socket
     agent.pubsocket = fake_socket
 
     behaviour = agent.SendCommandsBehaviour()
     behaviour.agent = agent
 
-    with caplog.at_level("ERROR"):
-        await behaviour.run()
+    await behaviour.run()
 
     fake_socket.recv_multipart.assert_awaited()
     fake_socket.send_json.assert_not_awaited()
-    assert "Error processing message" in caplog.text

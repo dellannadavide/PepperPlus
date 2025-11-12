@@ -9,16 +9,16 @@ class ZMQSettings(BaseModel):
 
 class AgentSettings(BaseModel):
     host: str = "localhost"
-    bdi_core_agent_name: str = "bdi_core"
-    belief_collector_agent_name: str = "belief_collector"
-    text_belief_extractor_agent_name: str = "text_belief_extractor"
-    vad_agent_name: str = "vad_agent"
+    bdi_core_agent_agent_name: str = "bdi_core_agent"
+    bel_collector_agent_name: str = "bel_collector_agent"
+    texbel_text_extractor_agent_name: str = "text_belief_extractor"
+    per_vad_agent_name: str = "per_vad_agent"
     llm_agent_name: str = "llm_agent"
     test_agent_name: str = "test_agent"
-    transcription_agent_name: str = "transcription_agent"
+    per_transcription_agent_name: str = "per_transcription_agent"
 
-    ri_communication_agent_name: str = "ri_communication_agent"
-    ri_command_agent_name: str = "ri_command_agent"
+    com_ri_agent_name: str = "com_ri_agent"
+    act_speech_agent_name: str = "act_speech_agent"
 
 
 class LLMSettings(BaseModel):
