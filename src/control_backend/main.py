@@ -102,7 +102,7 @@ async def lifespan(app: FastAPI):
                 "jid": f"{settings.agent_settings.bdi_core_agent_agent_name}@"
                 f"{settings.agent_settings.host}",
                 "password": settings.agent_settings.bdi_core_agent_agent_name,
-                "asl": "src/control_backend/agents/bdi/rules.asl",
+                "asl": "src/control_backend/agents/bdi_agents/bdi_core_agent/rules.asl",
             },
         ),
         "BDIBeliefCollectorAgent": (
