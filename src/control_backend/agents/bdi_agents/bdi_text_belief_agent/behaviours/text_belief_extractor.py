@@ -71,7 +71,7 @@ class BeliefFromText(CyclicBehaviour):
             belief_message = Message()
 
             belief_message.to = (
-                settings.agent_settings.bel_collector_agent_name
+                settings.agent_settings.bdi_belief_collector_agent_name
                 + "@"
                 + settings.agent_settings.host
             )
@@ -95,7 +95,9 @@ class BeliefFromText(CyclicBehaviour):
         belief_msg = Message()
 
         belief_msg.to = (
-            settings.agent_settings.bel_collector_agent_name + "@" + settings.agent_settings.host
+            settings.agent_settings.bdi_belief_collector_agent_name
+            + "@"
+            + settings.agent_settings.host
         )
         belief_msg.body = payload
         belief_msg.thread = "beliefs"

@@ -10,8 +10,8 @@ class ZMQSettings(BaseModel):
 class AgentSettings(BaseModel):
     host: str = "localhost"
     bdi_core_agent_agent_name: str = "bdi_core_agent"
-    bel_collector_agent_name: str = "bel_collector_agent"
-    bel_text_extractor_agent_name: str = "bel_text_extractor_agent"
+    bdi_belief_collector_agent_name: str = "bdi_belief_collector_agent"
+    bdi_text_belief_agent_name: str = "bdi_text_belief_agent"
     per_vad_agent_name: str = "per_vad_agent"
     llm_agent_name: str = "llm_agent"
     test_agent_name: str = "test_agent"
