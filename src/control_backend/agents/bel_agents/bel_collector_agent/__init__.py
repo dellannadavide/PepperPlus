@@ -1,1 +1,0 @@
-from .bel_collector_agent import BelCollectorAgent as BelCollectorAgent

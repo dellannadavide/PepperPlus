@@ -11,7 +11,7 @@ class AgentSettings(BaseModel):
     host: str = "localhost"
     bdi_core_agent_agent_name: str = "bdi_core_agent"
     bel_collector_agent_name: str = "bel_collector_agent"
-    texbel_text_extractor_agent_name: str = "text_belief_extractor"
+    bel_text_extractor_agent_name: str = "bel_text_extractor_agent"
     per_vad_agent_name: str = "per_vad_agent"
     llm_agent_name: str = "llm_agent"
     test_agent_name: str = "test_agent"
