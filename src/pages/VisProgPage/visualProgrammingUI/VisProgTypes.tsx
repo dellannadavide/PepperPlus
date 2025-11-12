@@ -7,12 +7,24 @@ import {
   type OnReconnect,
 } from '@xyflow/react';
 
+
+type defaultNodeData = {
+  label: string;
+};
+
+export type StartNode = Node<defaultNodeData, 'start'>;
+export type EndNode = Node<defaultNodeData, 'end'>;
+export type GoalNode = Node<defaultNodeData & { value: string; }, 'goal'>;
+export type NormNode = Node<defaultNodeData & { value: string; }, 'norm'>;
+export type PhaseNode = Node<defaultNodeData & { number: number; }, 'phase'>;
+
+
 /**
  * a type meant to house different node types, currently not used
  * but will allow us to more clearly define nodeTypes when we implement
  * computation of the Graph inside the ReactFlow editor
  */
-export type AppNode = Node;
+export type AppNode = Node | StartNode | EndNode | NormNode | GoalNode | PhaseNode;
 
 
 /**
@@ -31,4 +43,5 @@ export type FlowState = {
   deleteNode: (nodeId: string) => void;
   setNodes: (nodes: AppNode[]) => void;
   setEdges: (edges: Edge[]) => void;
+  updateNodeData: (nodeId: string, data: object) => void;
 };

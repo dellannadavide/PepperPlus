@@ -221,4 +221,132 @@ describe('FlowStore Functionality', () => {
       });
     });
   });
+  describe('ReactFlow updateNodeData', () => {
+    test.each([
+      {
+        state: {
+          name: 'updateName',
+          nodes: [{
+            id: 'phase-1',
+            type: 'phase',
+            position: {x: 0, y: 300},
+            data: {label: 'name', number: '2'}
+          }]
+        },
+        input: {
+          id: 'phase-1',
+          changedData: {label: 'new name'}
+        },
+        expected: {
+          node: {
+            id: 'phase-1',
+            type: 'phase',
+            position: {x: 0, y: 300},
+            data: {label: 'new name', number: '2'}
+          }
+        }
+      },
+      {
+        state: {
+          name: 'updateNumber',
+          nodes: [{
+            id: 'phase-1',
+            type: 'phase',
+            position: {x: 0, y: 300},
+            data: {label: 'name', number: '2'}
+          }]
+        },
+        input: {
+          id: 'phase-1',
+          changedData: {number: '3'}
+        },
+        expected: {
+          node: {
+            id: 'phase-1',
+            type: 'phase',
+            position: {x: 0, y: 300},
+            data: {label: 'name', number: '3'}
+          }
+        }
+      },
+      {
+        state: {
+          name: 'updateNameAndNumber',
+          nodes: [{
+            id: 'phase-1',
+            type: 'phase',
+            position: {x: 0, y: 300},
+            data: {label: 'name', number: '2'}
+          }]
+        },
+        input: {
+          id: 'phase-1',
+          changedData: {label: 'new name', number: '3'}
+        },
+        expected: {
+          node: {
+            id: 'phase-1',
+            type: 'phase',
+            position: {x: 0, y: 300},
+            data: {label: 'new name', number: '3'}
+          }
+        }
+      },
+      {
+        state: {
+          name: 'AddNewEntry',
+          nodes: [{
+            id: 'phase-1',
+            type: 'phase',
+            position: {x: 0, y: 300},
+            data: {label: 'name', number: '2'}
+          }]
+        },
+        input: {
+          id: 'phase-1',
+          changedData: {newEntry: 20}
+        },
+        expected: {
+          node: {
+            id: 'phase-1',
+            type: 'phase',
+            position: {x: 0, y: 300},
+            data: {label: 'name', number: '2', newEntry: 20}
+          }
+        }
+      },
+      {
+        state: {
+          name: 'AddNewEntryAndUpdateOneValue_UnorderedInput',
+          nodes: [{
+            id: 'phase-1',
+            type: 'phase',
+            position: {x: 0, y: 300},
+            data: {label: 'name', number: '2'}
+          }]
+        },
+        input: {
+          id: 'phase-1',
+          changedData: {newEntry: 20, number: '3'}
+        },
+        expected: {
+          node: {
+            id: 'phase-1',
+            type: 'phase',
+            position: {x: 0, y: 300},
+            data: {label: 'name', number: '3', newEntry: 20}
+          }
+        }
+      }
+    ])(`tests state: $state.name`, ({state, input,expected}) => {
+      useFlowStore.setState({ nodes: state.nodes })
+      const {updateNodeData} = useFlowStore.getState();
+      act(() => {
+        updateNodeData(input.id, input.changedData);
+      })
+      const updatedState = useFlowStore.getState();
+      expect(updatedState.nodes).toHaveLength(1);
+      expect(updatedState.nodes[0]).toMatchObject(expected.node);
+    })
+  })
 });
