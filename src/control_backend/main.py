@@ -114,7 +114,7 @@ async def lifespan(app: FastAPI):
                 "password": settings.agent_settings.bdi_belief_collector_agent_name,
             },
         ),
-        "TBeliefExtractor": (
+        "BDITextBeliefAgent": (
             BDITextBeliefAgent,
             {
                 "name": settings.agent_settings.bdi_text_belief_agent_name,

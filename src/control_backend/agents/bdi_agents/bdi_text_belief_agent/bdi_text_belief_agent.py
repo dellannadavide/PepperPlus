@@ -1,8 +1,8 @@
 from control_backend.agents.base import BaseAgent
 
-from .behaviours.text_belief_extractor import BeliefFromText
+from .behaviours.bdi_text_belief_behaviour import BDITextBeliefBehaviour
 
 
 class BDITextBeliefAgent(BaseAgent):
     async def setup(self):
-        self.add_behaviour(BeliefFromText())
+        self.add_behaviour(BDITextBeliefBehaviour())
