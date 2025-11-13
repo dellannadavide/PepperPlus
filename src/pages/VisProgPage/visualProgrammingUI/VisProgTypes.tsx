@@ -6,18 +6,21 @@ import {
   type OnConnect,
   type OnReconnect,
 } from '@xyflow/react';
+import type {TriggerNodeProps} from "./components/TriggerNodeComponent.tsx";
 
 
 type defaultNodeData = {
   label: string;
 };
 
+type OurNode<T> = Node<T & defaultNodeData>;
+
 export type StartNode = Node<defaultNodeData, 'start'>;
 export type EndNode = Node<defaultNodeData, 'end'>;
-export type GoalNode = Node<defaultNodeData & { value: string; }, 'goal'>;
+export type GoalNode = Node<defaultNodeData & { description: string; achieved: boolean; }, 'goal'>;
 export type NormNode = Node<defaultNodeData & { value: string; }, 'norm'>;
 export type PhaseNode = Node<defaultNodeData & { number: number; }, 'phase'>;
-
+export type TriggerNode = OurNode<TriggerNodeProps>;
 
 /**
  * a type meant to house different node types, currently not used

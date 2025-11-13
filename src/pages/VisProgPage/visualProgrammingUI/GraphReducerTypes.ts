@@ -1,12 +1,14 @@
 import type {Edge} from "@xyflow/react";
-import type {AppNode, GoalNode, NormNode, PhaseNode} from "./VisProgTypes.tsx";
+import type {AppNode, GoalNode, NormNode, PhaseNode, TriggerNode} from "./VisProgTypes.tsx";
+import type {TriggerNodeProps} from "./components/TriggerNodeComponent.tsx";
 
+
+export type Reduced<T> = { id: string } & T;
 
 /**
  * defines how a norm is represented in the simplified behavior program
   */
 export type NormData = {
-  id: string;
   name: string;
   value: string;
 };
@@ -15,9 +17,9 @@ export type NormData = {
  * defines how a goal is represented in the simplified behavior program
  */
 export type GoalData = {
-  id: string;
   name: string;
-  value: string;
+  description: string;
+  achieved: boolean;
 };
 
 /**
@@ -27,6 +29,7 @@ export type GoalData = {
 export type PhaseData = {
   norms: NormData[];
   goals: GoalData[];
+  triggers: TriggerNodeProps[];
 };
 
 /**
@@ -55,12 +58,14 @@ export type BehaviorProgram = Phase[];
 
 
 
-export type NormReducer = (node: NormNode) => NormData;
-export type GoalReducer = (node: GoalNode) => GoalData;
+export type NormReducer = (node: NormNode) => Reduced<NormData>;
+export type GoalReducer = (node: GoalNode) => Reduced<GoalData>;
+export type TriggerReducer = (node: TriggerNode) => Reduced<TriggerNodeProps>;
 export type PhaseReducer = (
   preparedPhase: PreparedPhase,
   normReducer: NormReducer,
-  goalReducer: GoalReducer
+  goalReducer: GoalReducer,
+  triggerReducer: TriggerReducer,
 ) => Phase;
 
 /**
@@ -90,6 +95,7 @@ export type PreparedPhase = {
   nextPhaseId: string;
   connectedNorms: NormNode[];
   connectedGoals: GoalNode[];
+  connectedTriggers: TriggerNode[];
 };
 
 /**
