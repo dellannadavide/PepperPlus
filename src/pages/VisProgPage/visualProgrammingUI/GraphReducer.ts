@@ -15,14 +15,15 @@ import type {
   Phase,
   PhaseReducer,
   PreparedGraph,
-  PreparedPhase
+  PreparedPhase, Reduced, TriggerReducer
 } from "./GraphReducerTypes.ts";
 import type {
   AppNode,
   GoalNode,
   NormNode,
-  PhaseNode
+  PhaseNode, TriggerNode
 } from "./VisProgTypes.tsx";
+import type {TriggerNodeProps} from "./components/TriggerNodeComponent.tsx";
 
 /**
  * Reduces the current graph inside the visual programming editor into a BehaviorProgram
@@ -31,13 +32,15 @@ import type {
  * @param {PhaseReducer} phaseReducer
  * @param {NormReducer} normReducer
  * @param {GoalReducer} goalReducer
+ * @param {TriggerReducer} triggerReducer
  * @returns {BehaviorProgram}
  */
 export default function graphReducer(
   graphPreprocessor: GraphPreprocessor = defaultGraphPreprocessor,
   phaseReducer: PhaseReducer = defaultPhaseReducer,
   normReducer: NormReducer = defaultNormReducer,
-  goalReducer: GoalReducer = defaultGoalReducer
+  goalReducer: GoalReducer = defaultGoalReducer,
+  triggerReducer: TriggerReducer = defaultTriggerReducer,
 ) : BehaviorProgram {
   const nodes: AppNode[] = useFlowStore.getState().nodes;
   const edges: Edge[] = useFlowStore.getState().edges;
@@ -47,7 +50,8 @@ export default function graphReducer(
     phaseReducer(
       preparedPhase,
       normReducer,
-      goalReducer
+      goalReducer,
+      triggerReducer,
     ));
 };
 
@@ -58,12 +62,14 @@ export default function graphReducer(
  * @param {PreparedPhase} phase
  * @param {NormReducer} normReducer
  * @param {GoalReducer} goalReducer
+ * @param {TriggerReducer} triggerReducer
  * @returns {Phase}
  */
 export function defaultPhaseReducer(
   phase: PreparedPhase,
   normReducer: NormReducer = defaultNormReducer,
-  goalReducer: GoalReducer = defaultGoalReducer
+  goalReducer: GoalReducer = defaultGoalReducer,
+  triggerReducer: TriggerReducer = defaultTriggerReducer,
 ) : Phase {
   return {
     id: phase.phaseNode.id,
@@ -71,7 +77,8 @@ export function defaultPhaseReducer(
     nextPhaseId: phase.nextPhaseId,
     phaseData: {
       norms: phase.connectedNorms.map(normReducer),
-      goals: phase.connectedGoals.map(goalReducer)
+      goals: phase.connectedGoals.map(goalReducer),
+      triggers: phase.connectedTriggers.map(triggerReducer),
     }
   }
 }
@@ -82,11 +89,12 @@ export function defaultPhaseReducer(
  * @param {GoalNode} node
  * @returns {GoalData}
  */
-function defaultGoalReducer(node: GoalNode) : GoalData {
+function defaultGoalReducer(node: GoalNode) : Reduced<GoalData> {
   return {
     id: node.id,
     name: node.data.label,
-    value: node.data.value
+    description: node.data.description,
+    achieved: node.data.achieved,
   }
 }
 
@@ -96,11 +104,18 @@ function defaultGoalReducer(node: GoalNode) : GoalData {
  * @param {NormNode} node
  * @returns {NormData}
  */
-function defaultNormReducer(node: NormNode) :NormData {
+function defaultNormReducer(node: NormNode) :Reduced<NormData> {
   return {
     id: node.id,
     name: node.data.label,
     value: node.data.value
+  }
+}
+
+function defaultTriggerReducer(node: TriggerNode): Reduced<TriggerNodeProps> {
+  return {
+    id: node.id,
+    ...node.data,
   }
 }
 
@@ -117,6 +132,7 @@ function defaultNormReducer(node: NormNode) :NormData {
 export function defaultGraphPreprocessor(nodes: AppNode[], edges: Edge[]) : PreparedGraph {
   const norms : NormNode[] = nodes.filter((node) => node.type === 'norm') as NormNode[];
   const goals : GoalNode[] = nodes.filter((node) => node.type === 'goal') as GoalNode[];
+  const triggers : TriggerNode[] = nodes.filter((node) => node.type === 'trigger') as TriggerNode[];
   const orderedPhases : OrderedPhases = orderPhases(nodes, edges);
 
   return orderedPhases.phaseNodes.map((phase: PhaseNode) : PreparedPhase => {
@@ -125,7 +141,8 @@ export function defaultGraphPreprocessor(nodes: AppNode[], edges: Edge[]) : Prep
         phaseNode: phase,
         nextPhaseId: nextPhase as string,
         connectedNorms: getIncomers({id: phase.id}, norms,edges),
-        connectedGoals: getIncomers({id: phase.id}, goals,edges)
+        connectedGoals: getIncomers({id: phase.id}, goals,edges),
+        connectedTriggers: getIncomers({id: phase.id}, triggers, edges),
       };
     });
 }
