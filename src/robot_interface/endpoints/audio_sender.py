@@ -14,7 +14,7 @@ logger = logging.getLogger(__name__)
 
 
 class AudioSender(SocketBase):
-    def __init__(self, zmq_context, port= settings.agent_settings.audio_sender_port):
+    def __init__(self, zmq_context, port=settings.agent_settings.audio_sender_port):
         super(AudioSender, self).__init__(str("audio"))  # Convert future's unicode_literal to str
         self.create_socket(zmq_context, zmq.PUB, port)
         self.thread = None

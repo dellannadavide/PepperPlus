@@ -10,7 +10,7 @@ from robot_interface.core.config import settings
 
 
 class ActuationReceiver(ReceiverBase):
-    def __init__(self, zmq_context, port= settings.agent_settings.actuating_receiver_port):
+    def __init__(self, zmq_context, port=settings.agent_settings.actuating_receiver_port):
         """
         The actuation receiver endpoint, responsible for handling speech and gesture requests.
 
