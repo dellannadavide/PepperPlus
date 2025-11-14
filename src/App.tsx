@@ -3,6 +3,7 @@ import './App.css'
 import TemplatePage from './pages/TemplatePage/Template.tsx'
 import Home from './pages/Home/Home.tsx'
 import Robot from './pages/Robot/Robot.tsx';
+import ConnectedRobots from './pages/ConnectedRobots/ConnectedRobots.tsx'
 import VisProg from "./pages/VisProgPage/VisProg.tsx";
 import {useState} from "react";
 import Logging from "./components/Logging/Logging.tsx";
@@ -23,7 +24,8 @@ function App(){
             <Route path="/template" element={<TemplatePage />} />
             <Route path="/editor" element={<VisProg />} />
             <Route path="/robot" element={<Robot />} />
-          </Routes>
+            <Route path="/ConnectedRobots" element={<ConnectedRobots />} />
+        </Routes>
         </main>
         {showLogs && <Logging />}
       </div>
