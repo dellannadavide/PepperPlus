@@ -86,7 +86,8 @@ def choose_mic_arguments(audio):
         if arg == "--microphone" and len(sys.argv) > i+1:
             microphone_name = sys.argv[i+1].strip()
         if arg.startswith("--microphone="):
-            microphone_name = arg[13:].strip()
+            pre_fix_len = len("--microphone=")
+            microphone_name = arg[pre_fix_len:].strip()
 
     if not microphone_name: return None
 
