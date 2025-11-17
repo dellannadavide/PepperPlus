@@ -1,7 +1,11 @@
-import StartNode, { StartConnects, StartNodeDefaults, StartReduce } from "./nodes/StartNode";
-import EndNode, { EndConnects, EndNodeDefaults, EndReduce } from "./nodes/EndNode";
-import PhaseNode, { PhaseConnects, PhaseNodeDefaults, PhaseReduce } from "./nodes/PhaseNode";
-import NormNode, { NormConnects, NormNodeDefaults, NormReduce } from "./nodes/NormNode";
+import StartNode, { StartConnects, StartReduce } from "./nodes/StartNode";
+import EndNode, { EndConnects, EndReduce } from "./nodes/EndNode";
+import PhaseNode, { PhaseConnects, PhaseReduce } from "./nodes/PhaseNode";
+import NormNode, { NormConnects, NormReduce } from "./nodes/NormNode";
+import { EndNodeDefaults } from "./nodes/EndNode.default";
+import { StartNodeDefaults } from "./nodes/StartNode.default";
+import { PhaseNodeDefaults } from "./nodes/PhaseNode.default";
+import { NormNodeDefaults } from "./nodes/NormNode.default";
 
 export const NodeTypes = {
   start: StartNode,
