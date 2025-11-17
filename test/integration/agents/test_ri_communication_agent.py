@@ -176,7 +176,7 @@ async def test_setup_creates_socket_and_negotiate_2(zmq_context):
 
 
 @pytest.mark.asyncio
-async def test_setup_creates_socket_and_negotiate_3(zmq_context, caplog):
+async def test_setup_creates_socket_and_negotiate_3(zmq_context):
     """
     Test the functionality of setup with incorrect negotiation message
     """
@@ -340,7 +340,7 @@ async def test_setup_creates_socket_and_negotiate_6(zmq_context):
 
 
 @pytest.mark.asyncio
-async def test_setup_creates_socket_and_negotiate_7(zmq_context, caplog):
+async def test_setup_creates_socket_and_negotiate_7(zmq_context):
     """
     Test the functionality of setup with incorrect id
     """
@@ -379,7 +379,7 @@ async def test_setup_creates_socket_and_negotiate_7(zmq_context, caplog):
 
 
 @pytest.mark.asyncio
-async def test_setup_creates_socket_and_negotiate_timeout(zmq_context, caplog):
+async def test_setup_creates_socket_and_negotiate_timeout(zmq_context):
     """
     Test the functionality of setup with incorrect negotiation message
     """
@@ -416,7 +416,7 @@ async def test_setup_creates_socket_and_negotiate_timeout(zmq_context, caplog):
 
 
 @pytest.mark.asyncio
-async def test_listen_behaviour_ping_correct(caplog):
+async def test_listen_behaviour_ping_correct():
     fake_socket = AsyncMock()
     fake_socket.send_json = AsyncMock()
     fake_socket.recv_json = AsyncMock(return_value={"endpoint": "ping", "data": {}})
@@ -436,7 +436,7 @@ async def test_listen_behaviour_ping_correct(caplog):
 
 
 @pytest.mark.asyncio
-async def test_listen_behaviour_ping_wrong_endpoint(caplog):
+async def test_listen_behaviour_ping_wrong_endpoint():
     """
     Test if our listen behaviour can work with wrong messages (wrong endpoint)
     """
@@ -471,7 +471,7 @@ async def test_listen_behaviour_ping_wrong_endpoint(caplog):
 
 
 @pytest.mark.asyncio
-async def test_listen_behaviour_timeout(zmq_context, caplog):
+async def test_listen_behaviour_timeout(zmq_context):
     fake_socket = zmq_context.return_value.socket.return_value
     fake_socket.send_json = AsyncMock()
     # recv_json will never resolve, simulate timeout
@@ -491,7 +491,7 @@ async def test_listen_behaviour_timeout(zmq_context, caplog):
 
 
 @pytest.mark.asyncio
-async def test_listen_behaviour_ping_no_endpoint(caplog):
+async def test_listen_behaviour_ping_no_endpoint():
     """
     Test if our listen behaviour can work with wrong messages (wrong endpoint)
     """
@@ -520,7 +520,7 @@ async def test_listen_behaviour_ping_no_endpoint(caplog):
 
 
 @pytest.mark.asyncio
-async def test_setup_unexpected_exception(zmq_context, caplog):
+async def test_setup_unexpected_exception(zmq_context):
     fake_socket = zmq_context.return_value.socket.return_value
     fake_socket.send_json = AsyncMock()
     # Simulate unexpected exception during recv_json()
@@ -541,7 +541,7 @@ async def test_setup_unexpected_exception(zmq_context, caplog):
 
 
 @pytest.mark.asyncio
-async def test_setup_unpacking_exception(zmq_context, caplog):
+async def test_setup_unpacking_exception(zmq_context):
     # --- Arrange ---
     fake_socket = zmq_context.return_value.socket.return_value
     fake_socket.send_json = AsyncMock()
