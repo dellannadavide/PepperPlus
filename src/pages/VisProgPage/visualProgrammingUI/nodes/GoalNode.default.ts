@@ -6,6 +6,7 @@ import type { GoalNodeData } from "./GoalNode";
 export const GoalNodeDefaults: GoalNodeData = {
   label: "Goal Node",
   droppable: true,
-  GoalList: [],
+  description: "The robot will strive towards this goal",
+  achieved: false,
   hasReduce: true,
 };

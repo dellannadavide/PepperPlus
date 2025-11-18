@@ -6,6 +6,7 @@ import type { TriggerNodeData } from "./TriggerNode";
 export const TriggerNodeDefaults: TriggerNodeData = {
   label: "Trigger Node",
   droppable: true,
-  TriggerList: [],
+  triggers: [{id: "help-trigger", keyword:"help"}],
+  triggerType: "keywords",
   hasReduce: true,
 };
