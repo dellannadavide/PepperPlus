@@ -10,7 +10,6 @@ type ToolbarProps = {
   allowDelete: boolean;
 };
 
-
 /**
  * Node Toolbar definition:
  * handles: node deleting functionality
