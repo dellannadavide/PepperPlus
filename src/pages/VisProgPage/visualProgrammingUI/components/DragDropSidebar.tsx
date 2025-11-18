@@ -124,7 +124,7 @@ export function DndToolbar() {
         }
         {droppableNodes.map(({type, data}) => (
           <DraggableNode
-            className={styles.nodeType}
+            className={styles[`draggable-node-${type}`]}
             nodeType={type}
             onDrop={handleNodeDrop}
           >
