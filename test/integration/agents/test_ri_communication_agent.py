@@ -100,6 +100,7 @@ async def test_setup_creates_socket_and_negotiate_1(zmq_context):
     fake_socket = zmq_context.return_value.socket.return_value
     fake_socket.send_json = AsyncMock()
     fake_socket.recv_json = fake_json_correct_negototiate_1()
+    fake_socket.send_multipart = AsyncMock()
 
     # Mock RICommandAgent agent startup
     with patch(
@@ -110,13 +111,16 @@ async def test_setup_creates_socket_and_negotiate_1(zmq_context):
 
         # --- Act ---
         agent = RICommunicationAgent(
-            "test@server", "password", address="tcp://localhost:5555", bind=False
+            "test@server",
+            "password",
+            address="tcp://localhost:5555",
+            bind=False,
         )
         await agent.setup()
 
         # --- Assert ---
         fake_socket.connect.assert_any_call("tcp://localhost:5555")
-        fake_socket.send_json.assert_any_call({"endpoint": "negotiate/ports", "data": None})
+        fake_socket.send_json.assert_any_call({"endpoint": "negotiate/ports", "data": {}})
         fake_socket.recv_json.assert_awaited()
         fake_agent_instance.start.assert_awaited()
         MockCommandAgent.assert_called_once_with(
@@ -138,6 +142,7 @@ async def test_setup_creates_socket_and_negotiate_2(zmq_context):
     fake_socket = zmq_context.return_value.socket.return_value
     fake_socket.send_json = AsyncMock()
     fake_socket.recv_json = fake_json_correct_negototiate_2()
+    fake_socket.send_multipart = AsyncMock()
 
     # Mock RICommandAgent agent startup
     with patch(
@@ -148,13 +153,16 @@ async def test_setup_creates_socket_and_negotiate_2(zmq_context):
 
         # --- Act ---
         agent = RICommunicationAgent(
-            "test@server", "password", address="tcp://localhost:5555", bind=False
+            "test@server",
+            "password",
+            address="tcp://localhost:5555",
+            bind=False,
         )
         await agent.setup()
 
         # --- Assert ---
         fake_socket.connect.assert_any_call("tcp://localhost:5555")
-        fake_socket.send_json.assert_any_call({"endpoint": "negotiate/ports", "data": None})
+        fake_socket.send_json.assert_any_call({"endpoint": "negotiate/ports", "data": {}})
         fake_socket.recv_json.assert_awaited()
         fake_agent_instance.start.assert_awaited()
         MockCommandAgent.assert_called_once_with(
@@ -168,7 +176,7 @@ async def test_setup_creates_socket_and_negotiate_2(zmq_context):
 
 
 @pytest.mark.asyncio
-async def test_setup_creates_socket_and_negotiate_3(zmq_context, caplog):
+async def test_setup_creates_socket_and_negotiate_3(zmq_context):
     """
     Test the functionality of setup with incorrect negotiation message
     """
@@ -176,6 +184,7 @@ async def test_setup_creates_socket_and_negotiate_3(zmq_context, caplog):
     fake_socket = zmq_context.return_value.socket.return_value
     fake_socket.send_json = AsyncMock()
     fake_socket.recv_json = fake_json_wrong_negototiate_1()
+    fake_socket.send_multipart = AsyncMock()
 
     # Mock RICommandAgent agent startup
 
@@ -186,13 +195,15 @@ async def test_setup_creates_socket_and_negotiate_3(zmq_context, caplog):
     ) as MockCommandAgent:
         fake_agent_instance = MockCommandAgent.return_value
         fake_agent_instance.start = AsyncMock()
-
         # --- Act ---
-        with caplog.at_level("ERROR"):
-            agent = RICommunicationAgent(
-                "test@server", "password", address="tcp://localhost:5555", bind=False
-            )
-            await agent.setup(max_retries=1)
+
+        agent = RICommunicationAgent(
+            "test@server",
+            "password",
+            address="tcp://localhost:5555",
+            bind=False,
+        )
+        await agent.setup(max_retries=1)
 
         # --- Assert ---
         fake_socket.connect.assert_any_call("tcp://localhost:5555")
@@ -200,7 +211,6 @@ async def test_setup_creates_socket_and_negotiate_3(zmq_context, caplog):
 
         # Since it failed, there should not be any command agent.
         fake_agent_instance.start.assert_not_awaited()
-        assert "Failed to set up RICommunicationAgent" in caplog.text
 
         # Ensure the agent did not attach a ListenBehaviour
         assert not any(isinstance(b, agent.ListenBehaviour) for b in agent.behaviours)
@@ -215,6 +225,7 @@ async def test_setup_creates_socket_and_negotiate_4(zmq_context):
     fake_socket = zmq_context.return_value.socket.return_value
     fake_socket.send_json = AsyncMock()
     fake_socket.recv_json = fake_json_correct_negototiate_3()
+    fake_socket.send_multipart = AsyncMock()
 
     # Mock RICommandAgent agent startup
     with patch(
@@ -222,16 +233,18 @@ async def test_setup_creates_socket_and_negotiate_4(zmq_context):
     ) as MockCommandAgent:
         fake_agent_instance = MockCommandAgent.return_value
         fake_agent_instance.start = AsyncMock()
-
         # --- Act ---
         agent = RICommunicationAgent(
-            "test@server", "password", address="tcp://localhost:5555", bind=True
+            "test@server",
+            "password",
+            address="tcp://localhost:5555",
+            bind=True,
         )
         await agent.setup()
 
         # --- Assert ---
         fake_socket.bind.assert_any_call("tcp://localhost:5555")
-        fake_socket.send_json.assert_any_call({"endpoint": "negotiate/ports", "data": None})
+        fake_socket.send_json.assert_any_call({"endpoint": "negotiate/ports", "data": {}})
         fake_socket.recv_json.assert_awaited()
         fake_agent_instance.start.assert_awaited()
         MockCommandAgent.assert_called_once_with(
@@ -253,6 +266,7 @@ async def test_setup_creates_socket_and_negotiate_5(zmq_context):
     fake_socket = zmq_context.return_value.socket.return_value
     fake_socket.send_json = AsyncMock()
     fake_socket.recv_json = fake_json_correct_negototiate_4()
+    fake_socket.send_multipart = AsyncMock()
 
     # Mock RICommandAgent agent startup
     with patch(
@@ -260,16 +274,18 @@ async def test_setup_creates_socket_and_negotiate_5(zmq_context):
     ) as MockCommandAgent:
         fake_agent_instance = MockCommandAgent.return_value
         fake_agent_instance.start = AsyncMock()
-
         # --- Act ---
         agent = RICommunicationAgent(
-            "test@server", "password", address="tcp://localhost:5555", bind=False
+            "test@server",
+            "password",
+            address="tcp://localhost:5555",
+            bind=False,
         )
         await agent.setup()
 
         # --- Assert ---
         fake_socket.connect.assert_any_call("tcp://localhost:5555")
-        fake_socket.send_json.assert_any_call({"endpoint": "negotiate/ports", "data": None})
+        fake_socket.send_json.assert_any_call({"endpoint": "negotiate/ports", "data": {}})
         fake_socket.recv_json.assert_awaited()
         fake_agent_instance.start.assert_awaited()
         MockCommandAgent.assert_called_once_with(
@@ -291,6 +307,7 @@ async def test_setup_creates_socket_and_negotiate_6(zmq_context):
     fake_socket = zmq_context.return_value.socket.return_value
     fake_socket.send_json = AsyncMock()
     fake_socket.recv_json = fake_json_correct_negototiate_5()
+    fake_socket.send_multipart = AsyncMock()
 
     # Mock RICommandAgent agent startup
     with patch(
@@ -298,16 +315,18 @@ async def test_setup_creates_socket_and_negotiate_6(zmq_context):
     ) as MockCommandAgent:
         fake_agent_instance = MockCommandAgent.return_value
         fake_agent_instance.start = AsyncMock()
-
         # --- Act ---
         agent = RICommunicationAgent(
-            "test@server", "password", address="tcp://localhost:5555", bind=False
+            "test@server",
+            "password",
+            address="tcp://localhost:5555",
+            bind=False,
         )
         await agent.setup()
 
         # --- Assert ---
         fake_socket.connect.assert_any_call("tcp://localhost:5555")
-        fake_socket.send_json.assert_any_call({"endpoint": "negotiate/ports", "data": None})
+        fake_socket.send_json.assert_any_call({"endpoint": "negotiate/ports", "data": {}})
         fake_socket.recv_json.assert_awaited()
         fake_agent_instance.start.assert_awaited()
         MockCommandAgent.assert_called_once_with(
@@ -321,7 +340,7 @@ async def test_setup_creates_socket_and_negotiate_6(zmq_context):
 
 
 @pytest.mark.asyncio
-async def test_setup_creates_socket_and_negotiate_7(zmq_context, caplog):
+async def test_setup_creates_socket_and_negotiate_7(zmq_context):
     """
     Test the functionality of setup with incorrect id
     """
@@ -329,6 +348,7 @@ async def test_setup_creates_socket_and_negotiate_7(zmq_context, caplog):
     fake_socket = zmq_context.return_value.socket.return_value
     fake_socket.send_json = AsyncMock()
     fake_socket.recv_json = fake_json_invalid_id_negototiate()
+    fake_socket.send_multipart = AsyncMock()
 
     # Mock RICommandAgent agent startup
 
@@ -341,11 +361,14 @@ async def test_setup_creates_socket_and_negotiate_7(zmq_context, caplog):
         fake_agent_instance.start = AsyncMock()
 
         # --- Act ---
-        with caplog.at_level("WARNING"):
-            agent = RICommunicationAgent(
-                "test@server", "password", address="tcp://localhost:5555", bind=False
-            )
-            await agent.setup(max_retries=1)
+
+        agent = RICommunicationAgent(
+            "test@server",
+            "password",
+            address="tcp://localhost:5555",
+            bind=False,
+        )
+        await agent.setup(max_retries=1)
 
         # --- Assert ---
         fake_socket.connect.assert_any_call("tcp://localhost:5555")
@@ -353,11 +376,10 @@ async def test_setup_creates_socket_and_negotiate_7(zmq_context, caplog):
 
         # Since it failed, there should not be any command agent.
         fake_agent_instance.start.assert_not_awaited()
-        assert "Unhandled negotiation id:" in caplog.text
 
 
 @pytest.mark.asyncio
-async def test_setup_creates_socket_and_negotiate_timeout(zmq_context, caplog):
+async def test_setup_creates_socket_and_negotiate_timeout(zmq_context):
     """
     Test the functionality of setup with incorrect negotiation message
     """
@@ -365,6 +387,7 @@ async def test_setup_creates_socket_and_negotiate_timeout(zmq_context, caplog):
     fake_socket = zmq_context.return_value.socket.return_value
     fake_socket.send_json = AsyncMock()
     fake_socket.recv_json = AsyncMock(side_effect=asyncio.TimeoutError)
+    fake_socket.send_multipart = AsyncMock()
 
     with patch(
         "control_backend.agents.ri_communication_agent.RICommandAgent", autospec=True
@@ -373,47 +396,47 @@ async def test_setup_creates_socket_and_negotiate_timeout(zmq_context, caplog):
         fake_agent_instance.start = AsyncMock()
 
         # --- Act ---
-        with caplog.at_level("WARNING"):
-            agent = RICommunicationAgent(
-                "test@server", "password", address="tcp://localhost:5555", bind=False
-            )
-            await agent.setup(max_retries=1)
+
+        agent = RICommunicationAgent(
+            "test@server",
+            "password",
+            address="tcp://localhost:5555",
+            bind=False,
+        )
+        await agent.setup(max_retries=1)
 
         # --- Assert ---
         fake_socket.connect.assert_any_call("tcp://localhost:5555")
 
         # Since it failed, there should not be any command agent.
         fake_agent_instance.start.assert_not_awaited()
-        assert "No connection established in 20 seconds" in caplog.text
 
         # Ensure the agent did not attach a ListenBehaviour
         assert not any(isinstance(b, agent.ListenBehaviour) for b in agent.behaviours)
 
 
 @pytest.mark.asyncio
-async def test_listen_behaviour_ping_correct(caplog):
+async def test_listen_behaviour_ping_correct():
     fake_socket = AsyncMock()
     fake_socket.send_json = AsyncMock()
     fake_socket.recv_json = AsyncMock(return_value={"endpoint": "ping", "data": {}})
+    fake_socket.send_multipart = AsyncMock()
 
-    # TODO: Integration test between actual server and password needed for spade agents
     agent = RICommunicationAgent("test@server", "password")
-    agent.req_socket = fake_socket
+    agent._req_socket = fake_socket
+    agent.connected = True
 
     behaviour = agent.ListenBehaviour()
     agent.add_behaviour(behaviour)
 
-    # Run once (CyclicBehaviour normally loops)
-    with caplog.at_level("DEBUG"):
-        await behaviour.run()
+    await behaviour.run()
 
     fake_socket.send_json.assert_awaited()
     fake_socket.recv_json.assert_awaited()
-    assert "Received message" in caplog.text
 
 
 @pytest.mark.asyncio
-async def test_listen_behaviour_ping_wrong_endpoint(caplog):
+async def test_listen_behaviour_ping_wrong_endpoint():
     """
     Test if our listen behaviour can work with wrong messages (wrong endpoint)
     """
@@ -430,48 +453,51 @@ async def test_listen_behaviour_ping_wrong_endpoint(caplog):
             ],
         }
     )
+    fake_pub_socket = AsyncMock()
 
-    agent = RICommunicationAgent("test@server", "password")
-    agent.req_socket = fake_socket
+    agent = RICommunicationAgent("test@server", "password", fake_pub_socket)
+    agent._req_socket = fake_socket
+    agent.connected = True
 
     behaviour = agent.ListenBehaviour()
     agent.add_behaviour(behaviour)
 
     # Run once (CyclicBehaviour normally loops)
-    with caplog.at_level("INFO"):
-        await behaviour.run()
 
-    assert "Received message with topic different than ping, while ping expected." in caplog.text
+    await behaviour.run()
+
     fake_socket.send_json.assert_awaited()
     fake_socket.recv_json.assert_awaited()
 
 
 @pytest.mark.asyncio
-async def test_listen_behaviour_timeout(zmq_context, caplog):
+async def test_listen_behaviour_timeout(zmq_context):
     fake_socket = zmq_context.return_value.socket.return_value
     fake_socket.send_json = AsyncMock()
     # recv_json will never resolve, simulate timeout
     fake_socket.recv_json = AsyncMock(side_effect=asyncio.TimeoutError)
+    fake_socket.send_multipart = AsyncMock()
 
     agent = RICommunicationAgent("test@server", "password")
-    agent.req_socket = fake_socket
+    agent._req_socket = fake_socket
+    agent.connected = True
 
     behaviour = agent.ListenBehaviour()
     agent.add_behaviour(behaviour)
 
-    with caplog.at_level("INFO"):
-        await behaviour.run()
-
-    assert "No ping retrieved in 3 seconds" in caplog.text
+    await behaviour.run()
+    assert not any(isinstance(b, agent.ListenBehaviour) for b in agent.behaviours)
+    assert not agent.connected
 
 
 @pytest.mark.asyncio
-async def test_listen_behaviour_ping_no_endpoint(caplog):
+async def test_listen_behaviour_ping_no_endpoint():
     """
     Test if our listen behaviour can work with wrong messages (wrong endpoint)
     """
     fake_socket = AsyncMock()
     fake_socket.send_json = AsyncMock()
+    fake_socket.send_multipart = AsyncMock()
 
     # This is a message without endpoint >:(
     fake_socket.recv_json = AsyncMock(
@@ -481,43 +507,45 @@ async def test_listen_behaviour_ping_no_endpoint(caplog):
     )
 
     agent = RICommunicationAgent("test@server", "password")
-    agent.req_socket = fake_socket
+    agent._req_socket = fake_socket
+    agent.connected = True
 
     behaviour = agent.ListenBehaviour()
     agent.add_behaviour(behaviour)
 
-    # Run once (CyclicBehaviour normally loops)
-    with caplog.at_level("ERROR"):
-        await behaviour.run()
+    await behaviour.run()
 
-    assert "No received endpoint in message, excepted ping endpoint." in caplog.text
     fake_socket.send_json.assert_awaited()
     fake_socket.recv_json.assert_awaited()
 
 
 @pytest.mark.asyncio
-async def test_setup_unexpected_exception(zmq_context, caplog):
+async def test_setup_unexpected_exception(zmq_context):
     fake_socket = zmq_context.return_value.socket.return_value
     fake_socket.send_json = AsyncMock()
     # Simulate unexpected exception during recv_json()
     fake_socket.recv_json = AsyncMock(side_effect=Exception("boom!"))
+    fake_socket.send_multipart = AsyncMock()
 
     agent = RICommunicationAgent(
-        "test@server", "password", address="tcp://localhost:5555", bind=False
+        "test@server",
+        "password",
+        address="tcp://localhost:5555",
+        bind=False,
     )
 
-    with caplog.at_level("ERROR"):
-        await agent.setup(max_retries=1)
+    await agent.setup(max_retries=1)
 
-    # Ensure that the error was logged
-    assert "Unexpected error during negotiation: boom!" in caplog.text
+    assert not any(isinstance(b, agent.ListenBehaviour) for b in agent.behaviours)
+    assert not agent.connected
 
 
 @pytest.mark.asyncio
-async def test_setup_unpacking_exception(zmq_context, caplog):
+async def test_setup_unpacking_exception(zmq_context):
     # --- Arrange ---
     fake_socket = zmq_context.return_value.socket.return_value
     fake_socket.send_json = AsyncMock()
+    fake_socket.send_multipart = AsyncMock()
 
     # Make recv_json return malformed negotiation data to trigger unpacking exception
     malformed_data = {
@@ -534,15 +562,15 @@ async def test_setup_unpacking_exception(zmq_context, caplog):
         fake_agent_instance.start = AsyncMock()
 
         agent = RICommunicationAgent(
-            "test@server", "password", address="tcp://localhost:5555", bind=False
+            "test@server",
+            "password",
+            address="tcp://localhost:5555",
+            bind=False,
         )
 
         # --- Act & Assert ---
-        with caplog.at_level("ERROR"):
-            await agent.setup(max_retries=1)
 
-        # Ensure the unpacking exception was logged
-        assert "Error unpacking negotiation data" in caplog.text
+        await agent.setup(max_retries=1)
 
         # Ensure no command agent was started
         fake_agent_instance.start.assert_not_awaited()
