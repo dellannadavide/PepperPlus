@@ -46,5 +46,5 @@ commit name !=  <type>: description of the commit.
 Generate documentation webpages with the command:
 
 ```shell
-typedoc --entryPointStrategy Expand src
+npx typedoc --entryPointStrategy Expand src
 ```
