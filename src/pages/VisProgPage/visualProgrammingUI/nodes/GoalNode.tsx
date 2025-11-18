@@ -93,7 +93,9 @@ export function GoalReduce(node: Node, nodes: Node[]) {
   } 
   const data = node.data as GoalNodeData;
     return {
+      id: node.id,
       label: data.label,
+      description: data.description,
       achieved: data.achieved,
     }
 }
