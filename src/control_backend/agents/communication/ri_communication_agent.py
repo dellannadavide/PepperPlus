@@ -21,9 +21,9 @@ class RICommunicationAgent(BaseAgent):
         self,
         jid: str,
         password: str,
-        port: int = 5222,
+        port: int = settings.agent_settings.default_spade_port,
         verify_security: bool = False,
-        address="tcp://localhost:0000",
+        address=settings.zmq_settings.ri_command_address,
         bind=False,
     ):
         super().__init__(jid, password, port, verify_security)
@@ -40,12 +40,12 @@ class RICommunicationAgent(BaseAgent):
             assert self.agent is not None
 
             if not self.agent.connected:
-                await asyncio.sleep(1)
+                await asyncio.sleep(settings.behaviour_settings.sleep_s)
                 return
 
             # We need to listen and sent pings.
             message = {"endpoint": "ping", "data": {"id": "e.g. some reference id"}}
-            seconds_to_wait_total = 1.0
+            seconds_to_wait_total = settings.behaviour_settings.sleep_s
             try:
                 await asyncio.wait_for(
                     self.agent._req_socket.send_json(message), timeout=seconds_to_wait_total / 2
@@ -87,7 +87,7 @@ class RICommunicationAgent(BaseAgent):
                         )
                     except TimeoutError:
                         self.agent.logger.warning(
-                            "Initial connection ping for router timed out in com_ri_agent."
+                            f"Initial connection ping for router timed out in {self.agent.name}."
                         )
 
                 # Try to reboot.
@@ -108,7 +108,7 @@ class RICommunicationAgent(BaseAgent):
                     data = json.dumps(True).encode()
                     if self.agent.pub_socket is not None:
                         await self.agent.pub_socket.send_multipart([topic, data])
-                    await asyncio.sleep(1)
+                    await asyncio.sleep(settings.behaviour_settings.sleep_s)
                 case _:
                     self.agent.logger.debug(
                         "Received message with topic different than ping, while ping expected."
@@ -130,9 +130,10 @@ class RICommunicationAgent(BaseAgent):
             self.pub_socket = Context.instance().socket(zmq.PUB)
             self.pub_socket.connect(settings.zmq_settings.internal_pub_address)
 
-    async def setup(self, max_retries: int = 100):
+    async def setup(self, max_retries: int = settings.behaviour_settings.comm_setup_max_retries):
         """
-        Try to setup the communication agent, we have 5 retries in case we dont have a response yet.
+        Try to set up the communication agent, we have `behaviour_settings.comm_setup_max_retries`
+        retries in case we don't have a response yet.
         """
         self.logger.info("Setting up %s", self.jid)
 

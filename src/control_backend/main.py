@@ -83,7 +83,7 @@ async def lifespan(app: FastAPI):
                 "jid": f"{settings.agent_settings.ri_communication_name}"
                 f"@{settings.agent_settings.host}",
                 "password": settings.agent_settings.ri_communication_name,
-                "address": "tcp://*:5555",
+                "address": settings.zmq_settings.ri_communication_address,
                 "bind": True,
             },
         ),
@@ -124,7 +124,7 @@ async def lifespan(app: FastAPI):
         ),
         "VADAgent": (
             VADAgent,
-            {"audio_in_address": "tcp://localhost:5558", "audio_in_bind": False},
+            {"audio_in_address": settings.zmq_settings.vad_agent_address, "audio_in_bind": False},
         ),
     }
 

@@ -28,9 +28,10 @@ class TranscriptionAgent(BaseAgent):
     class TranscribingBehaviour(CyclicBehaviour):
         def __init__(self, audio_in_socket: azmq.Socket):
             super().__init__()
+            max_concurrent_tasks = settings.behaviour_settings.transcription_max_concurrent_tasks
             self.audio_in_socket = audio_in_socket
             self.speech_recognizer = SpeechRecognizer.best_type()
-            self._concurrency = asyncio.Semaphore(3)
+            self._concurrency = asyncio.Semaphore(max_concurrent_tasks)
 
         def warmup(self):
             """Load the transcription model into memory to speed up the first transcription."""
