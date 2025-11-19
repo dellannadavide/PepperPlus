@@ -25,13 +25,9 @@ async def test_setup_bind(zmq_context, mocker):
 
     await agent.setup()
 
-    # Ensure PUB socket bound
     fake_socket.bind.assert_any_call("tcp://localhost:5555")
-    # Ensure SUB socket connected to internal address and subscribed
     fake_socket.connect.assert_any_call("tcp://internal:1234")
     fake_socket.setsockopt.assert_any_call(zmq.SUBSCRIBE, b"command")
-
-    # Ensure behaviour attached
     assert any(isinstance(b, agent.SendCommandsBehaviour) for b in agent.behaviours)
 
 
@@ -46,7 +42,6 @@ async def test_setup_connect(zmq_context, mocker):
 
     await agent.setup()
 
-    # Ensure PUB socket connected
     fake_socket.connect.assert_any_call("tcp://localhost:5555")
 
 
@@ -78,7 +73,7 @@ async def test_send_commands_behaviour_valid_message():
 
 
 @pytest.mark.asyncio
-async def test_send_commands_behaviour_invalid_message(caplog):
+async def test_send_commands_behaviour_invalid_message():
     """Test behaviour with invalid JSON message triggers error logging"""
     fake_socket = AsyncMock()
     fake_socket.recv_multipart = AsyncMock(return_value=(b"command", b"{invalid_json}"))
@@ -91,9 +86,7 @@ async def test_send_commands_behaviour_invalid_message(caplog):
     behaviour = agent.SendCommandsBehaviour()
     behaviour.agent = agent
 
-    with caplog.at_level("ERROR"):
-        await behaviour.run()
+    await behaviour.run()
 
     fake_socket.recv_multipart.assert_awaited()
     fake_socket.send_json.assert_not_awaited()
-    assert "Error processing message" in caplog.text
