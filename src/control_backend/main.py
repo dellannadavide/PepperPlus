@@ -76,7 +76,7 @@ async def lifespan(app: FastAPI):
     # --- Initialize Agents ---
     logger.info("Initializing and starting agents.")
     agents_to_start = {
-        "ComRIAgent": (
+        "RICommunicationAgent": (
             RICommunicationAgent,
             {
                 "name": settings.agent_settings.ri_communication_name,
@@ -104,7 +104,7 @@ async def lifespan(app: FastAPI):
                 "asl": "src/control_backend/agents/bdi/bdi_core_agent/rules.asl",
             },
         ),
-        "BDIBeliefCollectorAgent": (
+        "BeliefCollectorAgent": (
             BDIBeliefCollectorAgent,
             {
                 "name": settings.agent_settings.bdi_belief_collector_name,
@@ -113,7 +113,7 @@ async def lifespan(app: FastAPI):
                 "password": settings.agent_settings.bdi_belief_collector_name,
             },
         ),
-        "BDITextBeliefAgent": (
+        "TextBeliefExtractorAgent": (
             TextBeliefExtractorAgent,
             {
                 "name": settings.agent_settings.text_belief_extractor_name,
@@ -122,7 +122,7 @@ async def lifespan(app: FastAPI):
                 "password": settings.agent_settings.text_belief_extractor_name,
             },
         ),
-        "PerVADAgent": (
+        "VADAgent": (
             VADAgent,
             {"audio_in_address": "tcp://localhost:5558", "audio_in_bind": False},
         ),

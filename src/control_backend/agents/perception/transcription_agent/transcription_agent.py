@@ -43,7 +43,7 @@ class TranscriptionAgent(BaseAgent):
         async def _share_transcription(self, transcription: str):
             """Share a transcription to the other agents that depend on it."""
             receiver_jids = [
-                settings.agent_settings.texbdi_text_belief_agent_name
+                settings.agent_settings.text_belief_extractor_name
                 + "@"
                 + settings.agent_settings.host,
             ]  # Set message receivers here
