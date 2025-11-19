@@ -63,3 +63,30 @@ git config --local --unset core.hooksPath
 ```
 
 Then run the pre-commit install commands again.
+
+## Documentation
+Generate documentation web pages using:
+
+### Linux & macOS
+```bash
+PYTHONPATH=src sphinx-apidoc -F -o docs src/control_backend
+```
+
+### Windows
+```bash
+$env:PYTHONPATH="src"; sphinx-apidoc -F -o docs src/control_backend
+```
+
+Optionally, in the `conf.py` file in the `docs` folder, change preferences. 
+
+In the `docs` folder:
+
+### Linux & macOS
+```bash
+make html
+```
+
+### Windows
+```bash
+.\make.bat html
+```

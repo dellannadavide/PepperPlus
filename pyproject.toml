@@ -23,6 +23,8 @@ dependencies = [
     "silero-vad>=6.0.0",
     "spade>=4.1.0",
     "spade-bdi>=0.3.2",
+    "sphinx>=7.3.7",
+    "sphinx-rtd-theme>=3.0.2",
     "torch>=2.8.0",
     "uvicorn>=0.37.0",
 ]

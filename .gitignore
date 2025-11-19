@@ -218,7 +218,9 @@ __marimo__/
 # MacOS
 .DS_Store
 
-
+# Docs
+docs/*
+!docs/conf.py
 
 
 
