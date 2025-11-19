@@ -2,8 +2,6 @@ import {
   Handle,
   type NodeProps,
   Position,
-  type Connection,
-  type Edge,
   type Node,
 } from '@xyflow/react';
 import { Toolbar } from '../components/NodeComponents';
@@ -26,14 +24,8 @@ export type GoalNodeData = {
   hasReduce: boolean;
 };
 
-
-
 export type GoalNode = Node<GoalNodeData>
 
-
-export function GoalNodeCanConnect(connection: Connection | Edge): boolean {
-  return (connection != undefined);
-}
 
 /**
  * Defines how a Goal node should be rendered

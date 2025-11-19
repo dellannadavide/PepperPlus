@@ -2,8 +2,6 @@ import {
   Handle,
   type NodeProps,
   Position,
-  type Connection,
-  type Edge,
   type Node,
 } from '@xyflow/react';
 import { Toolbar } from '../components/NodeComponents';
@@ -25,14 +23,7 @@ export type NormNodeData = {
   hasReduce: boolean;
 };
 
-
-
 export type NormNode = Node<NormNodeData>
-
-
-export function NormNodeCanConnect(connection: Connection | Edge): boolean {
-  return (connection != undefined);
-}
 
 /**
  * Defines how a Norm node should be rendered

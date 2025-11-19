@@ -54,7 +54,7 @@ export function EndReduce(node: Node, nodes: Node[]) {
 }
 
 /**
- * Any connection functionality that should get called when a connection is made to this node
+ * Any connection functionality that should get called when a connection is made to this node type (end)
  * @param thisNode the node of which the functionality gets called
  * @param otherNode the other node which has connected
  * @param isThisSource whether this node is the one that is the source of the connection

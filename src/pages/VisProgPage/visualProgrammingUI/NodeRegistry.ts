@@ -25,6 +25,7 @@ export const NodeTypes = {
 
 /**
  * The default functions of the nodes we have registered.
+ * These are defined in the <node>.default.ts files.
  */
 export const NodeDefaults = {
   start: StartNodeDefaults,
