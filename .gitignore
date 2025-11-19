@@ -25,3 +25,6 @@ dist-ssr
 
 # Coverage report
 coverage
+
+# Documentation pages (can be generated)
+docs

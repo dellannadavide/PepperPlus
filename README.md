@@ -41,3 +41,10 @@ branch name != <type>/description-of-branch ,
 commit name !=  <type>: description of the commit.
                 <ref>: N25B-Num's
 
+## Documentation
+
+Generate documentation webpages with the command:
+
+```shell
+npx typedoc --entryPointStrategy Expand src
+```
