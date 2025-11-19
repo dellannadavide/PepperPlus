@@ -25,6 +25,8 @@ dependencies = [
     "spade-bdi>=0.3.2",
     "torch>=2.8.0",
     "uvicorn>=0.37.0",
+    "sphinx",
+    "sphinx_rtd_theme",
 ]
 
 [dependency-groups]
