@@ -31,8 +31,8 @@ export type PhaseNode = Node<PhaseNodeData>
  * @param props NodeProps, like id, label, children
  * @returns React.JSX.Element
  */
-export default function PhaseNode(props: NodeProps<Node>) {
-  const data = props.data as PhaseNodeData;
+export default function PhaseNode(props: NodeProps<PhaseNode>) {
+  const data = props.data;
   const {updateNodeData} = useFlowStore();
   const updateLabel = (value: string) => updateNodeData(props.id, {...data, label: value});
   const label_input_id = `phase_${props.id}_label_input`;

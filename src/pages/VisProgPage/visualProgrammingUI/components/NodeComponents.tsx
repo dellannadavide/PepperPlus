@@ -1,5 +1,4 @@
-import {
-  NodeToolbar} from '@xyflow/react';
+import { NodeToolbar } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import useFlowStore from "../VisProgStores.tsx";
 

@@ -30,8 +30,8 @@ export type NormNode = Node<NormNodeData>
  * @param props NodeProps, like id, label, children
  * @returns React.JSX.Element
  */
-export default function NormNode(props: NodeProps<Node>) {
-  const data = props.data as NormNodeData;
+export default function NormNode(props: NodeProps<NormNode>) {
+  const data = props.data;
   const {updateNodeData} = useFlowStore();
 
   const text_input_id = `norm_${props.id}_text_input`;
@@ -60,7 +60,8 @@ export default function NormNode(props: NodeProps<Node>) {
 
 /**
  * Reduces each Norm, including its children down into its relevant data.
- * @param props: The Node Properties of this node.
+ * @param node: The Node Properties of this node.
+ * @param nodes: all the nodes in the graph
  */
 export function NormReduce(node: Node, nodes: Node[]) {
   // Replace this for nodes functionality
