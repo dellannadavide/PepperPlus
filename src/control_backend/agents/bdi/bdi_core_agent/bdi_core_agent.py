@@ -1,67 +1,121 @@
-import logging
+import asyncio
+import json
+from collections.abc import Iterable
 
 import agentspeak
-from spade.behaviour import OneShotBehaviour
-from spade.message import Message
-from spade_bdi.bdi import BDIAgent
+import agentspeak.runtime
+import agentspeak.stdlib
 
+from control_backend.agents.base import BaseAgent
+from control_backend.core.agent_system import InternalMessage
 from control_backend.core.config import settings
-
-from .behaviours.belief_setter_behaviour import BeliefSetterBehaviour
-from .behaviours.receive_llm_resp_behaviour import ReceiveLLMResponseBehaviour
+from control_backend.schemas.ri_message import SpeechCommand
 
 
-class BDICoreAgent(BDIAgent):
-    """
-    This is the Brain agent that does the belief inference with AgentSpeak.
-    This is a continous process that happens automatically in the background.
-    This class contains all the actions that can be called from AgentSpeak plans.
-    It has the BeliefSetter behaviour and can aks and recieve requests from the LLM agent.
-    """
-
-    logger = logging.getLogger(__package__).getChild(__name__)
+class BDICoreAgent(BaseAgent):
+    def __init__(self, name: str, asl: str):
+        super().__init__(name)
+        self.asl_file = asl
+        self.env = agentspeak.runtime.Environment()
+        self.bdi_agent = None
+        self.actions = agentspeak.stdlib.actions
 
     async def setup(self) -> None:
-        """
-        Initializes belief behaviors and message routing.
-        """
-        self.logger.info("BDICoreAgent setup started.")
+        self.logger.debug("Setup started.")
 
-        self.add_behaviour(BeliefSetterBehaviour())
-        self.add_behaviour(ReceiveLLMResponseBehaviour())
+        self._add_custom_actions()
 
-        self.logger.info("BDICoreAgent setup complete.")
+        await self._load_asl()
 
-    def add_custom_actions(self, actions) -> None:
+        # Start the BDI cycle loop
+        await self.add_background_task(self._bdi_loop())
+        self.logger.debug("Setup complete.")
+
+    async def _load_asl(self):
+        try:
+            with open(self.asl_file) as source:
+                self.bdi_agent = self.env.build_agent(source, self.actions)
+        except FileNotFoundError:
+            self.logger.warning(f"Could not find the specified ASL file at {self.asl_file}.")
+            self.bdi_agent = agentspeak.runtime.Agent(self.env, self.name)
+
+    async def _bdi_loop(self):
+        """Runs the AgentSpeak BDI loop."""
+        while self._running:
+            assert self.bdi_agent is not None
+            self.bdi_agent.step()
+            await asyncio.sleep(0.01)
+
+    async def handle_message(self, msg: InternalMessage):
         """
-        Registers custom AgentSpeak actions callable from plans.
+        Route incoming messages (Beliefs or LLM responses).
         """
+        sender = msg.sender
 
-        @actions.add(".reply", 1)
-        def _reply(agent: "BDICoreAgent", term, intention):
+        match sender:
+            case settings.agent_settings.bdi_belief_collector_name:
+                self.logger.debug("Processing message from belief collector.")
+                try:
+                    if msg.thread == "beliefs":
+                        beliefs = json.loads(msg.body)
+                        self._add_beliefs(beliefs)
+                except Exception as e:
+                    self.logger.error(f"Error processing belief: {e}")
+            case settings.agent_settings.llm_name:
+                content = msg.body
+                self.logger.info("Received LLM response: %s", content)
+
+                # Forward to Robot Speech Agent
+                cmd = SpeechCommand(data=content)
+                out_msg = InternalMessage(
+                    to=settings.agent_settings.robot_speech_name,
+                    sender=self.name,
+                    body=cmd.model_dump_json(),
+                )
+                await self.send(out_msg)
+
+    # TODO: test way of adding beliefs
+    def _add_beliefs(self, beliefs: dict[str, list[str]]):
+        if not beliefs:
+            return
+
+        for belief_name, args in beliefs.items():
+            self._add_belief(belief_name, args)
+
+            if belief_name == "user_said":
+                self._add_belief("user_said")
+
+    def _add_belief(self, belief_name: str, arguments: Iterable[str] = []):
+        args = (agentspeak.Literal(arg) for arg in arguments)
+        literal_belief = agentspeak.Literal(belief_name, args)
+
+        assert self.bdi_agent is not None
+
+        self.bdi_agent.call(
+            agentspeak.Trigger.addition,
+            agentspeak.GoalType.belief,
+            literal_belief,
+            agentspeak.runtime.Intention(),
+        )
+        self.logger.debug(f"Added belief {belief_name}({','.join(arguments)})")
+
+    def _add_custom_actions(self) -> None:
+        """Add any custom actions here."""
+
+        @self.actions.add(".reply", 1)
+        def _reply(agent, term, intention):
             """
-            Sends text to the LLM (AgentSpeak action).
-            Example: .reply("Hello LLM!")
+            Sends text to the LLM.
             """
             message_text = agentspeak.grounded(term.args[0], intention.scope)
-            self.logger.debug("Reply action sending: %s", message_text)
 
-            self._send_to_llm(str(message_text))
+            asyncio.create_task(self._send_to_llm(str(message_text)))
             yield
 
-    def _send_to_llm(self, text: str):
+    async def _send_to_llm(self, text: str):
         """
-        Sends a text query to the LLM Agent asynchronously.
+        Sends a text query to the LLM agent asynchronously.
         """
-
-        class SendBehaviour(OneShotBehaviour):
-            async def run(self) -> None:
-                msg = Message(
-                    to=settings.agent_settings.llm_name + "@" + settings.agent_settings.host,
-                    body=text,
-                )
-
-                await self.send(msg)
-                self.agent.logger.info("Message sent to LLM agent: %s", text)
-
-        self.add_behaviour(SendBehaviour())
+        msg = InternalMessage(to=settings.agent_settings.llm_name, sender=self.name, body=text)
+        await self.send(msg)
+        self.logger.info("Message sent to LLM agent: %s", text)

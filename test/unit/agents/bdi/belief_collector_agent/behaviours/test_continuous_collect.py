@@ -2,7 +2,6 @@ import json
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
-
 from control_backend.agents.bdi.belief_collector_agent.behaviours.belief_collector_behaviour import (  # noqa: E501
     BeliefCollectorBehaviour,
 )

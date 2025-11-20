@@ -3,7 +3,6 @@ import logging
 from unittest.mock import AsyncMock, MagicMock, call
 
 import pytest
-
 from control_backend.agents.bdi.bdi_core_agent.behaviours.belief_setter_behaviour import (
     BeliefSetterBehaviour,
 )
