@@ -2,11 +2,10 @@ import json
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
-from spade.message import Message
-
 from control_backend.agents.bdi.text_belief_extractor_agent.behaviours.text_belief_extractor_behaviour import (  # noqa: E501, We can't shorten this import.
     TextBeliefExtractorBehaviour,
 )
+from spade.message import Message
 
 
 @pytest.fixture
