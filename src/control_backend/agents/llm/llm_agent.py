@@ -41,7 +41,7 @@ class LLMAgent(BaseAgent):
         Sends a response message back to the BDI Core Agent.
         """
         reply = InternalMessage(
-            to=settings.agent_settings.bdi_core_name + "@" + settings.agent_settings.host,
+            to=settings.agent_settings.bdi_core_name,
             sender=self.name,
             body=msg,
         )
