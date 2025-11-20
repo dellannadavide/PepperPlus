@@ -8,34 +8,14 @@ import {
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import {useShallow} from 'zustand/react/shallow';
-
-import {
-  StartNodeComponent,
-  EndNodeComponent,
-  PhaseNodeComponent,
-  NormNodeComponent,
-  GoalNodeComponent,
-} from './visualProgrammingUI/components/NodeDefinitions.tsx';
 import {DndToolbar} from './visualProgrammingUI/components/DragDropSidebar.tsx';
-import graphReducer from "./visualProgrammingUI/GraphReducer.ts";
 import useFlowStore from './visualProgrammingUI/VisProgStores.tsx';
 import type {FlowState} from './visualProgrammingUI/VisProgTypes.tsx';
 import styles from './VisProg.module.css'
-import TriggerNodeComponent from "./visualProgrammingUI/components/TriggerNodeComponent.tsx";
+import { NodeReduces, NodeTypes } from './visualProgrammingUI/NodeRegistry.ts';
 
 // --| config starting params for flow |--
 
-/**
- * contains the types of all nodes that are available in the editor
- */
-const NODE_TYPES = {
-  start: StartNodeComponent,
-  end: EndNodeComponent,
-  phase: PhaseNodeComponent,
-  norm: NormNodeComponent,
-  goal: GoalNodeComponent,
-  trigger: TriggerNodeComponent,
-};
 
 /**
  * defines how the default edge looks inside the editor
@@ -89,7 +69,7 @@ const VisProgUI = () => {
         nodes={nodes}
         edges={edges}
         defaultEdgeOptions={DEFAULT_EDGE_OPTIONS}
-        nodeTypes={NODE_TYPES}
+        nodeTypes={NodeTypes}
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
         onReconnect={onReconnect}
@@ -109,6 +89,7 @@ const VisProgUI = () => {
     </div>
   );
 };
+
 
 
 /**
@@ -131,6 +112,19 @@ function runProgram() {
   const program = graphReducer();
   console.log(program);
   console.log(JSON.stringify(program, null, 2));
+}
+
+/**
+ * Reduces the graph into its phases' information and recursively calls their reducing function
+ */ 
+function graphReducer() {
+  const { nodes } = useFlowStore.getState();
+  return nodes
+    .filter((n) => n.type == 'phase')
+    .map((n) => {
+      const reducer = NodeReduces['phase'];
+      return reducer(n, nodes)
+    }); 
 }
 
 /**
