@@ -1,7 +1,6 @@
 import {
   NodeToolbar} from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import styles from '../../VisProg.module.css';
 import useFlowStore from "../VisProgStores.tsx";
 
 //Toolbar definitions
