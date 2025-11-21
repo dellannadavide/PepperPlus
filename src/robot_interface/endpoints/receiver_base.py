@@ -4,7 +4,7 @@ from robot_interface.endpoints.socket_base import SocketBase
 
 
 class ReceiverBase(SocketBase, object):
-    """Associated with a ZeroMQ socket."""
+    """Base class for receivers associated with a ZeroMQ socket."""
     __metaclass__ = ABCMeta
 
     @abstractmethod
