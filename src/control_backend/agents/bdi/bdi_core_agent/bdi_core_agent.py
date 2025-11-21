@@ -1,4 +1,5 @@
 import asyncio
+import copy
 import json
 from collections.abc import Iterable
 
@@ -19,7 +20,8 @@ class BDICoreAgent(BaseAgent):
         super().__init__(name)
         self.asl_file = asl
         self.env = agentspeak.runtime.Environment()
-        self.actions = agentspeak.stdlib.actions
+        # Deep copy because we don't actually want to modify the standard actions globally
+        self.actions = copy.deepcopy(agentspeak.stdlib.actions)
 
     async def setup(self) -> None:
         self.logger.debug("Setup started.")
