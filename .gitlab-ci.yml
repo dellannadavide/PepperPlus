@@ -22,6 +22,4 @@ test:
   tags:
     - test
   script:
-    - apt-get update
-    - apt-get install -y gcc portaudio19-dev
-    - uv run pytest test/unit
+    - uv run --only-group pytest test/unit
