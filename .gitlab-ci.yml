@@ -22,4 +22,4 @@ test:
   tags:
     - test
   script:
-    - uv run --only-group pytest test/unit
+    - uv run --only-group test pytest test/unit
