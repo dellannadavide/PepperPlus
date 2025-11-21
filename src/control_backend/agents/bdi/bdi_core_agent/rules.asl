@@ -1,3 +1,3 @@
-+new_message : user_said(Message) <-
-  -new_message;
-  .reply(Message).
++user_said(NewMessage) <-
+  -user_said(NewMessage);
+  .reply(NewMessage).

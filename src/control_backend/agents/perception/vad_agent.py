@@ -67,7 +67,7 @@ class VADAgent(BaseAgent):
         self.model = None
 
     async def setup(self):
-        self.logger.info("Setting up %s", self.jid)
+        self.logger.info("Setting up %s", self.name)
 
         self._connect_audio_in_socket()
 
@@ -99,7 +99,7 @@ class VADAgent(BaseAgent):
         transcriber = TranscriptionAgent(audio_out_address)
         await transcriber.start()
 
-        self.logger.info("Finished setting up %s", self.jid)
+        self.logger.info("Finished setting up %s", self.name)
 
     async def stop(self):
         """
