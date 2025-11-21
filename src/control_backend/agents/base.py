@@ -5,7 +5,8 @@ from control_backend.core.agent_system import BaseAgent as CoreBaseAgent
 
 class BaseAgent(CoreBaseAgent):
     """
-    Base agent class for our agents to inherit from.
+    Base agent class for our agents to inherit from. This just ensures
+    all agents have a logger.
     """
 
     logger: logging.Logger
