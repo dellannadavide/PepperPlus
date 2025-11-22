@@ -23,7 +23,6 @@ class ActuationReceiver(ReceiverBase):
     :vartype _tts_service: qi.Session | None
     """
     def __init__(self, zmq_context, port=settings.agent_settings.actuating_receiver_port):
-
         super(ActuationReceiver, self).__init__("actuation")
         self.create_socket(zmq_context, zmq.SUB, port)
         self.socket.setsockopt_string(zmq.SUBSCRIBE, u"")  # Causes block if given in options
