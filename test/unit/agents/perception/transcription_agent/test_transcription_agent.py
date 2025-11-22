@@ -36,7 +36,7 @@ async def test_transcription_agent_flow(mock_zmq_context):
         agent.send = AsyncMock()
 
         agent._running = True
-        agent.add_background_task = AsyncMock()
+        agent.add_behavior = AsyncMock()
 
         await agent.setup()
 

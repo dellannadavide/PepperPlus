@@ -42,7 +42,7 @@ async def test_normal_setup(per_transcription_agent):
     async def swallow_background_task(coro):
         coro.close()
 
-    per_vad_agent.add_background_task = swallow_background_task
+    per_vad_agent.add_behavior = swallow_background_task
     per_vad_agent.reset_stream = AsyncMock()
 
     await per_vad_agent.setup()
@@ -110,7 +110,7 @@ async def test_out_socket_creation_failure(zmq_context):
     async def swallow_background_task(coro):
         coro.close()
 
-    per_vad_agent.add_background_task = swallow_background_task
+    per_vad_agent.add_behavior = swallow_background_task
 
     await per_vad_agent.setup()
 
@@ -130,7 +130,7 @@ async def test_stop(zmq_context, per_transcription_agent):
     async def swallow_background_task(coro):
         coro.close()
 
-    per_vad_agent.add_background_task = swallow_background_task
+    per_vad_agent.add_behavior = swallow_background_task
     zmq_context.return_value.socket.return_value.bind_to_random_port.return_value = random.randint(
         1000,
         10000,

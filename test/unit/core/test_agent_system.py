@@ -34,7 +34,7 @@ async def test_agent_lifecycle():
     async def dummy_task():
         await asyncio.sleep(0.01)
 
-    await agent.add_background_task(dummy_task())
+    await agent.add_behavior(dummy_task())
     assert len(agent._tasks) > 0
 
     # Wait for task to finish

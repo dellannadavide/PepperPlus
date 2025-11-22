@@ -31,7 +31,7 @@ class BDICoreAgent(BaseAgent):
         await self._load_asl()
 
         # Start the BDI cycle loop
-        await self.add_background_task(self._bdi_loop())
+        await self.add_behavior(self._bdi_loop())
         self.logger.debug("Setup complete.")
 
     async def _load_asl(self):

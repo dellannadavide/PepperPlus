@@ -37,7 +37,7 @@ class TranscriptionAgent(BaseAgent):
         self.speech_recognizer.load_model()  # Warmup
 
         # Start background loop
-        await self.add_background_task(self._transcribing_loop())
+        await self.add_behavior(self._transcribing_loop())
 
         self.logger.info("Finished setting up %s", self.name)
 
