@@ -20,7 +20,7 @@ class ActuationReceiver(ReceiverBase):
     :type port: int
 
     :ivar _tts_service: The text-to-speech service object from the Qi session.
-    :vartype _tts_service: ssl.SSLSession | None
+    :vartype _tts_service: qi.Session | None
     """
     def __init__(self, zmq_context, port=settings.agent_settings.actuating_receiver_port):
 

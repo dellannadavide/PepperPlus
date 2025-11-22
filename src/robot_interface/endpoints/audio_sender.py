@@ -24,13 +24,13 @@ class AudioSender(SocketBase):
     :type port: int
 
     :ivar thread: Thread used for sending audio.
-    :type thread: threading.Thread | None
+    :vartype thread: threading.Thread | None
 
     :ivar audio: PyAudio instance.
-    :type audio: pyaudio.PyAudio | None
+    :vartype audio: pyaudio.PyAudio | None
 
     :ivar microphone: Selected microphone information.
-    :type microphone: dict | None
+    :vartype microphone: dict | None
     """
     def __init__(self, zmq_context, port=settings.agent_settings.audio_sender_port):
         super(AudioSender, self).__init__(str("audio"))  # Convert future's unicode_literal to str
@@ -51,7 +51,6 @@ class AudioSender(SocketBase):
 
         Will not start if no microphone is available.
         """
-
         if not self.microphone:
             logger.info("Not listening: no microphone available.")
             return

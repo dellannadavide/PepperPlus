@@ -23,9 +23,6 @@ class MicrophoneUtils(object):
         The result must contain at least "index", as this is used to identify the microphone,
         and "name" for logging. It must have one or more channels (`maxInputChannels`),
         and a default sample rate of at least 16000 Hz.
-
-        :param pyaudio_instance: A mocked or real PyAudio instance used to query microphone information.
-        :type pyaudio_instance: PyAudio
         """
         result = choose_mic_default(pyaudio_instance)
         assert "index" in result
@@ -47,12 +44,6 @@ class MicrophoneUtils(object):
         Tests the robustness of the interactive selection when the user first enters
         a non-integer value, ensuring the system prompts again without error and accepts
         a valid integer on the second attempt.
-
-        :param pyaudio_instance: A mocked or real PyAudio instance.
-        :type pyaudio_instance: PyAudio
-
-        :param mocker: The fixture used for mocking built-in functions and system objects.
-        :type mocker: pytest_mock.plugin.MockerFixture
         """
         microphones = get_microphones(pyaudio_instance)
         target_microphone = next(microphones)
@@ -74,12 +65,6 @@ class MicrophoneUtils(object):
         """
         Tests that the interactive selection method prevents the user from entering
         a negative integer as a microphone index.
-
-        :param pyaudio_instance: A mocked or real PyAudio instance.
-        :type pyaudio_instance: PyAudio
-
-        :param mocker: The fixture used for mocking built-in functions and system objects.
-        :type mocker: pytest_mock.plugin.MockerFixture
         """
         microphones = get_microphones(pyaudio_instance)
         target_microphone = next(microphones)
@@ -101,12 +86,6 @@ class MicrophoneUtils(object):
         """
         Tests that the interactive selection method prevents the user from entering
         an index that exceeds the total number of available microphones. 
-
-        :param pyaudio_instance: A mocked or real PyAudio instance.
-        :type pyaudio_instance: PyAudio
-
-        :param mocker: The fixture used for mocking built-in functions and system objects.
-        :type mocker: pytest_mock.plugin.MockerFixture
         """
         real_count = len(list(get_microphones(pyaudio_instance)))
         mock_input = mocker.patch("__builtin__.raw_input", side_effect=[str(real_count), "0"])
@@ -126,12 +105,6 @@ class MicrophoneUtils(object):
         Tests the core interactive functionality by simulating the selection of a
         random valid microphone index and verifying that the correct microphone
         information is returned.
-
-        :param pyaudio_instance: A mocked or real PyAudio instance.
-        :type pyaudio_instance: PyAudio
-
-        :param mocker: The fixture used for mocking built-in functions and system objects.
-        :type mocker: pytest_mock.plugin.MockerFixture
         """
         microphones = list(get_microphones(pyaudio_instance))
         random_index = random.randrange(len(microphones))
@@ -143,6 +116,9 @@ class MicrophoneUtils(object):
         assert result["index"] == microphones[random_index]["index"]
 
     def test_choose_mic_no_arguments(self, pyaudio_instance, mocker):
+        """
+        Tests `choose_mic_arguments` when no command-line arguments are provided,
+        """
         mocker.patch.object(sys, "argv", [])
 
         result = choose_mic_arguments(pyaudio_instance)
@@ -153,12 +129,6 @@ class MicrophoneUtils(object):
         """
         Tests `choose_mic_arguments` when the microphone name is passed as a separate
         argument.
-
-        :param pyaudio_instance: A mocked or real PyAudio instance.
-        :type pyaudio_instance: PyAudio
-
-        :param mocker: The fixture used for mocking built-in functions and system objects.
-        :type mocker: pytest_mock.plugin.MockerFixture
         """
         for mic in get_microphones(pyaudio_instance):
             mocker.patch.object(sys, "argv", ["--microphone", mic["name"]])
@@ -172,12 +142,6 @@ class MicrophoneUtils(object):
         """
         Tests `choose_mic_arguments` when the microphone name is passed using an
         equals sign (`--microphone=NAME`).
-
-        :param pyaudio_instance: A mocked or real PyAudio instance.
-        :type pyaudio_instance: PyAudio
-
-        :param mocker: The fixture used for mocking built-in functions and system objects.
-        :type mocker: pytest_mock.plugin.MockerFixture
         """
         for mic in get_microphones(pyaudio_instance):
             mocker.patch.object(sys, "argv", ["--microphone={}".format(mic["name"])])
@@ -191,12 +155,6 @@ class MicrophoneUtils(object):
         """
         Tests `choose_mic_arguments` when a non-existent microphone name is passed
         via command-line arguments, expecting the function to return None.
-
-        :param pyaudio_instance: A mocked or real PyAudio instance.
-        :type pyaudio_instance: PyAudio
-
-        :param mocker: The fixture used for mocking built-in functions and system objects.
-        :type mocker: pytest_mock.plugin.MockerFixture
         """
         mocker.patch.object(sys, "argv", ["--microphone", "Surely this microphone doesn't exist"])
 
@@ -208,12 +166,6 @@ class MicrophoneUtils(object):
         """
         Tests `choose_mic` function when a valid microphone is
         specified via command-line arguments.
-
-        :param pyaudio_instance: A mocked or real PyAudio instance.
-        :type pyaudio_instance: PyAudio
-
-        :param mocker: The fixture used for mocking built-in functions and system objects.
-        :type mocker: pytest_mock.plugin.MockerFixture
         """
         mic = next(get_microphones(pyaudio_instance))
         mocker.patch.object(sys, "argv", ["--microphone", mic["name"]])
@@ -228,12 +180,6 @@ class MicrophoneUtils(object):
         Tests  `choose_mic` function when no command-line arguments
         are provided, verifying that the function falls back correctly to the
         system's default microphone selection.
-
-        :param pyaudio_instance: A mocked or real PyAudio instance.
-        :type pyaudio_instance: PyAudio
-
-        :param mocker: The fixture used for mocking built-in functions and system objects.
-        :type mocker: pytest_mock.plugin.MockerFixture
         """
         default_mic = choose_mic_default(pyaudio_instance)
         mocker.patch.object(sys, "argv", [])

@@ -24,7 +24,7 @@ class VideoSender(SocketBase):
         """
         Prepares arguments for retrieving video images from Pepper and starts video loop on a separate thread.
         
-        Will not start of no qi session is available.
+        Will not start if no qi session is available.
         """
         if not state.qi_session:
             logging.info("No Qi session available. Not starting video loop.")
