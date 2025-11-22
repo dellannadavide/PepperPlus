@@ -177,7 +177,7 @@ class MicrophoneUtils(object):
 
     def test_choose_mic_no_argument(self, pyaudio_instance, mocker):
         """
-        Tests  `choose_mic` function when no command-line arguments
+        Tests `choose_mic` function when no command-line arguments
         are provided, verifying that the function falls back correctly to the
         system's default microphone selection.
         """

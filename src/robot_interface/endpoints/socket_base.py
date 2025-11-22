@@ -7,9 +7,6 @@ class SocketBase(object):
     """
     Base class for endpoints associated with a ZeroMQ socket.
 
-    :param identifier: The identifier of the endpoint.
-    :type identifier: str
-    
     :ivar identifier: The identifier of the endpoint.
     :vartype identifier: str
 
