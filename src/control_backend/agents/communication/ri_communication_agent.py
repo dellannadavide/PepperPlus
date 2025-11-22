@@ -116,7 +116,7 @@ class RICommunicationAgent(BaseAgent):
             except Exception as e:
                 self.logger.warning("Error unpacking negotiation data: %s", e)
                 retries += 1
-                await asyncio.sleep(1)
+                await asyncio.sleep(settings.behaviour_settings.sleep_s)
                 continue
 
         return False
