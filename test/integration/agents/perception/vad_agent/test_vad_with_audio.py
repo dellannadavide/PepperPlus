@@ -87,7 +87,7 @@ async def test_real_audio(mocker):
             return None
 
     vad_agent.audio_in_poller = DummyPoller(chunk_bytes, vad_agent)
-    vad_agent._ready = True
+    vad_agent._ready = AsyncMock()
     vad_agent._running = True
     vad_agent.i_since_speech = 0
 

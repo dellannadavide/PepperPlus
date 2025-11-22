@@ -3,7 +3,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from control_backend.agents.bdi.text_belief_extractor_agent.text_belief_extractor_agent import (
+from control_backend.agents.bdi import (
     TextBeliefExtractorAgent,
 )
 from control_backend.core.agent_system import InternalMessage

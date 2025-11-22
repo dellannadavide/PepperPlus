@@ -3,7 +3,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from control_backend.agents.bdi.belief_collector_agent.belief_collector_agent import (
+from control_backend.agents.bdi import (
     BDIBeliefCollectorAgent,
 )
 from control_backend.core.agent_system import InternalMessage
