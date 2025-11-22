@@ -4,16 +4,27 @@ import zmq
 
 
 class SocketBase(object):
+    """
+    Base class for endpoints associated with a ZeroMQ socket.
+
+    :ivar identifier: The identifier of the endpoint.
+    :vartype identifier: str
+
+    :ivar port: The port used by the socket, set by `create_socket`.
+    :vartype port: int | None
+
+    :ivar socket: The ZeroMQ socket object, set by `create_socket`.
+    :vartype socket: zmq.Socket | None
+
+    :ivar bound: Whether the socket is bound or connected, set by `create_socket`.
+    :vartype bound: bool | None
+    """
     __metaclass__ = ABCMeta
 
     name = None
     socket = None
 
     def __init__(self, identifier):
-        """
-        :param identifier: The identifier of the endpoint.
-        :type identifier: str
-        """
         self.identifier = identifier
         self.port = None  # Set later by `create_socket`
         self.socket = None  # Set later by `create_socket`
@@ -32,8 +43,7 @@ class SocketBase(object):
         :param port: The port to use.
         :type port: int
 
-        :param options: A list of options to be set on the socket. The list contains tuples where the first element contains the option
-        and the second the value, for example (zmq.CONFLATE, 1).
+        :param options: A list of tuples where the first element contains the option and the second the value.
         :type options: list[tuple[int, int]]
 
         :param bind: Whether to bind the socket or connect to it.
@@ -62,7 +72,7 @@ class SocketBase(object):
         Description of the endpoint. Used for negotiation.
 
         :return: A dictionary with the following keys: id, port, bind. See API specification at:
-        https://utrechtuniversity.youtrack.cloud/articles/N25B-A-14/RI-CB-Communication#negotiation
+            https://utrechtuniversity.youtrack.cloud/articles/N25B-A-14/RI-CB-Communication#negotiation
         :rtype: dict
         """
         return {
