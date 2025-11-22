@@ -1,6 +1,7 @@
 import asyncio
 import copy
 import json
+import time
 from collections.abc import Iterable
 
 import agentspeak
@@ -22,6 +23,7 @@ class BDICoreAgent(BaseAgent):
         self.env = agentspeak.runtime.Environment()
         # Deep copy because we don't actually want to modify the standard actions globally
         self.actions = copy.deepcopy(agentspeak.stdlib.actions)
+        self._wake_bdi_loop = asyncio.Event()
 
     async def setup(self) -> None:
         self.logger.debug("Setup started.")
@@ -32,6 +34,7 @@ class BDICoreAgent(BaseAgent):
 
         # Start the BDI cycle loop
         await self.add_behavior(self._bdi_loop())
+        self._wake_bdi_loop.set()
         self.logger.debug("Setup complete.")
 
     async def _load_asl(self):
@@ -43,10 +46,28 @@ class BDICoreAgent(BaseAgent):
             self.bdi_agent = agentspeak.runtime.Agent(self.env, self.name)
 
     async def _bdi_loop(self):
-        """Runs the AgentSpeak BDI loop."""
+        """
+        Runs the AgentSpeak BDI loop. Efficiently checks for when the next expected work will be.
+        """
         while self._running:
-            self.bdi_agent.step()
-            await asyncio.sleep(0.01)
+            await (
+                self._wake_bdi_loop.wait()
+            )  # gets set whenever there's an update to the belief base
+
+            # Agent knows when it's expected to have to do its next thing
+            maybe_more_work = True
+            while maybe_more_work:
+                maybe_more_work = False
+                if self.bdi_agent.step():
+                    maybe_more_work = True
+
+                if not maybe_more_work:
+                    deadline = self.bdi_agent.shortest_deadline()
+                    if deadline:
+                        await asyncio.sleep(deadline - time.time())
+                        maybe_more_work = True
+                    else:
+                        self._wake_bdi_loop.clear()
 
     async def handle_message(self, msg: InternalMessage):
         """
@@ -93,6 +114,9 @@ class BDICoreAgent(BaseAgent):
             term,
             agentspeak.runtime.Intention(),
         )
+
+        self._wake_bdi_loop.set()
+
         self.logger.debug(f"Added belief {self.format_belief_string(name, args)}")
 
     def _remove_belief(self, name: str, args: Iterable[str]):
@@ -111,6 +135,7 @@ class BDICoreAgent(BaseAgent):
 
         if result:
             self.logger.debug(f"Removed belief {self.format_belief_string(name, args)}")
+            self._wake_bdi_loop.set()
         else:
             self.logger.debug("Failed to remove belief (it was not in the belief base).")
 
@@ -134,6 +159,8 @@ class BDICoreAgent(BaseAgent):
                     agentspeak.runtime.Intention(),
                 )
                 removed_count += 1
+
+        self._wake_bdi_loop.set()
 
         self.logger.debug(f"Removed {removed_count} beliefs.")
 

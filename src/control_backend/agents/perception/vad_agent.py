@@ -63,7 +63,7 @@ class VADAgent(BaseAgent):
 
         self.audio_buffer = np.array([], dtype=np.float32)
         self.i_since_speech = settings.behaviour_settings.vad_initial_since_speech
-        self._ready = False
+        self._ready = asyncio.Event()
         self.model = None
 
     async def setup(self):
@@ -141,14 +141,11 @@ class VADAgent(BaseAgent):
         while await self.audio_in_poller.poll(1) is not None:
             discarded += 1
         self.logger.info(f"Discarded {discarded} audio packets before starting.")
-        self._ready = True
+        self._ready.set()
 
     async def _streaming_loop(self):
+        await self._ready.wait()
         while self._running:
-            if not self._ready:
-                await asyncio.sleep(0.1)
-                continue
-
             assert self.audio_in_poller is not None
             data = await self.audio_in_poller.poll()
             if data is None:
