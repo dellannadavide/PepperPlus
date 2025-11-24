@@ -14,16 +14,16 @@ class Goal(BaseModel):
     achieved: bool
 
 
-class KeywordTrigger(BaseModel):
+class TriggerKeyword(BaseModel):
     id: str
     keyword: str
 
 
-class Trigger(BaseModel):
+class KeywordTrigger(BaseModel):
     id: str
     label: str
     type: str
-    keywords: list[KeywordTrigger]
+    keywords: list[TriggerKeyword]
 
 
 class Phase(BaseModel):
@@ -31,7 +31,7 @@ class Phase(BaseModel):
     label: str
     norms: list[Norm]
     goals: list[Goal]
-    triggers: list[Trigger]
+    triggers: list[KeywordTrigger]
 
 
 class Program(BaseModel):

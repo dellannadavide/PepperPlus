@@ -29,22 +29,22 @@ def make_valid_program_dict():
         "phases": [
             {
                 "id": "phase1",
-                "name": "basephase",
-                "nextPhaseId": "phase2",
-                "phaseData": {
-                    "norms": [{"id": "n1", "name": "norm", "value": "be nice"}],
-                    "goals": [
-                        {"id": "g1", "name": "goal", "description": "test goal", "achieved": False}
-                    ],
-                    "triggers": [
-                        {
-                            "id": "t1",
-                            "label": "trigger",
-                            "type": "keyword",
-                            "value": ["stop", "exit"],
-                        }
-                    ],
-                },
+                "label": "basephase",
+                "norms": [{"id": "n1", "label": "norm", "norm": "be nice"}],
+                "goals": [
+                    {"id": "g1", "label": "goal", "description": "test goal", "achieved": False}
+                ],
+                "triggers": [
+                    {
+                        "id": "t1",
+                        "label": "trigger",
+                        "type": "keywords",
+                        "keywords": [
+                            {"id": "kw1", "keyword": "keyword1"},
+                            {"id": "kw2", "keyword": "keyword2"},
+                        ],
+                    },
+                ],
             }
         ]
     }
