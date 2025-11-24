@@ -13,6 +13,7 @@ from control_backend.agents.bdi import (
     BDICoreAgent,
     TextBeliefExtractorAgent,
 )
+from control_backend.agents.bdi.bdi_program_manager import BDIProgramManager
 
 # Communication agents
 from control_backend.agents.communication import RICommunicationAgent
@@ -111,6 +112,12 @@ async def lifespan(app: FastAPI):
         "VADAgent": (
             VADAgent,
             {"audio_in_address": settings.zmq_settings.vad_agent_address, "audio_in_bind": False},
+        ),
+        "ProgramManagerAgent": (
+            BDIProgramManager,
+            {
+                "name": settings.agent_settings.bdi_program_manager_name,
+            },
         ),
     }
 
