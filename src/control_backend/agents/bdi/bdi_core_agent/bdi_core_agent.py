@@ -11,8 +11,11 @@ from pydantic import ValidationError
 from control_backend.agents.base import BaseAgent
 from control_backend.core.agent_system import InternalMessage
 from control_backend.core.config import settings
-from control_backend.schemas.belief_message import BeliefMessage
+from control_backend.schemas.belief_message import Belief, BeliefMessage
+from control_backend.schemas.llm_prompt_message import LLMPromptMessage
 from control_backend.schemas.ri_message import SpeechCommand
+
+DELIMITER = ";\n"  # TODO: temporary until we support lists in AgentSpeak
 
 
 class BDICoreAgent(BaseAgent):
@@ -77,17 +80,18 @@ class BDICoreAgent(BaseAgent):
         """
         Route incoming messages (Beliefs or LLM responses).
         """
-        sender = msg.sender
+        self.logger.debug("Processing message from %s.", msg.sender)
 
-        match sender:
-            case settings.agent_settings.bdi_belief_collector_name:
-                self.logger.debug("Processing message from belief collector.")
-                try:
-                    if msg.thread == "beliefs":
-                        beliefs = BeliefMessage.model_validate_json(msg.body).beliefs
-                        self._add_beliefs(beliefs)
-                except ValidationError:
-                    self.logger.exception("Error processing belief.")
+        if msg.thread == "beliefs":
+            try:
+                beliefs = BeliefMessage.model_validate_json(msg.body).beliefs
+                self._apply_beliefs(beliefs)
+            except ValidationError:
+                self.logger.exception("Error processing belief.")
+            return
+
+        # The message was not a belief, handle special cases based on sender
+        match msg.sender:
             case settings.agent_settings.llm_name:
                 content = msg.body
                 self.logger.info("Received LLM response: %s", content)
@@ -101,15 +105,19 @@ class BDICoreAgent(BaseAgent):
                 )
                 await self.send(out_msg)
 
-    def _add_beliefs(self, beliefs: dict[str, list[str]]):
+    def _apply_beliefs(self, beliefs: list[Belief]):
         if not beliefs:
             return
 
-        for name, args in beliefs.items():
-            self._add_belief(name, args)
+        for belief in beliefs:
+            if belief.replace:
+                self._remove_all_with_name(belief.name)
+            self._add_belief(belief.name, belief.arguments)
 
     def _add_belief(self, name: str, args: Iterable[str] = []):
-        new_args = (agentspeak.Literal(arg) for arg in args)
+        # new_args = (agentspeak.Literal(arg) for arg in args)  # TODO: Eventually support multiple
+        merged_args = DELIMITER.join(arg for arg in args)
+        new_args = (agentspeak.Literal(merged_args),)
         term = agentspeak.Literal(name, new_args)
 
         self.bdi_agent.call(
@@ -143,7 +151,6 @@ class BDICoreAgent(BaseAgent):
         else:
             self.logger.debug("Failed to remove belief (it was not in the belief base).")
 
-    # TODO: decide if this is needed
     def _remove_all_with_name(self, name: str):
         """
         Removes all beliefs that match the given `name`.
@@ -155,7 +162,8 @@ class BDICoreAgent(BaseAgent):
 
         removed_count = 0
         for group in relevant_groups:
-            for belief in self.bdi_agent.beliefs[group]:
+            beliefs_to_remove = list(self.bdi_agent.beliefs[group])
+            for belief in beliefs_to_remove:
                 self.bdi_agent.call(
                     agentspeak.Trigger.removal,
                     agentspeak.GoalType.belief,
@@ -175,21 +183,37 @@ class BDICoreAgent(BaseAgent):
         the function expects (which will be located in `term.args`).
         """
 
-        @self.actions.add(".reply", 1)
-        def _reply(agent, term, intention):
+        @self.actions.add(".reply", 3)
+        def _reply(agent: "BDICoreAgent", term, intention):
             """
-            Sends text to the LLM.
+            Sends text to the LLM (AgentSpeak action).
+            Example: .reply("Hello LLM!", "Some norm", "Some goal")
             """
             message_text = agentspeak.grounded(term.args[0], intention.scope)
+            norms = agentspeak.grounded(term.args[1], intention.scope)
+            goals = agentspeak.grounded(term.args[2], intention.scope)
 
-            asyncio.create_task(self._send_to_llm(str(message_text)))
+            self.logger.debug("Norms: %s", norms)
+            self.logger.debug("Goals: %s", goals)
+            self.logger.debug("User text: %s", message_text)
+
+            asyncio.create_task(self._send_to_llm(str(message_text), str(norms), str(goals)))
             yield
 
-    async def _send_to_llm(self, text: str):
+    async def _send_to_llm(self, text: str, norms: str = None, goals: str = None):
         """
         Sends a text query to the LLM agent asynchronously.
         """
-        msg = InternalMessage(to=settings.agent_settings.llm_name, sender=self.name, body=text)
+        prompt = LLMPromptMessage(
+            text=text,
+            norms=norms.split("\n") if norms else [],
+            goals=goals.split("\n") if norms else [],
+        )
+        msg = InternalMessage(
+            to=settings.agent_settings.llm_name,
+            sender=self.name,
+            body=prompt.model_dump_json(),
+        )
         await self.send(msg)
         self.logger.info("Message sent to LLM agent: %s", text)
 

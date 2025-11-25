@@ -5,21 +5,21 @@ class LLMInstructions:
     """
 
     @staticmethod
-    def default_norms() -> str:
-        return """
-        Be friendly and respectful.
-        Make the conversation feel natural and engaging.
-        """.strip()
+    def default_norms() -> list[str]:
+        return [
+            "Be friendly and respectful.",
+            "Make the conversation feel natural and engaging.",
+        ]
 
     @staticmethod
-    def default_goals() -> str:
-        return """
-        Try to learn the user's name during conversation.
-        """.strip()
+    def default_goals() -> list[str]:
+        return [
+            "Try to learn the user's name during conversation.",
+        ]
 
-    def __init__(self, norms: str | None = None, goals: str | None = None):
-        self.norms = norms if norms is not None else self.default_norms()
-        self.goals = goals if goals is not None else self.default_goals()
+    def __init__(self, norms: list[str] | None = None, goals: list[str] | None = None):
+        self.norms = norms or self.default_norms()
+        self.goals = goals or self.default_goals()
 
     def build_developer_instruction(self) -> str:
         """
@@ -35,12 +35,14 @@ class LLMInstructions:
 
         if self.norms:
             sections.append("Norms to follow:")
-            sections.append(self.norms)
+            for norm in self.norms:
+                sections.append("- " + norm)
             sections.append("")
 
         if self.goals:
             sections.append("Goals to reach:")
-            sections.append(self.goals)
+            for goal in self.goals:
+                sections.append("- " + goal)
             sections.append("")
 
         return "\n".join(sections).strip()

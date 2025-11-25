@@ -7,6 +7,7 @@ import pytest
 
 from control_backend.agents.llm.llm_agent import LLMAgent, LLMInstructions
 from control_backend.core.agent_system import InternalMessage
+from control_backend.schemas.llm_prompt_message import LLMPromptMessage
 
 
 @pytest.fixture
@@ -49,8 +50,11 @@ async def test_llm_processing_success(mock_httpx_client, mock_settings):
     agent.send = AsyncMock()  # Mock the send method to verify replies
 
     # Simulate receiving a message from BDI
+    prompt = LLMPromptMessage(text="Hi", norms=[], goals=[])
     msg = InternalMessage(
-        to="llm_agent", sender=mock_settings.agent_settings.bdi_core_name, body="Hi"
+        to="llm_agent",
+        sender=mock_settings.agent_settings.bdi_core_name,
+        body=prompt.model_dump_json(),
     )
 
     await agent.handle_message(msg)
@@ -68,7 +72,12 @@ async def test_llm_processing_success(mock_httpx_client, mock_settings):
 async def test_llm_processing_errors(mock_httpx_client, mock_settings):
     agent = LLMAgent("llm_agent")
     agent.send = AsyncMock()
-    msg = InternalMessage(to="llm", sender=mock_settings.agent_settings.bdi_core_name, body="Hi")
+    prompt = LLMPromptMessage(text="Hi", norms=[], goals=[])
+    msg = InternalMessage(
+        to="llm",
+        sender=mock_settings.agent_settings.bdi_core_name,
+        body=prompt.model_dump_json(),
+    )
 
     # HTTP Error
     mock_httpx_client.stream = MagicMock(side_effect=httpx.HTTPError("Fail"))
@@ -103,8 +112,11 @@ async def test_llm_json_error(mock_httpx_client, mock_settings):
     agent.send = AsyncMock()
 
     with patch.object(agent.logger, "error") as log:
+        prompt = LLMPromptMessage(text="Hi", norms=[], goals=[])
         msg = InternalMessage(
-            to="llm", sender=mock_settings.agent_settings.bdi_core_name, body="Hi"
+            to="llm",
+            sender=mock_settings.agent_settings.bdi_core_name,
+            body=prompt.model_dump_json(),
         )
         await agent.handle_message(msg)
         log.assert_called()  # Should log JSONDecodeError
@@ -112,10 +124,10 @@ async def test_llm_json_error(mock_httpx_client, mock_settings):
 
 def test_llm_instructions():
     # Full custom
-    instr = LLMInstructions(norms="N", goals="G")
+    instr = LLMInstructions(norms=["N1", "N2"], goals=["G1", "G2"])
     text = instr.build_developer_instruction()
-    assert "Norms to follow:\nN" in text
-    assert "Goals to reach:\nG" in text
+    assert "Norms to follow:\n- N1\n- N2" in text
+    assert "Goals to reach:\n- G1\n- G2" in text
 
     # Defaults
     instr_def = LLMInstructions()
