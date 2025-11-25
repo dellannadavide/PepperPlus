@@ -60,7 +60,7 @@ class RobotSpeechAgent(BaseAgent):
         self.subsocket.connect(settings.zmq_settings.internal_sub_address)
         self.subsocket.setsockopt(zmq.SUBSCRIBE, b"command")
 
-        await self.add_behavior(self._zmq_command_loop())
+        self.add_behavior(self._zmq_command_loop())
 
         self.logger.info("Finished setting up %s", self.name)
 
