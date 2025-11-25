@@ -1,67 +1,201 @@
-import logging
+import asyncio
+import copy
+import time
+from collections.abc import Iterable
 
 import agentspeak
-from spade.behaviour import OneShotBehaviour
-from spade.message import Message
-from spade_bdi.bdi import BDIAgent
+import agentspeak.runtime
+import agentspeak.stdlib
+from pydantic import ValidationError
 
+from control_backend.agents.base import BaseAgent
+from control_backend.core.agent_system import InternalMessage
 from control_backend.core.config import settings
+from control_backend.schemas.belief_message import BeliefMessage
+from control_backend.schemas.ri_message import SpeechCommand
 
-from .behaviours.belief_setter_behaviour import BeliefSetterBehaviour
-from .behaviours.receive_llm_resp_behaviour import ReceiveLLMResponseBehaviour
 
+class BDICoreAgent(BaseAgent):
+    bdi_agent: agentspeak.runtime.Agent
 
-class BDICoreAgent(BDIAgent):
-    """
-    This is the Brain agent that does the belief inference with AgentSpeak.
-    This is a continous process that happens automatically in the background.
-    This class contains all the actions that can be called from AgentSpeak plans.
-    It has the BeliefSetter behaviour and can aks and recieve requests from the LLM agent.
-    """
-
-    logger = logging.getLogger(__package__).getChild(__name__)
+    def __init__(self, name: str, asl: str):
+        super().__init__(name)
+        self.asl_file = asl
+        self.env = agentspeak.runtime.Environment()
+        # Deep copy because we don't actually want to modify the standard actions globally
+        self.actions = copy.deepcopy(agentspeak.stdlib.actions)
+        self._wake_bdi_loop = asyncio.Event()
 
     async def setup(self) -> None:
-        """
-        Initializes belief behaviors and message routing.
-        """
-        self.logger.info("BDICoreAgent setup started.")
+        self.logger.debug("Setup started.")
 
-        self.add_behaviour(BeliefSetterBehaviour())
-        self.add_behaviour(ReceiveLLMResponseBehaviour())
+        self._add_custom_actions()
 
-        self.logger.info("BDICoreAgent setup complete.")
+        await self._load_asl()
 
-    def add_custom_actions(self, actions) -> None:
+        # Start the BDI cycle loop
+        self.add_behavior(self._bdi_loop())
+        self._wake_bdi_loop.set()
+        self.logger.debug("Setup complete.")
+
+    async def _load_asl(self):
+        try:
+            with open(self.asl_file) as source:
+                self.bdi_agent = self.env.build_agent(source, self.actions)
+        except FileNotFoundError:
+            self.logger.warning(f"Could not find the specified ASL file at {self.asl_file}.")
+            self.bdi_agent = agentspeak.runtime.Agent(self.env, self.name)
+
+    async def _bdi_loop(self):
         """
-        Registers custom AgentSpeak actions callable from plans.
+        Runs the AgentSpeak BDI loop. Efficiently checks for when the next expected work will be.
+        """
+        while self._running:
+            await (
+                self._wake_bdi_loop.wait()
+            )  # gets set whenever there's an update to the belief base
+
+            # Agent knows when it's expected to have to do its next thing
+            maybe_more_work = True
+            while maybe_more_work:
+                maybe_more_work = False
+                self.logger.debug("Stepping BDI.")
+                if self.bdi_agent.step():
+                    maybe_more_work = True
+
+                if not maybe_more_work:
+                    deadline = self.bdi_agent.shortest_deadline()
+                    if deadline:
+                        self.logger.debug("Sleeping until %s", deadline)
+                        await asyncio.sleep(deadline - time.time())
+                        maybe_more_work = True
+                    else:
+                        self._wake_bdi_loop.clear()
+                        self.logger.debug("No more deadlines. Halting BDI loop.")
+
+    async def handle_message(self, msg: InternalMessage):
+        """
+        Route incoming messages (Beliefs or LLM responses).
+        """
+        sender = msg.sender
+
+        match sender:
+            case settings.agent_settings.bdi_belief_collector_name:
+                self.logger.debug("Processing message from belief collector.")
+                try:
+                    if msg.thread == "beliefs":
+                        beliefs = BeliefMessage.model_validate_json(msg.body).beliefs
+                        self._add_beliefs(beliefs)
+                except ValidationError:
+                    self.logger.exception("Error processing belief.")
+            case settings.agent_settings.llm_name:
+                content = msg.body
+                self.logger.info("Received LLM response: %s", content)
+
+                # Forward to Robot Speech Agent
+                cmd = SpeechCommand(data=content)
+                out_msg = InternalMessage(
+                    to=settings.agent_settings.robot_speech_name,
+                    sender=self.name,
+                    body=cmd.model_dump_json(),
+                )
+                await self.send(out_msg)
+
+    def _add_beliefs(self, beliefs: dict[str, list[str]]):
+        if not beliefs:
+            return
+
+        for name, args in beliefs.items():
+            self._add_belief(name, args)
+
+    def _add_belief(self, name: str, args: Iterable[str] = []):
+        new_args = (agentspeak.Literal(arg) for arg in args)
+        term = agentspeak.Literal(name, new_args)
+
+        self.bdi_agent.call(
+            agentspeak.Trigger.addition,
+            agentspeak.GoalType.belief,
+            term,
+            agentspeak.runtime.Intention(),
+        )
+
+        self._wake_bdi_loop.set()
+
+        self.logger.debug(f"Added belief {self.format_belief_string(name, args)}")
+
+    def _remove_belief(self, name: str, args: Iterable[str]):
+        """
+        Removes a specific belief (with arguments), if it exists.
+        """
+        new_args = (agentspeak.Literal(arg) for arg in args)
+        term = agentspeak.Literal(name, new_args)
+
+        result = self.bdi_agent.call(
+            agentspeak.Trigger.removal,
+            agentspeak.GoalType.belief,
+            term,
+            agentspeak.runtime.Intention(),
+        )
+
+        if result:
+            self.logger.debug(f"Removed belief {self.format_belief_string(name, args)}")
+            self._wake_bdi_loop.set()
+        else:
+            self.logger.debug("Failed to remove belief (it was not in the belief base).")
+
+    # TODO: decide if this is needed
+    def _remove_all_with_name(self, name: str):
+        """
+        Removes all beliefs that match the given `name`.
+        """
+        relevant_groups = []
+        for key in self.bdi_agent.beliefs:
+            if key[0] == name:
+                relevant_groups.append(key)
+
+        removed_count = 0
+        for group in relevant_groups:
+            for belief in self.bdi_agent.beliefs[group]:
+                self.bdi_agent.call(
+                    agentspeak.Trigger.removal,
+                    agentspeak.GoalType.belief,
+                    belief,
+                    agentspeak.runtime.Intention(),
+                )
+                removed_count += 1
+
+        self._wake_bdi_loop.set()
+
+        self.logger.debug(f"Removed {removed_count} beliefs.")
+
+    def _add_custom_actions(self) -> None:
+        """
+        Add any custom actions here. Inside `@self.actions.add()`, the first argument is
+        the name of the function in the ASL file, and the second the amount of arguments
+        the function expects (which will be located in `term.args`).
         """
 
-        @actions.add(".reply", 1)
-        def _reply(agent: "BDICoreAgent", term, intention):
+        @self.actions.add(".reply", 1)
+        def _reply(agent, term, intention):
             """
-            Sends text to the LLM (AgentSpeak action).
-            Example: .reply("Hello LLM!")
+            Sends text to the LLM.
             """
             message_text = agentspeak.grounded(term.args[0], intention.scope)
-            self.logger.debug("Reply action sending: %s", message_text)
 
-            self._send_to_llm(str(message_text))
+            asyncio.create_task(self._send_to_llm(str(message_text)))
             yield
 
-    def _send_to_llm(self, text: str):
+    async def _send_to_llm(self, text: str):
         """
-        Sends a text query to the LLM Agent asynchronously.
+        Sends a text query to the LLM agent asynchronously.
         """
+        msg = InternalMessage(to=settings.agent_settings.llm_name, sender=self.name, body=text)
+        await self.send(msg)
+        self.logger.info("Message sent to LLM agent: %s", text)
 
-        class SendBehaviour(OneShotBehaviour):
-            async def run(self) -> None:
-                msg = Message(
-                    to=settings.agent_settings.llm_name + "@" + settings.agent_settings.host,
-                    body=text,
-                )
-
-                await self.send(msg)
-                self.agent.logger.info("Message sent to LLM agent: %s", text)
-
-        self.add_behaviour(SendBehaviour())
+    @staticmethod
+    def format_belief_string(name: str, args: Iterable[str] = []):
+        """
+        Given a belief's name and its args, return a string of the form "name(*args)"
+        """
+        return f"{name}{'(' if args else ''}{','.join(args)}{')' if args else ''}"

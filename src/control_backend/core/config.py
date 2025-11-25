@@ -11,9 +11,6 @@ class ZMQSettings(BaseModel):
 
 
 class AgentSettings(BaseModel):
-    # connection settings
-    host: str = "localhost"
-
     # agent names
     bdi_core_name: str = "bdi_core_agent"
     bdi_belief_collector_name: str = "belief_collector_agent"
@@ -24,9 +21,6 @@ class AgentSettings(BaseModel):
     transcription_name: str = "transcription_agent"
     ri_communication_name: str = "ri_communication_agent"
     robot_speech_name: str = "robot_speech_agent"
-
-    # default SPADE port
-    default_spade_port: int = 5222
 
 
 class BehaviourSettings(BaseModel):
@@ -81,7 +75,7 @@ class Settings(BaseSettings):
 
     llm_settings: LLMSettings = LLMSettings()
 
-    model_config = SettingsConfigDict(env_file=".env")
+    model_config = SettingsConfigDict(env_file=".env", env_nested_delimiter="__")
 
 
 settings = Settings()
