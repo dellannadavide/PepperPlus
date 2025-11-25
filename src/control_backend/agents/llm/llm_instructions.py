@@ -17,7 +17,7 @@ class LLMInstructions:
             "Try to learn the user's name during conversation.",
         ]
 
-    def __init__(self, norms: list[str] = None, goals: list[str] = None):
+    def __init__(self, norms: list[str] | None = None, goals: list[str] | None = None):
         self.norms = norms or self.default_norms()
         self.goals = goals or self.default_goals()
 

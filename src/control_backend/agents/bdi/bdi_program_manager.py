@@ -52,7 +52,7 @@ class BDIProgramManager(BaseAgent):
             try:
                 program = Program.model_validate_json(body)
             except ValidationError as e:
-                self.logger.error("Received an invalid program.", exc_info=e)
+                self.logger.exception("Received an invalid program.")
                 continue
 
             await self._send_to_bdi(program)
