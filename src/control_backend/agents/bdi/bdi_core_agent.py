@@ -19,6 +19,27 @@ DELIMITER = ";\n"  # TODO: temporary until we support lists in AgentSpeak
 
 
 class BDICoreAgent(BaseAgent):
+    """
+    BDI Core Agent.
+
+    This is the central reasoning agent of the system, powered by the **AgentSpeak(L)** language.
+    It maintains a belief base (representing the state of the world) and a set of plans (rules).
+
+    It runs an internal BDI (Belief-Desire-Intention) cycle using the ``agentspeak`` library.
+    When beliefs change (e.g., via :meth:`_apply_beliefs`), the agent evaluates its plans to
+    determine the best course of action.
+
+    **Custom Actions:**
+    It defines custom actions (like ``.reply``) that allow the AgentSpeak code to interact with
+    external Python agents (e.g., querying the LLM).
+
+    :ivar bdi_agent: The internal AgentSpeak agent instance.
+    :ivar asl_file: Path to the AgentSpeak source file (.asl).
+    :ivar env: The AgentSpeak environment.
+    :ivar actions: A registry of custom actions available to the AgentSpeak code.
+    :ivar _wake_bdi_loop: Event used to wake up the reasoning loop when new beliefs arrive.
+    """
+
     bdi_agent: agentspeak.runtime.Agent
 
     def __init__(self, name: str, asl: str):
@@ -30,6 +51,13 @@ class BDICoreAgent(BaseAgent):
         self._wake_bdi_loop = asyncio.Event()
 
     async def setup(self) -> None:
+        """
+        Initialize the BDI agent.
+
+        1. Registers custom actions (like ``.reply``).
+        2. Loads the .asl source file.
+        3. Starts the reasoning loop (:meth:`_bdi_loop`) in the background.
+        """
         self.logger.debug("Setup started.")
 
         self._add_custom_actions()
@@ -42,6 +70,9 @@ class BDICoreAgent(BaseAgent):
         self.logger.debug("Setup complete.")
 
     async def _load_asl(self):
+        """
+        Load and parse the AgentSpeak source file.
+        """
         try:
             with open(self.asl_file) as source:
                 self.bdi_agent = self.env.build_agent(source, self.actions)
@@ -51,7 +82,11 @@ class BDICoreAgent(BaseAgent):
 
     async def _bdi_loop(self):
         """
-        Runs the AgentSpeak BDI loop. Efficiently checks for when the next expected work will be.
+        The main BDI reasoning loop.
+
+        It waits for the ``_wake_bdi_loop`` event (set when beliefs change or actions complete).
+        When awake, it steps through the AgentSpeak interpreter. It also handles sleeping if
+        the agent has deferred intentions (deadlines).
         """
         while self._running:
             await (
@@ -78,7 +113,12 @@ class BDICoreAgent(BaseAgent):
 
     async def handle_message(self, msg: InternalMessage):
         """
-        Route incoming messages (Beliefs or LLM responses).
+        Handle incoming messages.
+
+        - **Beliefs**: Updates the internal belief base.
+        - **LLM Responses**: Forwards the generated text to the Robot Speech Agent (actuation).
+
+        :param msg: The received internal message.
         """
         self.logger.debug("Processing message from %s.", msg.sender)
 
@@ -106,6 +146,12 @@ class BDICoreAgent(BaseAgent):
                 await self.send(out_msg)
 
     def _apply_beliefs(self, beliefs: list[Belief]):
+        """
+        Update the belief base with a list of new beliefs.
+
+        If ``replace=True`` is set on a belief, it removes all existing beliefs with that name
+        before adding the new one.
+        """
         if not beliefs:
             return
 
@@ -115,6 +161,12 @@ class BDICoreAgent(BaseAgent):
             self._add_belief(belief.name, belief.arguments)
 
     def _add_belief(self, name: str, args: Iterable[str] = []):
+        """
+        Add a single belief to the BDI agent.
+
+        :param name: The functor/name of the belief (e.g., "user_said").
+        :param args: Arguments for the belief.
+        """
         # new_args = (agentspeak.Literal(arg) for arg in args)  # TODO: Eventually support multiple
         merged_args = DELIMITER.join(arg for arg in args)
         new_args = (agentspeak.Literal(merged_args),)

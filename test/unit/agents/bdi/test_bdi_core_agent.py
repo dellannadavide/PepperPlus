@@ -4,7 +4,7 @@ from unittest.mock import AsyncMock, MagicMock, mock_open, patch
 import agentspeak
 import pytest
 
-from control_backend.agents.bdi.bdi_core_agent.bdi_core_agent import BDICoreAgent
+from control_backend.agents.bdi.bdi_core_agent import BDICoreAgent
 from control_backend.core.agent_system import InternalMessage
 from control_backend.core.config import settings
 from control_backend.schemas.belief_message import Belief, BeliefMessage
