@@ -1,4 +1,4 @@
-import {useState} from "react";
+import {useEffect, useState} from "react";
 import styles from "./TextField.module.css";
 
 /**
@@ -85,6 +85,9 @@ export function TextField({
   invalid?: boolean,
 }) {
   const [inputValue, setInputValue] = useState(value);
+
+  // Re-render when the value gets updated externally
+  useEffect(() => setInputValue(value), [setInputValue, value]);
 
   const onCommit = () => setValue(inputValue);
 
