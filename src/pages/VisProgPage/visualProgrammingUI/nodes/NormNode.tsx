@@ -72,5 +72,11 @@ export function NormReduce(node: Node, _nodes: Node[]) {
     }
 }
 
+/**
+ * This function is called whenever a connection is made with this node type (Norm)
+ * @param _thisNode the node of this node type which function is called
+ * @param _otherNode the other node which was part of the connection
+ * @param _isThisSource whether this instance of the node was the source in the connection, true = yes.
+ */
 export function NormConnects(_thisNode: Node, _otherNode: Node, _isThisSource: boolean) {
 }
