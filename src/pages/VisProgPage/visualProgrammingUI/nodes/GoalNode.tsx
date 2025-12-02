@@ -77,13 +77,9 @@ export default function GoalNode(props: NodeProps<GoalNode>) {
 /**
  * Reduces each Goal, including its children down into its relevant data.
  * @param node: The Node Properties of this node.
- * @param nodes: all the nodes in the graph
+ * @param _nodes: all the nodes in the graph
  */
-export function GoalReduce(node: Node, nodes: Node[]) {
-  // Replace this for nodes functionality
-  if (nodes.length <= -1) { 
-    console.warn("Impossible nodes length in GoalReduce") 
-  } 
+export function GoalReduce(node: Node, _nodes: Node[]) {
   const data = node.data as GoalNodeData;
     return {
       id: node.id,
@@ -93,9 +89,6 @@ export function GoalReduce(node: Node, nodes: Node[]) {
     }
 }
 
-export function GoalConnects(thisNode: Node, otherNode: Node, isThisSource: boolean) {
+export function GoalConnects(_thisNode: Node, _otherNode: Node, _isThisSource: boolean) {
   // Replace this for connection logic
-  if (thisNode == undefined && otherNode == undefined && isThisSource == false) { 
-    console.warn("Impossible node connection called in EndConnects")
-  }
 }
