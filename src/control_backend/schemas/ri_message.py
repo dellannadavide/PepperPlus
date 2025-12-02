@@ -10,6 +10,7 @@ class RIEndpoint(str, Enum):
     """
 
     SPEECH = "actuate/speech"
+    GESTURE = "actuate/gesture"
     PING = "ping"
     NEGOTIATE_PORTS = "negotiate/ports"
 
@@ -32,6 +33,18 @@ class SpeechCommand(RIMessage):
 
     :ivar endpoint: Fixed to ``RIEndpoint.SPEECH``.
     :ivar data: The text string to be spoken.
+    """
+
+    endpoint: RIEndpoint = RIEndpoint(RIEndpoint.SPEECH)
+    data: str
+
+
+class GestureCommand(RIMessage):
+    """
+    A specific command to make the robot do a gesture.
+
+    :ivar endpoint: Fixed to ``RIEndpoint.GESTURE``.
+    :ivar data: The id of the gesture to be executed.
     """
 
     endpoint: RIEndpoint = RIEndpoint(RIEndpoint.SPEECH)
