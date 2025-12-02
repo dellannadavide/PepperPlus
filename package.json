@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "eslint src test",
     "preview": "vite preview",
+    "test": "jest",
     "prepare": "husky"
   },
   "dependencies": {
