@@ -15,10 +15,10 @@ import duplicateIndices from '../../../../utils/duplicateIndices';
 
 /**
  * The default data structure for a Trigger node
- * 
+ *
  * Represents configuration for a node that activates when a specific condition is met,
  * such as keywords being spoken or emotions detected.
- * 
+ *
  * @property label: the display label of this Trigger node.
  * @property droppable: Whether this node can be dropped from the toolbar (default: true).
  * @property triggerType - The type of trigger ("keywords" or a custom string).
@@ -50,7 +50,7 @@ export function TriggerNodeCanConnect(connection: Connection | Edge): boolean {
 /**
  * Defines how a Trigger node should be rendered
  * @param props - Node properties provided by React Flow, including `id` and `data`.
- * @returns The rendered TriggerNode React element (React.JSX.Element). 
+ * @returns The rendered TriggerNode React element (React.JSX.Element).
  */
 export default function TriggerNode(props: NodeProps<TriggerNode>) {
   const data = props.data;
@@ -88,11 +88,21 @@ export function TriggerReduce(node: Node, nodes: Node[]) {
   if (nodes.length <= -1) { 
     console.warn("Impossible nodes length in TriggerReduce") 
   } 
-  const data = node.data as TriggerNodeData;
-    return {
-      label: data.label,
-      list: data.triggers,
-    }
+  const data = node.data;
+  switch (data.triggerType) {
+    case "keywords":
+      return {
+        id: node.id,
+        type: "keywords",
+        label: data.label,
+        keywords: data.triggers,
+      };
+    default:
+      return {
+        ...data,
+        id: node.id,
+      };
+  }
 }
 
 /**
@@ -128,7 +138,6 @@ export type KeywordTriggerNodeProps = {
 
 /** Union type for all possible Trigger node configurations. */
 export type TriggerNodeProps = EmotionTriggerNodeProps | KeywordTriggerNodeProps;
-
 
 /**
  * Renders an input element that allows users to add new keyword triggers.
