@@ -21,8 +21,8 @@ class RobotSpeechAgent(BaseAgent):
     :ivar bind: Whether to bind or connect the PUB socket.
     """
 
-    subsocket: zmq.Socket
-    pubsocket: zmq.Socket
+    subsocket: azmq.Socket
+    pubsocket: azmq.Socket
     address = ""
     bind = False
 
