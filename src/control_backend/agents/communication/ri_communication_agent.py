@@ -187,7 +187,7 @@ class RICommunicationAgent(BaseAgent):
                         bind=bind,
                     )
                     robot_gesture_agent = RobotGestureAgent(
-                        settings.agent_settings.robot_speech_name,
+                        settings.agent_settings.robot_gesture_name,
                         address=addr,
                         bind=bind,
                         gesture_data=gesture_data,

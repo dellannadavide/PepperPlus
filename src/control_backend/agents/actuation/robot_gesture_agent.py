@@ -54,6 +54,7 @@ class RobotGestureAgent(BaseAgent):
         context = azmq.Context.instance()
 
         # To the robot
+
         self.pubsocket = context.socket(zmq.PUB)
         if self.bind:  # TODO: Should this ever be the case?
             self.pubsocket.bind(self.address)
@@ -64,7 +65,7 @@ class RobotGestureAgent(BaseAgent):
         self.subsocket = context.socket(zmq.SUB)
         self.subsocket.connect(settings.zmq_settings.internal_sub_address)
         self.subsocket.setsockopt(zmq.SUBSCRIBE, b"command")
-
+        # This one
         self.add_behavior(self._zmq_command_loop())
 
         self.logger.info("Finished setting up %s", self.name)
