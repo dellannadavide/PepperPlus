@@ -22,8 +22,8 @@ describe('PhaseNode', () => {
     expect(p1.data.children).toEqual(p2.data.children);
 
     // Add nodes to children
-    let p1_data = p1.data as PhaseNodeData;
-    let p2_data = p2.data as PhaseNodeData;
+    const p1_data = p1.data as PhaseNodeData;
+    const p2_data = p2.data as PhaseNodeData;
     p1_data.children.push("norm-1");
     p2_data.children.push("norm-2");
     p2_data.children.push("goal-1");

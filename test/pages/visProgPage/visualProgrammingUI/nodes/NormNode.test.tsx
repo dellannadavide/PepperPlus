@@ -115,8 +115,8 @@ describe('NormNode', () => {
         />
       );
 
-      let norm = screen.getByText("Norm :")
-      expect(norm).toBeInTheDocument;
+      const norm = screen.getByText("Norm :")
+      expect(norm).toBeInTheDocument();
     });
 
     it('should render with dragging state', () => {

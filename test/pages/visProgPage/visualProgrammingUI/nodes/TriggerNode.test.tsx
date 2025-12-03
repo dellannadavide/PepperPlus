@@ -197,8 +197,14 @@ describe('TriggerNode', () => {
       const result = TriggerReduce(triggerNode, allNodes);
 
       expect(result).toEqual({
-        label: 'Keyword Trigger',
-        list: [{ id: 'kw1', keyword: 'hello' }],
+        id: "trigger-1",
+        type: "keywords",
+        label: 'Keyword Trigger', 
+        keywords:  [
+          {
+            "id": "kw1",
+            "keyword": "hello",
+          },],
       });
     });
   });

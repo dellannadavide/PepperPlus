@@ -79,7 +79,7 @@ export function PhaseReduce(node: Node, nodes: Node[]) {
         .map(([t]) => t);
 
     // children nodes - make sure to check for empty arrays
-    let childrenNodes: any[] = [];
+    let childrenNodes: Node[] = [];
     if (data.children) 
       childrenNodes = nodes.filter((node) => data.children.includes(node.id));
 
