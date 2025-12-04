@@ -106,22 +106,22 @@ describe("SaveLoadPanel - combined tests", () => {
 
   test("onLoad with invalid JSON does not update store", async () => {
     const file = new File(["not json"], "bad.json", { type: "application/json" });
+    file.text = jest.fn(() => Promise.resolve(`{"bad json`));
+
+    window.alert = jest.fn();
 
     render(<SaveLoadPanel />);
     const input = document.querySelector('input[type="file"]') as HTMLInputElement;
     expect(input).toBeTruthy();
 
-    // Click Load to install the resolver
-    const loadButton = screen.getByRole("button", { name: /load graph/i });
-
-    // Do click and change inside same act to ensure resolver is set
-    await act(async () => {
-      fireEvent.click(loadButton);
+    // Give some input
+    act(() => {
       fireEvent.change(input, { target: { files: [file] } });
-      await Promise.resolve();
     });
 
     await waitFor(() => {
+      expect(window.alert).toHaveBeenCalledTimes(1);
+
       const nodesAfter = useFlowStore.getState().nodes;
       expect(nodesAfter).toHaveLength(0);
       expect(input.value).toBe("");
@@ -134,7 +134,7 @@ describe("SaveLoadPanel - combined tests", () => {
     expect(input).toBeTruthy();
 
     // Click Load to set resolver
-    const loadButton = screen.getByRole("button", { name: /load graph/i });
+    const loadButton = screen.getByLabelText(/load graph/i);
 
     await act(async () => {
       fireEvent.click(loadButton);
