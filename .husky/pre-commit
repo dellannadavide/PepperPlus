@@ -1,0 +1,3 @@
+sh .githooks/check-branch-name.sh
+
+npm run lint
