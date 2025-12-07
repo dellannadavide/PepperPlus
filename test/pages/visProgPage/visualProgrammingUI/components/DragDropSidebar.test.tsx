@@ -1,7 +1,7 @@
 import { getByTestId, render } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import useFlowStore from '../../../../../src/pages/VisProgPage/visualProgrammingUI/VisProgStores';
 import VisProgPage from '../../../../../src/pages/VisProgPage/VisProg';
-import userEvent from '@testing-library/user-event';
 
 
 
@@ -52,13 +52,7 @@ jest.mock('@xyflow/react', () => {
   };
 });
 
-// Reset Zustand state helper
-function resetStore() {
-  useFlowStore.setState({ nodes: [], edges: [] });
-}
-
 describe("Drag & drop node creation", () => {
-  beforeEach(() => resetStore());
 
   test("drops a phase node inside the canvas and adds it with transformed position", async () => {
     const user = userEvent.setup();

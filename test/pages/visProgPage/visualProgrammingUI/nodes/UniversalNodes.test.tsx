@@ -1,6 +1,6 @@
 import { describe, beforeEach } from '@jest/globals';
 import { screen } from '@testing-library/react';
-import { renderWithProviders, resetFlowStore } from '../.././/./../../test-utils/test-utils';
+import { renderWithProviders } from '../.././/./../../test-utils/test-utils';
 import type { XYPosition } from '@xyflow/react';
 import { NodeTypes, NodeDefaults, NodeConnects, NodeReduces, NodesInPhase } from '../../../../../src/pages/VisProgPage/visualProgrammingUI/NodeRegistry';
 import '@testing-library/jest-dom'
@@ -10,12 +10,11 @@ import useFlowStore from '../../../../../src/pages/VisProgPage/visualProgramming
 
 describe('NormNode', () => {
   beforeEach(() => {
-    resetFlowStore();
     jest.clearAllMocks();
   });
 
   function createNode(id: string, type: string, position: XYPosition, data: Record<string, unknown>, deletable?: boolean) {
-    const defaultData = JSON.parse(JSON.stringify(NodeDefaults[type as keyof typeof NodeDefaults]))
+    const defaultData = NodeDefaults[type as keyof typeof NodeDefaults]
     const newData = {
         id: id,
         type: type,
@@ -46,30 +45,35 @@ describe('NormNode', () => {
     
   describe('Rendering', () => {
     test.each(getAllTypes())('it should render %s node with the default data', (nodeType) => {
-      const lengthBefore = screen.getAllByText(/.*/).length;
+    const lengthBefore = screen.getAllByText(/.*/).length;
 
-      const newNode = createNode(nodeType + "1", nodeType, {x: 200, y:200}, {})
-      const uiElement = Object.entries(NodeTypes).find(([t])=>t==nodeType)?.[1];
-      expect(uiElement).toBeDefined();
-      const props = {
-        id:newNode.id,
-        type:newNode.type as string,
-        data:newNode.data as any,
-        selected:false,
-        isConnectable:true,
-        zIndex:0,
-        dragging:false,
-        selectable:true,
-        deletable:true,
-        draggable:true,
-        positionAbsoluteX:0,
-        positionAbsoluteY:0,}
+    const newNode = createNode(nodeType + "1", nodeType, {x: 200, y:200}, {});
 
-      renderWithProviders(createElement(uiElement as React.ComponentType<any>, props));
-      const lengthAfter = screen.getAllByText(/.*/).length;
-    
-      expect(lengthBefore + 1 == lengthAfter)
-    }); 
+    const found = Object.entries(NodeTypes).find(([t]) => t === nodeType);
+    const uiElement = found ? found[1] : null;
+
+    expect(uiElement).not.toBeNull();
+    const props = {
+      id: newNode.id,
+      type: newNode.type as string,
+      data: newNode.data as any,
+      selected: false,
+      isConnectable: true,
+      zIndex: 0,
+      dragging: false,
+      selectable: true,
+      deletable: true,
+      draggable: true,
+      positionAbsoluteX: 0,
+      positionAbsoluteY: 0,
+    };
+
+    renderWithProviders(createElement(uiElement as React.ComponentType<any>, props));
+    const lengthAfter = screen.getAllByText(/.*/).length;
+
+    expect(lengthBefore + 1 === lengthAfter);
+  });
+  
   });
 
 

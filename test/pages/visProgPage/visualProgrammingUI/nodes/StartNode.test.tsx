@@ -1,15 +1,13 @@
-import { describe, it, beforeEach } from '@jest/globals';
-import { screen } from '@testing-library/react';
-import { renderWithProviders, resetFlowStore } from '../.././/./../../test-utils/test-utils';
-import StartNode, { StartReduce, StartConnects } from '../../../../../src/pages/VisProgPage/visualProgrammingUI/nodes/StartNode';
-import type { Node } from '@xyflow/react';
+import { describe, it } from '@jest/globals';
 import '@testing-library/jest-dom';
+import { screen } from '@testing-library/react';
+import type { Node } from '@xyflow/react';
+import { renderWithProviders } from '../.././/./../../test-utils/test-utils';
+import StartNode, { StartReduce, StartConnects } from '../../../../../src/pages/VisProgPage/visualProgrammingUI/nodes/StartNode';
+
 
 describe('StartNode', () => {
 
-  beforeEach(() => {
-    resetFlowStore();
-  });
 
   describe('Rendering', () => {
     it('renders the StartNode correctly', () => {

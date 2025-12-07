@@ -1,7 +1,7 @@
 import { describe, it, beforeEach } from '@jest/globals';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { renderWithProviders, resetFlowStore } from '../.././/./../../test-utils/test-utils';
+import { renderWithProviders } from '../.././/./../../test-utils/test-utils';
 import TriggerNode, { TriggerReduce, TriggerConnects, TriggerNodeCanConnect, type TriggerNodeData } from '../../../../../src/pages/VisProgPage/visualProgrammingUI/nodes/TriggerNode';
 import useFlowStore from '../../../../../src/pages/VisProgPage/visualProgrammingUI/VisProgStores';
 import type { Node } from '@xyflow/react';
@@ -11,7 +11,6 @@ describe('TriggerNode', () => {
   let user: ReturnType<typeof userEvent.setup>;
 
   beforeEach(() => {
-    resetFlowStore();
     user = userEvent.setup();
   });
 
@@ -193,21 +192,18 @@ describe('TriggerNode', () => {
         },
       };
 
-      const allNodes: Node[] = [triggerNode];
-      const result = TriggerReduce(triggerNode, allNodes);
+    const allNodes: Node[] = [triggerNode];
+    const result = TriggerReduce(triggerNode, allNodes);
 
-      expect(result).toEqual({
-        id: "trigger-1",
-        type: "keywords",
-        label: 'Keyword Trigger', 
-        keywords:  [
-          {
-            "id": "kw1",
-            "keyword": "hello",
-          },],
-      });
+    expect(result).toEqual({
+      id: 'trigger-1',
+      type: 'keywords',
+      label: 'Keyword Trigger',
+      keywords: [{ id: 'kw1', keyword: 'hello' }],
+    });
     });
   });
+
 
   describe('TriggerConnects Function', () => {
     it('should handle connection without errors', () => {

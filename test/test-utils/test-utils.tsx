@@ -2,7 +2,6 @@
 import { render, type RenderOptions } from '@testing-library/react';
 import { type ReactElement, type ReactNode } from 'react';
 import { ReactFlowProvider } from '@xyflow/react';
-import useFlowStore from '../../src/pages/VisProgPage/visualProgrammingUI/VisProgStores';
 
 /**
  * Custom render function that wraps components with necessary providers
@@ -19,15 +18,7 @@ export function renderWithProviders(
   return render(ui, { wrapper: Wrapper, ...options });
 }
 
-/**
- * Helper to reset the Zustand store between tests
- * This ensures test isolation
- */
-export function resetFlowStore() {
-  useFlowStore.setState({
-    nodes: [],
-    edges: [],
-    edgeReconnectSuccessful: true,
-  });
-}
 
+// Re-export everything from testing library
+//eslint-disable-next-line react-refresh/only-export-components
+export * from '@testing-library/react';

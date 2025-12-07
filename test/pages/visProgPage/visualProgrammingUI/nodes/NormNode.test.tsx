@@ -1,7 +1,7 @@
 import { describe, it, beforeEach } from '@jest/globals';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { renderWithProviders, resetFlowStore } from '../.././/./../../test-utils/test-utils';
+import { renderWithProviders } from '../.././/./../../test-utils/test-utils';
 import NormNode, { NormReduce, NormConnects, type NormNodeData } from '../../../../../src/pages/VisProgPage/visualProgrammingUI/nodes/NormNode'
 import useFlowStore from '../../../../../src/pages/VisProgPage/visualProgrammingUI/VisProgStores';
 import type { Node } from '@xyflow/react';
@@ -13,7 +13,6 @@ describe('NormNode', () => {
   let user: ReturnType<typeof userEvent.setup>;
 
   beforeEach(() => {
-    resetFlowStore();
     user = userEvent.setup();
   });
 

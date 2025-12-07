@@ -1,0 +1,1 @@
+sh .githooks/check-commit-msg.sh $1
