@@ -80,14 +80,10 @@ export default function TriggerNode(props: NodeProps<TriggerNode>) {
 /**
  * Reduces each Trigger, including its children down into its core data.
  * @param node - The Trigger node to reduce.
- * @param nodes - The list of all nodes in the current flow graph.
+ * @param _nodes - The list of all nodes in the current flow graph.
  * @returns A simplified object containing the node label and its list of triggers.
  */
-export function TriggerReduce(node: Node, nodes: Node[]) {
-  // Replace this for nodes functionality
-  if (nodes.length <= -1) { 
-    console.warn("Impossible nodes length in TriggerReduce") 
-  } 
+export function TriggerReduce(node: Node, _nodes: Node[]) {
   const data = node.data;
   switch (data.triggerType) {
     case "keywords":
@@ -106,17 +102,13 @@ export function TriggerReduce(node: Node, nodes: Node[]) {
 }
 
 /**
- * Handles logic that occurs when a connection is made involving a Trigger node.
- *
- * @param thisNode - The current Trigger node being connected.
- * @param otherNode - The other node involved in the connection.
- * @param isThisSource - Whether this node was the source of the connection.
+ * This function is called whenever a connection is made with this node type (trigger)
+ * @param _thisNode the node of this node type which function is called
+ * @param _otherNode the other node which was part of the connection
+ * @param _isThisSource whether this instance of the node was the source in the connection, true = yes.
  */
-export function TriggerConnects(thisNode: Node, otherNode: Node, isThisSource: boolean) {
-  // Replace this for connection logic
-  if (thisNode == undefined && otherNode == undefined && isThisSource == false) { 
-    console.warn("Impossible node connection called in EndConnects")
-  }
+export function TriggerConnects(_thisNode: Node, _otherNode: Node, _isThisSource: boolean) {
+  
 }
 
 // Definitions for the possible triggers, being keywords and emotions
