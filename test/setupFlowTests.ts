@@ -69,6 +69,9 @@ beforeAll(() => {
   useFlowStore.setState({
     nodes: [],
     edges: [],
+    past: [],
+    future: [],
+    isBatchAction: false,
     edgeReconnectSuccessful: true
   });
 });
@@ -78,6 +81,9 @@ afterEach(() => {
   useFlowStore.setState({
     nodes: [],
     edges: [],
+    past: [],
+    future: [],
+    isBatchAction: false,
     edgeReconnectSuccessful: true
   });
 });
