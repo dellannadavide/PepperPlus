@@ -110,7 +110,6 @@ export function PhaseReduce(node: Node, nodes: Node[]) {
  * @param isThisSource whether this instance of the node was the source in the connection, true = yes.
  */
 export function PhaseConnects(thisNode: Node, otherNode: Node, isThisSource: boolean) {
-  console.log("Connect functionality called.")
   const node = thisNode as PhaseNode
   const data = node.data as PhaseNodeData
   if (!isThisSource)
