@@ -105,8 +105,9 @@ export function TextField({
 }) {
   const [inputValue, setInputValue] = useState(value);
 
-  // Re-render when the value gets updated externally
-  useEffect(() => setInputValue(value), [setInputValue, value]);
+  useEffect(() => {
+    setInputValue(value);
+  }, [value]);
 
   const onCommit = () => setValue(inputValue);
 
