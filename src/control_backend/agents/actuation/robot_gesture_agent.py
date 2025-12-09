@@ -184,7 +184,6 @@ class RobotGestureAgent(BaseAgent):
             "alright",
             "any",
             "assuage",
-            "assuage",
             "attemper",
             "back",
             "bashful",
