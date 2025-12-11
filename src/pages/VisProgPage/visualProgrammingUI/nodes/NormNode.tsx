@@ -42,7 +42,7 @@ export default function NormNode(props: NodeProps<NormNode>) {
     updateNodeData(props.id, {norm: value});
   }
 
-  const setAchieved = (value: boolean) => {
+  const setCritical = (value: boolean) => {
     updateNodeData(props.id, {...data, critical: value});
   }
 
