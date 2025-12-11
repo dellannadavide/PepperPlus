@@ -220,3 +220,5 @@ __marimo__/
 # Docs
 docs/*
 !docs/conf.py
+!docs/installation/
+!docs/installation/**
