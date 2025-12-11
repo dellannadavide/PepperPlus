@@ -125,6 +125,7 @@ class Settings(BaseSettings):
 
     :ivar app_title: Title of the application.
     :ivar ui_url: URL of the frontend UI.
+    :ivar ui_url: The hostname of the Robot Interface.
     :ivar zmq_settings: ZMQ configuration.
     :ivar agent_settings: Agent name configuration.
     :ivar behaviour_settings: Behavior configuration.
@@ -136,6 +137,8 @@ class Settings(BaseSettings):
     app_title: str = "PepperPlus"
 
     ui_url: str = "http://localhost:5173"
+
+    ri_host: str = "localhost"
 
     zmq_settings: ZMQSettings = ZMQSettings()
 
