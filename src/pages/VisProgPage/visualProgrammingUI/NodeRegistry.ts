@@ -97,5 +97,5 @@ export const NodesInPhase = {
   start: () => false,
   end: () => false,
   phase: () => false,
-  // basic_belief: () => false,
+  basic_belief: () => false,
 }
