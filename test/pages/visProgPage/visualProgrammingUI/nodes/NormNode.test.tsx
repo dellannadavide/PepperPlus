@@ -1,8 +1,12 @@
 import { describe, it, beforeEach } from '@jest/globals';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { renderWithProviders } from '../.././/./../../test-utils/test-utils';
-import NormNode, { NormReduce, NormConnects, type NormNodeData } from '../../../../../src/pages/VisProgPage/visualProgrammingUI/nodes/NormNode'
+import { renderWithProviders } from '../../../../test-utils/test-utils.tsx';
+import NormNode, {
+  NormReduce,
+  type NormNodeData,
+  NormConnectionSource, NormConnectionTarget
+} from '../../../../../src/pages/VisProgPage/visualProgrammingUI/nodes/NormNode';
 import useFlowStore from '../../../../../src/pages/VisProgPage/visualProgrammingUI/VisProgStores';
 import type { Node } from '@xyflow/react';
 import '@testing-library/jest-dom'
@@ -518,7 +522,7 @@ describe('NormNode', () => {
       };
 
       expect(() => {
-        NormConnects(normNode, phaseNode, true);
+        NormConnectionSource(normNode, phaseNode.id);
       }).not.toThrow();
     });
 
@@ -548,7 +552,7 @@ describe('NormNode', () => {
       };
 
       expect(() => {
-        NormConnects(normNode, phaseNode, false);
+        NormConnectionTarget(normNode, phaseNode.id);
       }).not.toThrow();
     });
 
@@ -566,7 +570,8 @@ describe('NormNode', () => {
       };
 
       expect(() => {
-        NormConnects(normNode, normNode, true);
+        NormConnectionTarget(normNode, normNode.id);
+        NormConnectionSource(normNode, normNode.id);
       }).not.toThrow();
     });
   });
