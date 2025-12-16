@@ -124,7 +124,7 @@ describe('Universal Nodes', () => {
 
       // Simulate connection
       useFlowStore.getState().onConnect({
-        source: 'source-1',
+        source: 'source-1', 
         target: 'target-1',
         sourceHandle: null,
         targetHandle: null,
