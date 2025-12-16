@@ -90,8 +90,6 @@ class ConditionalNorm(BasicNorm):
     :ivar condition: When to activate this norm.
     """
 
-    name: str = ""
-    id: int = -1
     condition: Belief
 
 
