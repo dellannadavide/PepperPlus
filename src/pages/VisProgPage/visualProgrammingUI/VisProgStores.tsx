@@ -36,7 +36,7 @@ function createNode(id: string, type: string, position: XYPosition, data: Record
       position,
       deletable,
       data: {
-        ...defaultData,
+        ...JSON.parse(JSON.stringify(defaultData)),
         ...data,
       },
     }
