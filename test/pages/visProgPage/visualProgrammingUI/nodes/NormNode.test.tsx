@@ -945,14 +945,9 @@ describe('NormNode', () => {
         targetHandle: null,
       });
       
-      
       const state = useFlowStore.getState();
       const updatedNorm = state.nodes.find(n => n.id === 'norm-1');
-      console.log(updatedNorm?.data.conditions);
       expect(updatedNorm?.data.conditions).toEqual(["basic_belief-1", "basic_belief-2"]);
     });
-
-
-
   });
 });
