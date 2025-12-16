@@ -20,7 +20,7 @@ import { BasicBeliefReduce } from './BasicBeliefNode';
 export type NormNodeData = {
   label: string;
   droppable: boolean;
-  conditions: string[]; // List of (basic) belief nodes' ids.
+  condition?: string; // id of this node's belief.
   norm: string;
   hasReduce: boolean;
   critical: boolean;
@@ -70,13 +70,12 @@ export default function NormNode(props: NodeProps<NormNode>) {
         />
       </div>
 
-      {data.conditions.length > 0 && (<div className={"flex-row gap-md align-center"} data-testid="norm-condition-information">
-        <label htmlFor={checkbox_id}>{data.conditions.length} condition{data.conditions.length > 1 ? "s" : ""}/ belief{data.conditions.length > 1 ? "s" : ""} attached.</label>
+      {data.condition && (<div className={"flex-row gap-md align-center"} data-testid="norm-condition-information">
+        <label htmlFor={checkbox_id}>Condition/ Belief attached.</label>
       </div>)}
 
-  
-      <Handle type="source" position={Position.Right} id="norms"/>
-      <Handle type="target" position={Position.Bottom} id="norms"/>
+      <Handle type="source" position={Position.Right} id="phase"/>
+      <Handle type="target" position={Position.Bottom} id="belief"/>
     </div>
   </>;
 };
@@ -90,11 +89,6 @@ export default function NormNode(props: NodeProps<NormNode>) {
 export function NormReduce(node: Node, nodes: Node[]) {
   const data = node.data as NormNodeData;
 
-  // conditions nodes - make sure to check for empty arrays
-  let conditionNodes: Node[] = [];
-  if (data.conditions) 
-    conditionNodes = nodes.filter((node) => data.conditions.includes(node.id));
-
    // Build the result object
   const result: Record<string, unknown> = {
     id: node.id,
@@ -103,12 +97,14 @@ export function NormReduce(node: Node, nodes: Node[]) {
     critical: data.critical,
   };
 
-  // Go over our conditionNodes. They should either be Basic (OR TODO: Inferred)
-  const reducer = BasicBeliefReduce;
-  result["basic_beliefs"] = conditionNodes.map((condition) => reducer(condition, nodes))
+  if (data.condition) {
+    const reducer = BasicBeliefReduce; // TODO: also add inferred.
+    const conditionNode = nodes.find((node) => node.id === data.condition);
+    // In case something went wrong, and our condition doesn't actually exist;
+    if (conditionNode == undefined) return result;
+    result["belief"] = reducer(conditionNode, nodes)
+  }
 
-  // When the Inferred is being implemented, you should follow the same kind of structure that PhaseNode has,
-  // dividing the conditions into basic and inferred, then calling the correct reducer on them.
   return result
 }
 
@@ -119,9 +115,9 @@ export function NormReduce(node: Node, nodes: Node[]) {
  */
 export function NormConnectionTarget(_thisNode: Node, _sourceNodeId: string) {
   const data = _thisNode.data as NormNodeData;
-  // If we got a belief connected, this is a condition for the norm.
+  // If we got a belief connected, this is the condition for the norm.
   if ((useFlowStore.getState().nodes.find((node) => node.id === _sourceNodeId && node.type === 'basic_belief' /* TODO: Add the option for an inferred belief */))) {
-      data.conditions.push(_sourceNodeId);
+      data.condition = _sourceNodeId;
     }
 }
 
@@ -141,10 +137,8 @@ export function NormConnectionSource(_thisNode: Node, _targetNodeId: string) {
  */
 export function NormDisconnectionTarget(_thisNode: Node, _sourceNodeId: string) {
   const data = _thisNode.data as NormNodeData;
-  // If we got a belief connected, this is a condition for the norm.
-  if ((useFlowStore.getState().nodes.find((node) => node.id === _sourceNodeId && node.type === 'basic_belief' /* TODO: Add the option for an inferred belief */))) {
-    data.conditions = data.conditions.filter(id => id != _sourceNodeId);
-    }
+  // remove if the target of disconnection was our condition
+  if (_sourceNodeId == data.condition) data.condition = undefined
 }
 
 /**
