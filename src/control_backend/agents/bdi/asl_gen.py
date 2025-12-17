@@ -1,0 +1,295 @@
+from functools import singledispatchmethod
+
+from slugify import slugify
+
+# Import the AST we defined above
+from control_backend.agents.bdi.asl_ast import (
+    ActionLiteral,
+    AgentSpeakFile,
+    BeliefLiteral,
+    BinaryOp,
+    Expression,
+    GoalLiteral,
+    Plan,
+    Rule,
+)
+from control_backend.agents.bdi.bdi_program_manager import test_program
+
+# Import your Pydantic models (adjust import based on your file structure)
+from control_backend.schemas.program import (
+    Belief,
+    ConditionalNorm,
+    GestureAction,
+    Goal,
+    InferredBelief,
+    KeywordBelief,
+    LLMAction,
+    LogicalOperator,
+    Phase,
+    Program,
+    ProgramElement,
+    SemanticBelief,
+    SpeechAction,
+)
+
+
+def do_things():
+    print(AgentSpeakGenerator().generate(test_program))
+
+
+class AgentSpeakGenerator:
+    """
+    Converts a Pydantic Program behavior model into an AgentSpeak(L) AST,
+    then renders it to a string.
+    """
+
+    def generate(self, program: Program) -> str:
+        asl = AgentSpeakFile()
+
+        self._generate_startup(program, asl)
+
+        for i, phase in enumerate(program.phases):
+            next_phase = program.phases[i + 1] if i < len(program.phases) - 1 else None
+
+            self._generate_phase_flow(phase, next_phase, asl)
+
+            self._generate_norms(phase, asl)
+
+            self._generate_goals(phase, asl)
+
+            self._generate_triggers(phase, asl)
+
+        return str(asl)
+
+    # --- Section: Startup & Phase Management ---
+
+    def _generate_startup(self, program: Program, asl: AgentSpeakFile):
+        if not program.phases:
+            return
+
+        # Initial belief: phase(start).
+        asl.initial_beliefs.append(Rule(head=BeliefLiteral("phase", ["start"])))
+
+        # Startup plan: +started : phase(start) <- -+phase(first_id).
+        asl.plans.append(
+            Plan(
+                trigger=BeliefLiteral("started"),
+                context=[BeliefLiteral("phase", ["start"])],
+                body=[ActionLiteral("!transition_phase")],
+            )
+        )
+
+    def _generate_phase_flow(self, phase: Phase, next_phase: Phase | None, asl: AgentSpeakFile):
+        """Generates the main loop listener and the transition logic for this phase."""
+
+        # +user_said(Message) : phase(ID) <- !goal1; !goal2; !transition_phase.
+        goal_actions = [ActionLiteral(f"!{self._slugify(g)}") for g in phase.goals]
+        goal_actions.append(ActionLiteral("!transition_phase"))
+
+        asl.plans.append(
+            Plan(
+                trigger=BeliefLiteral("user_said", ["Message"]),
+                context=[BeliefLiteral("phase", [str(phase.id)])],
+                body=goal_actions,
+            )
+        )
+
+        # +!transition_phase : phase(ID) <- -+phase(NEXT_ID).
+        next_id = next_phase.id if next_phase else "end"
+
+        asl.plans.append(
+            Plan(
+                trigger=GoalLiteral("transition_phase"),
+                context=[BeliefLiteral("phase", [str(phase.id)])],
+                body=[ActionLiteral(f"-+phase({next_id})")],
+            )
+        )
+
+    # --- Section: Norms & Beliefs ---
+
+    def _generate_norms(self, phase: Phase, asl: AgentSpeakFile):
+        for norm in phase.norms:
+            norm_slug = f'"{norm.norm}"'
+            head = BeliefLiteral("norm", [norm_slug])
+
+            # Base context is the phase
+            phase_lit = BeliefLiteral("phase", [str(phase.id)])
+
+            if isinstance(norm, ConditionalNorm):
+                self._ensure_belief_inference(norm.condition, asl)
+
+                condition_expr = self._belief_to_expr(norm.condition)
+                body = BinaryOp(phase_lit, "&", condition_expr)
+            else:
+                body = phase_lit
+
+            asl.inference_rules.append(Rule(head=head, body=body))
+
+    def _ensure_belief_inference(self, belief: Belief, asl: AgentSpeakFile):
+        """
+        Recursively adds rules to infer beliefs.
+        Checks strictly to avoid duplicates if necessary,
+        though ASL engines often handle redefinition or we can use a set to track processed IDs.
+        """
+        if isinstance(belief, KeywordBelief):
+            # Rule: keyword_said("word") :- user_said(M) & .substring(M, "word", P) & P >= 0.
+            kwd_slug = f'"{belief.keyword}"'
+            head = BeliefLiteral("keyword_said", [kwd_slug])
+
+            # Avoid duplicates
+            if any(str(r.head) == str(head) for r in asl.inference_rules):
+                return
+
+            body = BinaryOp(
+                BeliefLiteral("user_said", ["Message"]),
+                "&",
+                BinaryOp(f".substring(Message, {kwd_slug}, Pos)", "&", "Pos >= 0"),
+            )
+
+            asl.inference_rules.append(Rule(head=head, body=body))
+
+        elif isinstance(belief, InferredBelief):
+            self._ensure_belief_inference(belief.left, asl)
+            self._ensure_belief_inference(belief.right, asl)
+
+            slug = self._slugify(belief)
+            head = BeliefLiteral(slug)
+
+            if any(str(r.head) == str(head) for r in asl.inference_rules):
+                return
+
+            op_char = "&" if belief.operator == LogicalOperator.AND else "|"
+            body = BinaryOp(
+                self._belief_to_expr(belief.left), op_char, self._belief_to_expr(belief.right)
+            )
+            asl.inference_rules.append(Rule(head=head, body=body))
+
+    def _belief_to_expr(self, belief: Belief) -> Expression:
+        if isinstance(belief, KeywordBelief):
+            return BeliefLiteral("keyword_said", [f'"{belief.keyword}"'])
+        else:
+            return BeliefLiteral(self._slugify(belief))
+
+    # --- Section: Goals ---
+
+    def _generate_goals(self, phase: Phase, asl: AgentSpeakFile):
+        previous_goal: Goal | None = None
+        for goal in phase.goals:
+            self._generate_goal_plan_recursive(goal, str(phase.id), previous_goal, asl)
+            previous_goal = goal
+
+    def _generate_goal_plan_recursive(
+        self, goal: Goal, phase_id: str, previous_goal: Goal | None, asl: AgentSpeakFile
+    ):
+        goal_slug = self._slugify(goal)
+
+        # phase(ID) & not responded_this_turn & not achieved_goal
+        context = [
+            BeliefLiteral("phase", [phase_id]),
+            BeliefLiteral("responded_this_turn", negated=True),
+            BeliefLiteral(f"achieved_{goal_slug}", negated=True),
+        ]
+
+        if previous_goal:
+            prev_slug = self._slugify(previous_goal)
+            context.append(BeliefLiteral(f"achieved_{prev_slug}"))
+
+        body_actions = []
+        sub_goals_to_process = []
+
+        for step in goal.plan.steps:
+            if isinstance(step, Goal):
+                sub_slug = self._slugify(step)
+                body_actions.append(ActionLiteral(f"!{sub_slug}"))
+                sub_goals_to_process.append(step)
+            elif isinstance(step, SpeechAction):
+                body_actions.append(ActionLiteral(f'.say("{step.text}")'))
+            elif isinstance(step, GestureAction):
+                body_actions.append(ActionLiteral(f'.gesture("{step.gesture}")'))
+            elif isinstance(step, LLMAction):
+                body_actions.append(ActionLiteral(f'!generate_response_with_goal("{step.goal}")'))
+
+        # Mark achievement
+        if not goal.can_fail:
+            body_actions.append(ActionLiteral(f"+achieved_{goal_slug}"))
+
+        asl.plans.append(Plan(trigger=GoalLiteral(goal_slug), context=context, body=body_actions))
+
+        prev_sub = None
+        for sub_goal in sub_goals_to_process:
+            self._generate_goal_plan_recursive(sub_goal, phase_id, prev_sub, asl)
+            prev_sub = sub_goal
+
+    # --- Section: Triggers ---
+
+    def _generate_triggers(self, phase: Phase, asl: AgentSpeakFile):
+        for trigger in phase.triggers:
+            self._ensure_belief_inference(trigger.condition, asl)
+
+            trigger_belief_slug = self._belief_to_expr(trigger.condition)
+
+            body_actions = []
+            sub_goals = []
+
+            for step in trigger.plan.steps:
+                if isinstance(step, Goal):
+                    sub_slug = self._slugify(step)
+                    body_actions.append(ActionLiteral(f"!{sub_slug}"))
+                    sub_goals.append(step)
+                elif isinstance(step, SpeechAction):
+                    body_actions.append(ActionLiteral(f'.say("{step.text}")'))
+                elif isinstance(step, GestureAction):
+                    body_actions.append(
+                        ActionLiteral(f'.gesture("{step.gesture.type}", "{step.gesture.name}")')
+                    )
+                elif isinstance(step, LLMAction):
+                    body_actions.append(
+                        ActionLiteral(f'!generate_response_with_goal("{step.goal}")')
+                    )
+
+            asl.plans.append(
+                Plan(
+                    trigger=BeliefLiteral(trigger_belief_slug),
+                    context=[BeliefLiteral("phase", [str(phase.id)])],
+                    body=body_actions,
+                )
+            )
+
+            # Recurse for triggered goals
+            prev_sub = None
+            for sub_goal in sub_goals:
+                self._generate_goal_plan_recursive(sub_goal, str(phase.id), prev_sub, asl)
+                prev_sub = sub_goal
+
+    # --- Helpers ---
+
+    @singledispatchmethod
+    def _slugify(self, element: ProgramElement) -> str:
+        if element.name:
+            raise NotImplementedError("Cannot slugify this element.")
+        return self._slugify_str(element.name)
+
+    @_slugify.register
+    def _(self, goal: Goal) -> str:
+        if goal.name:
+            return self._slugify_str(goal.name)
+        return f"goal_{goal.id}"
+
+    @_slugify.register
+    def _(self, kwb: KeywordBelief) -> str:
+        return f"keyword_said({kwb.keyword})"
+
+    @_slugify.register
+    def _(self, sb: SemanticBelief) -> str:
+        return self._slugify_str(sb.description)
+
+    @_slugify.register
+    def _(self, ib: InferredBelief) -> str:
+        return self._slugify_str(ib.name)
+
+    def _slugify_str(self, text: str) -> str:
+        return slugify(text, separator="_", stopwords=["a", "an", "the", "we", "you", "I"])
+
+
+if __name__ == "__main__":
+    do_things()
