@@ -181,11 +181,27 @@ export default function BasicBeliefNode(props: NodeProps<BasicBeliefNode>) {
  */
 export function BasicBeliefReduce(node: Node, _nodes: Node[]) {
   const data = node.data as BasicBeliefNodeData;
-  return {
-    id: node.id,
-    type: data.belief.type,
-    value: data.belief.value
+  const result: Record<string, unknown> = {
+        id: node.id, 
+  };
+
+  switch (data.belief.type) {
+    case "emotion":
+      result["emotion"] = data.belief.value;
+      break;
+    case "keyword":
+      result["keyword"] = data.belief.value;
+      break;
+    case "object":
+      result["object"] = data.belief.value;
+      break;
+    case "semantic":
+      result["description"] = data.belief.value;
+      break;
+    default:
+      break;
   }
+  return result
 }
 
 /**
