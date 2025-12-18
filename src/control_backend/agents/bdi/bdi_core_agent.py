@@ -160,7 +160,7 @@ class BDICoreAgent(BaseAgent):
                 self._remove_all_with_name(belief.name)
             self._add_belief(belief.name, belief.arguments)
 
-    def _add_belief(self, name: str, args: Iterable[str] = []):
+    def _add_belief(self, name: str, args: list[str] = None):
         """
         Add a single belief to the BDI agent.
 
@@ -168,9 +168,12 @@ class BDICoreAgent(BaseAgent):
         :param args: Arguments for the belief.
         """
         # new_args = (agentspeak.Literal(arg) for arg in args)  # TODO: Eventually support multiple
-        merged_args = DELIMITER.join(arg for arg in args)
-        new_args = (agentspeak.Literal(merged_args),)
-        term = agentspeak.Literal(name, new_args)
+        if args:
+            merged_args = DELIMITER.join(arg for arg in args)
+            new_args = (agentspeak.Literal(merged_args),)
+            term = agentspeak.Literal(name, new_args)
+        else:
+            term = agentspeak.Literal(name)
 
         self.bdi_agent.call(
             agentspeak.Trigger.addition,
@@ -238,8 +241,7 @@ class BDICoreAgent(BaseAgent):
         @self.actions.add(".reply", 3)
         def _reply(agent: "BDICoreAgent", term, intention):
             """
-            Sends text to the LLM (AgentSpeak action).
-            Example: .reply("Hello LLM!", "Some norm", "Some goal")
+            Let the LLM generate a response to a user's utterance with the current norms and goals.
             """
             message_text = agentspeak.grounded(term.args[0], intention.scope)
             norms = agentspeak.grounded(term.args[1], intention.scope)
@@ -252,15 +254,71 @@ class BDICoreAgent(BaseAgent):
             asyncio.create_task(self._send_to_llm(str(message_text), str(norms), str(goals)))
             yield
 
-    async def _send_to_llm(self, text: str, norms: str = None, goals: str = None):
+        @self.actions.add(".reply_with_goal", 3)
+        def _reply_with_goal(agent: "BDICoreAgent", term, intention):
+            """
+            Let the LLM generate a response to a user's utterance with the current norms and a
+            specific goal.
+            """
+            message_text = agentspeak.grounded(term.args[0], intention.scope)
+            norms = agentspeak.grounded(term.args[1], intention.scope)
+            goal = agentspeak.grounded(term.args[2], intention.scope)
+
+            self.logger.debug(
+                '"reply_with_goal" action called with message=%s, norms=%s, goal=%s',
+                message_text,
+                norms,
+                goal,
+            )
+            # asyncio.create_task(self._send_to_llm(str(message_text), norms, str(goal)))
+            yield
+
+        @self.actions.add(".say", 1)
+        def _say(agent: "BDICoreAgent", term, intention):
+            """
+            Make the robot say the given text instantly.
+            """
+            message_text = agentspeak.grounded(term.args[0], intention.scope)
+
+            self.logger.debug('"say" action called with text=%s', message_text)
+
+            # speech_command = SpeechCommand(data=message_text)
+            # speech_message = InternalMessage(
+            #     to=settings.agent_settings.robot_speech_name,
+            #     sender=settings.agent_settings.bdi_core_name,
+            #     body=speech_command.model_dump_json(),
+            # )
+            # asyncio.create_task(agent.send(speech_message))
+            yield
+
+        @self.actions.add(".gesture", 2)
+        def _gesture(agent: "BDICoreAgent", term, intention):
+            """
+            Make the robot perform the given gesture instantly.
+            """
+            gesture_type = agentspeak.grounded(term.args[0], intention.scope)
+            gesture_name = agentspeak.grounded(term.args[1], intention.scope)
+
+            self.logger.debug(
+                '"gesture" action called with type=%s, name=%s',
+                gesture_type,
+                gesture_name,
+            )
+
+            # gesture = Gesture(type=gesture_type, name=gesture_name)
+            # gesture_message = InternalMessage(
+            #     to=settings.agent_settings.robot_gesture_name,
+            #     sender=settings.agent_settings.bdi_core_name,
+            #     body=gesture.model_dump_json(),
+            # )
+            # asyncio.create_task(agent.send(gesture_message))
+            yield
+
+    async def _send_to_llm(self, text: str, norms: str, goals: str):
         """
         Sends a text query to the LLM agent asynchronously.
         """
-        prompt = LLMPromptMessage(
-            text=text,
-            norms=norms.split("\n") if norms else [],
-            goals=goals.split("\n") if norms else [],
-        )
+        prompt = LLMPromptMessage(text=text, norms=norms.split("\n"), goals=goals.split("\n"))
         msg = InternalMessage(
             to=settings.agent_settings.llm_name,
             sender=self.name,
