@@ -34,8 +34,8 @@ class TextBeliefExtractorAgent(BaseAgent):
 
     def __init__(self, name: str):
         super().__init__(name)
-        self.beliefs = {}
-        self.available_beliefs = []
+        self.beliefs: dict[str, bool] = {}
+        self.available_beliefs: list[SemanticBelief] = []
         self.conversation = ChatHistory(messages=[])
 
     async def setup(self):
@@ -151,23 +151,30 @@ class TextBeliefExtractorAgent(BaseAgent):
             return
 
         candidate_beliefs = await self._infer_turn()
-        new_beliefs: list[InternalBelief] = []
+        belief_changes = BeliefMessage()
         for belief_key, belief_value in candidate_beliefs.items():
             if belief_value is None:
                 continue
             old_belief_value = self.beliefs.get(belief_key)
-            # TODO: Do we need this check? Can we send the same beliefs multiple times?
             if belief_value == old_belief_value:
                 continue
+
             self.beliefs[belief_key] = belief_value
-            new_beliefs.append(
-                InternalBelief(name=belief_key, arguments=[belief_value], replace=True),
-            )
+
+            belief = InternalBelief(name=belief_key, arguments=None)
+            if belief_value:
+                belief_changes.create.append(belief)
+            else:
+                belief_changes.delete.append(belief)
+
+        # Return if there were no changes in beliefs
+        if not belief_changes.has_values():
+            return
 
         beliefs_message = InternalMessage(
             to=settings.agent_settings.bdi_core_name,
             sender=self.name,
-            body=BeliefMessage(beliefs=new_beliefs).model_dump_json(),
+            body=belief_changes.model_dump_json(),
             thread="beliefs",
         )
         await self.send(beliefs_message)
@@ -184,7 +191,7 @@ class TextBeliefExtractorAgent(BaseAgent):
 
         :return: A dict mapping belief names to a value ``True``, ``False`` or ``None``.
         """
-        n_parallel = min(settings.llm_settings.n_parallel - 1, len(self.available_beliefs))
+        n_parallel = max(1, min(settings.llm_settings.n_parallel - 1, len(self.available_beliefs)))
         all_beliefs = await asyncio.gather(
             *[
                 self._infer_beliefs(self.conversation, beliefs)
@@ -286,7 +293,7 @@ Respond with a JSON similar to the following, but with the property names as giv
 
             try:
                 return await self._query_llm(prompt, schema)
-            except (httpx.HTTPStatusError, json.JSONDecodeError, KeyError) as e:
+            except (httpx.HTTPError, json.JSONDecodeError, KeyError) as e:
                 if try_count < tries:
                     continue
                 self.logger.exception(
