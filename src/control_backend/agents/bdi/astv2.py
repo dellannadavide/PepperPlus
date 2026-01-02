@@ -187,9 +187,10 @@ class StatementType(StrEnum):
     EMPTY = ""
     DO_ACTION = "."
     ACHIEVE_GOAL = "!"
-    # TEST_GOAL = "?"  # TODO
+    TEST_GOAL = "?"
     ADD_BELIEF = "+"
     REMOVE_BELIEF = "-"
+    REPLACE_BELIEF = "-+"
 
 
 @dataclass
