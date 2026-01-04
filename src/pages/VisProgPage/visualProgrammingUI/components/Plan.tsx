@@ -65,6 +65,5 @@ export function GetActionValue(action: Action) {
             returnAction = action as LLMAction
             return returnAction.goal;
         default:
-            break;
     }
 }
