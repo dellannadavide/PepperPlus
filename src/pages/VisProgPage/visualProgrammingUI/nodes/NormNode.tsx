@@ -102,7 +102,7 @@ export function NormReduce(node: Node, nodes: Node[]) {
     const conditionNode = nodes.find((node) => node.id === data.condition);
     // In case something went wrong, and our condition doesn't actually exist;
     if (conditionNode == undefined) return result;
-    result["belief"] = reducer(conditionNode, nodes)
+    result["condition"] = reducer(conditionNode, nodes)
   }
 
   return result
