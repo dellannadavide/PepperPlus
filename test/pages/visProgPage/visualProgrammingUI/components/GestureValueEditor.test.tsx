@@ -3,10 +3,11 @@ import userEvent from '@testing-library/user-event';
 import { renderWithProviders, screen } from '../../../../test-utils/test-utils.tsx';
 import GestureValueEditor from '../../../../../src/pages/VisProgPage/visualProgrammingUI/components/GestureValueEditor';
 
-function TestHarness({ initialValue = '', placeholder = 'Gesture name' } : { initialValue?: string, placeholder?: string }) {
+function TestHarness({ initialValue = '', initialType=true, placeholder = 'Gesture name' } : { initialValue?: string, initialType?: boolean, placeholder?: string }) {
   const [value, setValue] = useState(initialValue);
+  const [_, setType] = useState(initialType)
   return (
-    <GestureValueEditor value={value} setValue={setValue} placeholder={placeholder} />
+    <GestureValueEditor value={value} setValue={setValue} setType={setType} placeholder={placeholder} />
   );
 }
 
