@@ -42,7 +42,7 @@ export default function NormNode(props: NodeProps<NormNode>) {
     updateNodeData(props.id, {norm: value});
   }
 
-  const setAchieved = (value: boolean) => {
+  const setCritical = (value: boolean) => {
     updateNodeData(props.id, {...data, critical: value});
   }
 
@@ -64,7 +64,7 @@ export default function NormNode(props: NodeProps<NormNode>) {
           id={checkbox_id}
           type={"checkbox"}
           checked={data.critical || false}
-          onChange={(e) => setAchieved(e.target.checked)}
+          onChange={(e) => setCritical(e.target.checked)}
         />
       </div>
       <Handle type="source" position={Position.Right} id="norms"/>
