@@ -1,11 +1,8 @@
-import asyncio
-import time
 from functools import singledispatchmethod
 
 from slugify import slugify
 
-from control_backend.agents.bdi import BDICoreAgent
-from control_backend.agents.bdi.astv2 import (
+from control_backend.agents.bdi.agentspeak_ast import (
     AstBinaryOp,
     AstExpression,
     AstLiteral,
@@ -19,7 +16,6 @@ from control_backend.agents.bdi.astv2 import (
     StatementType,
     TriggerType,
 )
-from control_backend.agents.bdi.bdi_program_manager import test_program
 from control_backend.schemas.program import (
     BasicNorm,
     ConditionalNorm,
@@ -38,26 +34,6 @@ from control_backend.schemas.program import (
     SpeechAction,
     Trigger,
 )
-
-
-def do_things():
-    program = AgentSpeakGenerator().generate(test_program)
-    print(program)
-
-
-async def do_other_things():
-    res = input("Wanna generate")
-    if res == "y":
-        program = AgentSpeakGenerator().generate(test_program)
-        filename = f"{int(time.time())}.asl"
-        with open(filename, "w") as f:
-            f.write(program)
-    else:
-        filename = "temp.asl"
-    bdi_agent = BDICoreAgent("BDICoreAgent", filename)
-    flag = asyncio.Event()
-    await bdi_agent.start()
-    await flag.wait()
 
 
 class AgentSpeakGenerator:
@@ -347,8 +323,3 @@ class AgentSpeakGenerator:
     @staticmethod
     def _slugify_str(text: str) -> str:
         return slugify(text, separator="_", stopwords=["a", "an", "the", "we", "you", "I"])
-
-
-if __name__ == "__main__":
-    # do_things()
-    asyncio.run(do_other_things())

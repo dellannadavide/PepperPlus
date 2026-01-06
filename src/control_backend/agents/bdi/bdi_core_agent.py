@@ -42,9 +42,8 @@ class BDICoreAgent(BaseAgent):
 
     bdi_agent: agentspeak.runtime.Agent
 
-    def __init__(self, name: str, asl: str):
+    def __init__(self, name: str):
         super().__init__(name)
-        self.asl_file = asl
         self.env = agentspeak.runtime.Environment()
         # Deep copy because we don't actually want to modify the standard actions globally
         self.actions = copy.deepcopy(agentspeak.stdlib.actions)
@@ -69,15 +68,18 @@ class BDICoreAgent(BaseAgent):
         self._wake_bdi_loop.set()
         self.logger.debug("Setup complete.")
 
-    async def _load_asl(self):
+    async def _load_asl(self, file_name: str | None = None) -> None:
         """
         Load and parse the AgentSpeak source file.
         """
+        file_name = file_name or "src/control_backend/agents/bdi/rules.asl"
+
         try:
-            with open(self.asl_file) as source:
+            with open(file_name) as source:
                 self.bdi_agent = self.env.build_agent(source, self.actions)
+                self.logger.info(f"Loaded new ASL from {file_name}.")
         except FileNotFoundError:
-            self.logger.warning(f"Could not find the specified ASL file at {self.asl_file}.")
+            self.logger.warning(f"Could not find the specified ASL file at {file_name}.")
             self.bdi_agent = agentspeak.runtime.Agent(self.env, self.name)
 
     async def _bdi_loop(self):
@@ -89,9 +91,9 @@ class BDICoreAgent(BaseAgent):
         the agent has deferred intentions (deadlines).
         """
         while self._running:
-            # await (
-            #     self._wake_bdi_loop.wait()
-            # )  # gets set whenever there's an update to the belief base
+            await (
+                self._wake_bdi_loop.wait()
+            )  # gets set whenever there's an update to the belief base
 
             # Agent knows when it's expected to have to do its next thing
             maybe_more_work = True
@@ -116,6 +118,7 @@ class BDICoreAgent(BaseAgent):
         Handle incoming messages.
 
         - **Beliefs**: Updates the internal belief base.
+        - **Program**: Updates the internal agentspeak file to match the current program.
         - **LLM Responses**: Forwards the generated text to the Robot Speech Agent (actuation).
 
         :param msg: The received internal message.
@@ -129,6 +132,10 @@ class BDICoreAgent(BaseAgent):
             except ValidationError:
                 self.logger.exception("Error processing belief.")
             return
+
+        # New agentspeak file
+        if msg.thread == "new_program":
+            await self._load_asl(msg.body)
 
         # The message was not a belief, handle special cases based on sender
         match msg.sender:
