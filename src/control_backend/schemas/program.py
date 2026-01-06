@@ -194,7 +194,7 @@ class Phase(ProgramElement):
     """
 
     name: str = ""
-    norms: list[Norm]
+    norms: list[BasicNorm | ConditionalNorm]
     goals: list[Goal]
     triggers: list[Trigger]
 
