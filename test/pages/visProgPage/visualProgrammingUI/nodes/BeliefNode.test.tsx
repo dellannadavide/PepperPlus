@@ -14,7 +14,6 @@ describe('BasicBeliefNode', () => {
   beforeEach(() => {
     user = userEvent.setup();
   });
-
   describe('Rendering', () => {
     it('should render the basic belief node with keyword type by default', () => {
       const mockNode: Node<BasicBeliefNodeData> = {
@@ -59,7 +58,7 @@ describe('BasicBeliefNode', () => {
         data: {
           label: 'Belief',
           droppable: true,
-          belief: { type: 'semantic', id: 'test', value: 'test value', label: 'Detected with LLM:' },
+          belief: { type: 'semantic', id: 'test', value: 'test value', description: "test description", label: 'Detected with LLM:' },
           hasReduce: true,
         },
       };
@@ -333,7 +332,7 @@ describe('BasicBeliefNode', () => {
         data: {
           label: 'Belief',
           droppable: true,
-          belief: { type: 'semantic', id: 'sem1', value: 'initial', label: 'Detected with LLM:' },
+          belief: { type: 'semantic', id: 'test', value: 'test value', description: "test description", label: 'Detected with LLM:' },
           hasReduce: true,
         },
       };
@@ -360,10 +359,10 @@ describe('BasicBeliefNode', () => {
         />
       );
 
-      const input = screen.getByDisplayValue('initial') as HTMLInputElement;
+      const input = screen.getByDisplayValue('test value') as HTMLInputElement;
       
       // Clear the input
-      for (let i = 0; i < 'initial'.length; i++) {
+      for (let i = 0; i < 'test value'.length; i++) {
         await user.type(input, '{backspace}');
       }
       await user.type(input, 'new semantic value{enter}');
@@ -689,7 +688,7 @@ describe('BasicBeliefNode', () => {
         data: {
           label: 'Belief',
           droppable: true,
-          belief: { type: 'semantic', id: 'sem1', value: 'initial', label: 'Detected with LLM:' },
+          belief: { type: 'semantic', id: 'test', value: 'test value', description: "test description", label: 'Detected with LLM:' },
           hasReduce: true,
         },
       };
@@ -716,27 +715,27 @@ describe('BasicBeliefNode', () => {
         />
       );
 
-      const input = screen.getByDisplayValue('initial') as HTMLInputElement;
+      const input = screen.getByDisplayValue('test value') as HTMLInputElement;
       
       await user.type(input, '1');
       await waitFor(() => {
         const state = useFlowStore.getState();
         const nodeData = state.nodes[0].data as BasicBeliefNodeData;
-        expect(nodeData.belief.value).toBe('initial');
+        expect(nodeData.belief.value).toBe('test value');
       });
 
       await user.type(input, '2');
       await waitFor(() => {
         const state = useFlowStore.getState();
         const nodeData = state.nodes[0].data as BasicBeliefNodeData;
-        expect(nodeData.belief.value).toBe('initial');
+        expect(nodeData.belief.value).toBe('test value');
       });
 
       await user.type(input, '{enter}');
       await waitFor(() => {
         const state = useFlowStore.getState();
         const nodeData = state.nodes[0].data as BasicBeliefNodeData;
-        expect(nodeData.belief.value).toBe('initial12');
+        expect(nodeData.belief.value).toBe('test value12');
       });
     });
   });
