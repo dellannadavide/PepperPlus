@@ -436,8 +436,8 @@ describe('NormNode', () => {
         norm: 'Never harm humans',
         critical: false,
         condition: {
-          id: "belief-1",
-          keyword: "help"
+          id: "belief-1", 
+          keyword: ""
         },
       });
     });

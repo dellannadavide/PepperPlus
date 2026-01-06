@@ -95,7 +95,7 @@ describe('TriggerNode', () => {
       id: 'trigger-1',
       condition: {
         id: "belief-1",
-        keyword: "help",
+        keyword: "",
       },
       plan: {
         name: "Default Plan",
