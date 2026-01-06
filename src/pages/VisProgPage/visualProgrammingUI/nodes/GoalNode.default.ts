@@ -9,5 +9,5 @@ export const GoalNodeDefaults: GoalNodeData = {
   description: "",
   achieved: false,
   hasReduce: true,
-  can_fail: true,
+  can_fail: false,
 };
