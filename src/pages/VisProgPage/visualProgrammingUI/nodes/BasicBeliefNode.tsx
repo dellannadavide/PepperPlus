@@ -110,7 +110,7 @@ export default function BasicBeliefNode(props: NodeProps<BasicBeliefNode>) {
       wrapping = '"'
       break; 
     case ("semantic"):
-      placeholder = "word..."
+      placeholder = "description..."
       wrapping = '"'
       break; 
     case ("object"):
