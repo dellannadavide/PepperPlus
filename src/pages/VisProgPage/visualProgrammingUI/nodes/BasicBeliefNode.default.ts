@@ -7,6 +7,6 @@ import type { BasicBeliefNodeData } from "./BasicBeliefNode";
 export const BasicBeliefNodeDefaults: BasicBeliefNodeData = {
   label: "Belief",
   droppable: true,
-  belief: {type: "keyword", id: "help", value: "help", label: "Keyword said:"},
+  belief: {type: "keyword", id: "", value: "", label: "Keyword said:"},
   hasReduce: true,
 };
