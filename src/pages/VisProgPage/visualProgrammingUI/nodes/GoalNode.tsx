@@ -129,7 +129,7 @@ export function GoalReduce(node: Node, _nodes: Node[]) {
   const data = node.data as GoalNodeData;
     return {  
       id: node.id,
-      name: data.label,
+      name: data.name,
       description: data.description,
       can_fail: data.can_fail,  
       plan: data.plan ? PlanReduce(data.plan) : "",

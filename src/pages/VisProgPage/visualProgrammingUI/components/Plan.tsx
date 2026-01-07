@@ -28,7 +28,6 @@ export type ActionTypes = "speech" | "gesture" | "llm"
 export function PlanReduce(plan?: Plan) {
     if (!plan) return ""
     return {
-        name: plan.name,
         id: plan.id,
         steps: plan.steps.map((x) => StepReduce(x))
     }
