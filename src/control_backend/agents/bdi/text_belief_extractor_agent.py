@@ -177,7 +177,7 @@ class TextBeliefExtractorAgent(BaseAgent):
 
     @staticmethod
     def _create_belief_schema(belief: SemanticBelief) -> tuple[str, dict]:
-        return AgentSpeakGenerator.get_semantic_belief_slug(belief), {
+        return AgentSpeakGenerator.slugify(belief), {
             "type": ["boolean", "null"],
             "description": belief.description,
         }
@@ -207,10 +207,7 @@ class TextBeliefExtractorAgent(BaseAgent):
     @staticmethod
     def _format_beliefs(beliefs: list[SemanticBelief]):
         return "\n".join(
-            [
-                f"- {AgentSpeakGenerator.get_semantic_belief_slug(belief)}: {belief.description}"
-                for belief in beliefs
-            ]
+            [f"- {AgentSpeakGenerator.slugify(belief)}: {belief.description}" for belief in beliefs]
         )
 
     async def _infer_beliefs(
