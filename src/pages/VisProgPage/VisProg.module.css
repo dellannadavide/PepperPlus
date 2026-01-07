@@ -145,3 +145,11 @@
   font-style: italic;
   text-decoration: line-through;
 }
+
+.bottomLeftHandle {
+  left: 40% !important;
+}
+
+.bottomRightHandle {
+  left: 60% !important;
+}

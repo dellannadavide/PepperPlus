@@ -497,7 +497,7 @@ describe('PlanEditorDialog', () => {
           ]
         }
 
-        const actualResult = PlanReduce(testplan)
+        const actualResult = PlanReduce([], testplan) // TODO: FIX THIS TEST :)))
 
         expect(actualResult).toEqual(expectedResult)
     });
