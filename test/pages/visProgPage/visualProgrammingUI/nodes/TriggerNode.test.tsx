@@ -98,7 +98,6 @@ describe('TriggerNode', () => {
         keyword: "",
       },
       plan: {
-        name: "Default Plan",
         id: expect.anything(),
         steps: [],
       },});

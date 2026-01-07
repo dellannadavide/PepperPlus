@@ -470,7 +470,6 @@ describe('PlanEditorDialog', () => {
     it('should correctly reduce the plan given the elements of the plan', () => {
         const testplan = extendedPlan
         const expectedResult = {
-          name: "extended test plan",
           id: "extended-plan-1",
           steps: [
             {
