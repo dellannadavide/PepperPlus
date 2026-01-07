@@ -93,6 +93,7 @@ class BDIProgramManager(BaseAgent):
             thread="transition_phase",
             body=str(self._phase.id),
         )
+        self.logger.info(f"Transitioned to phase {new}, notifying UserInterruptAgent.")
 
         self.add_behavior(self.send(msg))
 
