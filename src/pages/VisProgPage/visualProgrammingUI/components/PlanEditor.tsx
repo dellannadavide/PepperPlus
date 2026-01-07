@@ -1,7 +1,7 @@
 import {useRef, useState} from "react";
 import useFlowStore from "../VisProgStores.tsx";
 import styles from './PlanEditor.module.css';
-import { GetActionValue, type Action, type ActionTypes, type Plan } from "../components/Plan";
+import { GetActionValue, type Action, type ActionTypes, type Goal, type Plan, type PlanElement, type PlanElementTypes } from "../components/Plan";
 import { defaultPlan } from "../components/Plan.default";
 import { TextField } from "../../../../components/TextField";
 import GestureValueEditor from "./GestureValueEditor"; 
@@ -21,6 +21,7 @@ export default function PlanEditorDialog({
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const [draftPlan, setDraftPlan] = useState<Plan | null>(null);
   const [newActionType, setNewActionType] = useState<ActionTypes>("speech");
+  const [newPlanElementType, setNewPlanElementType] = useState<PlanElementTypes>("speech")
   const [newActionGestureType, setNewActionGestureType] = useState<boolean>(true);
   const [newActionValue, setNewActionValue] = useState("");
   const { setScrollable } = useFlowStore();
@@ -57,13 +58,23 @@ export default function PlanEditorDialog({
     const id = crypto.randomUUID();
     switch (newActionType) {
     case "speech":
-     return { id, text: newActionValue, type: "speech" };
+     return { id, text: newPlanElementType, type: "speech" };
     case "gesture":
-        return { id, gesture: newActionValue, isTag: newActionGestureType, type: "gesture" };
+        return { id, gesture: newPlanElementType, isTag: newActionGestureType, type: "gesture" };
     case "llm":
-        return { id, goal: newActionValue, type: "llm" };
+        return { id, goal: newPlanElementType, type: "llm" };
     }
   };
+
+  const buildGoal = (): Goal => {
+      return {
+        id: "",
+        name: "",
+        plan: defaultPlan,
+        can_fail: false,
+        type: "goal"
+      }
+  }
 
   return (<>
       {/* Create and edit buttons */}
@@ -110,20 +121,21 @@ export default function PlanEditorDialog({
                       Action Type <wbr />
                       {/* Type selection */}
                       <select
-                          value={newActionType}
+                          value={newPlanElementType}
                           onChange={(e) => {
-                              setNewActionType(e.target.value as ActionTypes);
+                              setNewPlanElementType(e.target.value as PlanElementTypes);
                               // Reset value when action type changes
                               setNewActionValue("");
                           }}>
                       <option value="speech">Speech Action</option>
                       <option value="gesture">Gesture Action</option>
                       <option value="llm">LLM Action</option>
+                      <option value="goal">Seperate Goal</option>
                       </select>
                   </label>
 
                   {/* Action value editor*/}
-                  {newActionType === "gesture" ? (
+                  {newPlanElementType === "gesture" ? (
                       // Gesture get their own editor component
                       <GestureValueEditor
                         value={newActionValue}
@@ -131,16 +143,25 @@ export default function PlanEditorDialog({
                         setType={setNewActionGestureType}
                         placeholder="Gesture name"
                       />
-                  ) : (
+                  ) 
+                  : (newPlanElementType === "goal" ? (
+                    <div>
+
+
+                    </div>
+                  ) 
+                 :
+                  // Only used for the Speech and LLM elements
+                  (
                       <TextField
                           value={newActionValue}
                           setValue={setNewActionValue}
                           placeholder={
-                              newActionType === "speech" ? "Speech text"
+                              newPlanElementType === "speech" ? "Speech text"
                               : "LLM goal"
                           }
                       />
-                  )}
+                  ))}
 
                   {/* Adding steps */}
                   <button
