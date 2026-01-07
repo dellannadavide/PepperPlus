@@ -7,8 +7,8 @@ import {
 } from '@xyflow/react';
 import { Toolbar } from '../components/NodeComponents';
 import styles from '../../VisProg.module.css';
-import {MultiConnectionHandle} from "../components/RuleBasedHandle.tsx";
-import {allowOnlyConnectionsFromHandle} from "../HandleRules.ts";
+import {MultiConnectionHandle, SingleConnectionHandle} from "../components/RuleBasedHandle.tsx";
+import {allowOnlyConnectionsFromHandle, allowOnlyConnectionsFromType} from "../HandleRules.ts";
 import useFlowStore from '../VisProgStores';
 import { PlanReduce, type Plan } from '../components/Plan';
 import PlanEditorDialog from '../components/PlanEditor';  
@@ -65,6 +65,11 @@ export default function TriggerNode(props: NodeProps<TriggerNode>) {
       <MultiConnectionHandle type="source" position={Position.Right} id="TriggerSource" rules={[
         allowOnlyConnectionsFromHandle([{nodeType:"phase",handleId:"data"}]),
       ]}/>
+      <SingleConnectionHandle type="target" position={Position.Bottom} id="beliefs" rules={[
+              allowOnlyConnectionsFromType(["basic_belief"])
+      ]}/>
+      
+
       <PlanEditorDialog
           plan={data.plan}
           onSave={(plan) => {
