@@ -1,6 +1,7 @@
 from pydantic import BaseModel
 
 from control_backend.schemas.program import Belief as ProgramBelief
+from control_backend.schemas.program import Goal
 
 
 class BeliefList(BaseModel):
@@ -12,3 +13,7 @@ class BeliefList(BaseModel):
     """
 
     beliefs: list[ProgramBelief]
+
+
+class GoalList(BaseModel):
+    goals: list[Goal]

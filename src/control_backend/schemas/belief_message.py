@@ -13,6 +13,9 @@ class Belief(BaseModel):
     name: str
     arguments: list[str] | None
 
+    # To make it hashable
+    model_config = {"frozen": True}
+
 
 class BeliefMessage(BaseModel):
     """

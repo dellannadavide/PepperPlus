@@ -117,7 +117,7 @@ class Goal(ProgramElement):
     :ivar can_fail: Whether we can fail to achieve the goal after executing the plan.
     """
 
-    description: str
+    description: str = ""
     plan: Plan
     can_fail: bool = True
 
