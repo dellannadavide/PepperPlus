@@ -139,3 +139,9 @@
     outline: plum solid 2pt;
     filter: drop-shadow(0 0 0.25rem plum);
 }
+
+.planNoIterate {
+  opacity: 0.5;
+  font-style: italic;
+  text-decoration: line-through;
+}

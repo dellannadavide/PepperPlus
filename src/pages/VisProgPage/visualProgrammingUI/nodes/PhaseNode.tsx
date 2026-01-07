@@ -97,8 +97,8 @@ export function PhaseReduce(node: Node, nodes: Node[]) {
 
     // Build the result object
     const result: Record<string, unknown> = {
-      id: thisNode.id,
-      label: data.label,
+        id: thisNode.id,
+        name: data.label,
     };
 
     nodesInPhase.forEach((type) => {
