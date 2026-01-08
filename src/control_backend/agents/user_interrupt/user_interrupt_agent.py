@@ -77,6 +77,9 @@ class UserInterruptAgent(BaseAgent):
                     event_context,
                 )
             elif event_type == "pause":
+                self.logger.debug(
+                    "Received pause/resume button press with context '%s'.", event_context
+                )
                 await self._send_pause_command(event_context)
                 if event_context:
                     self.logger.info("Sent pause command.")
@@ -175,7 +178,7 @@ class UserInterruptAgent(BaseAgent):
             belief_id,
         )
 
-    async def _send_pause_command(self, pause: bool):
+    async def _send_pause_command(self, pause):
         """
         Send a pause command to the Robot Interface via the RI Communication Agent.
         Send a pause command to the other internal agents; for now just VAD agent.
@@ -188,7 +191,7 @@ class UserInterruptAgent(BaseAgent):
         )
         await self.send(message)
 
-        if pause:
+        if pause == "true":
             # Send pause to VAD agent
             vad_message = InternalMessage(
                 to=settings.agent_settings.vad_name,
