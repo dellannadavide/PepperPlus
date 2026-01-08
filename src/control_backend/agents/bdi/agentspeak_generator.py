@@ -171,7 +171,7 @@ class AgentSpeakGenerator:
             self._astify(to_phase) if to_phase else AstLiteral("phase", [AstString("end")])
         )
 
-        context = [from_phase_ast, ~AstLiteral("responded_this_turn")]
+        context = [from_phase_ast]
         if from_phase and from_phase.goals:
             context.append(self._astify(from_phase.goals[-1], achieved=True))
 
