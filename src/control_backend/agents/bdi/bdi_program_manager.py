@@ -212,7 +212,6 @@ class BDIProgramManager(BaseAgent):
                 continue
 
             self._initialize_internal_state(program)
-
             await self._send_program_to_user_interrupt(program)
             await self._send_clear_llm_history()
 
