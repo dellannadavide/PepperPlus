@@ -417,6 +417,11 @@ class AgentSpeakGenerator:
 
     @slugify.register
     @staticmethod
+    def _(n: Norm) -> str:
+        return f"norm_{AgentSpeakGenerator._slugify_str(n.norm)}"
+
+    @slugify.register
+    @staticmethod
     def _(sb: SemanticBelief) -> str:
         return f"semantic_{AgentSpeakGenerator._slugify_str(sb.name)}"
 
