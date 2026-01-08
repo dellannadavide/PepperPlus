@@ -73,7 +73,8 @@ describe('TriggerNode', () => {
         data: {
           ...JSON.parse(JSON.stringify(TriggerNodeDefaults)),
           condition: "belief-1",
-          plan: defaultPlan
+          plan: defaultPlan,
+          name: "trigger-1"
         },
       };
 
@@ -93,6 +94,7 @@ describe('TriggerNode', () => {
 
     expect(result).toEqual({
       id: 'trigger-1',
+      name: "trigger-1",
       condition: {
         id: "belief-1",
         keyword: "",
