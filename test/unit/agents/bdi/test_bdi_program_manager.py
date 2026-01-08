@@ -95,7 +95,9 @@ async def test_receive_programs_valid_and_invalid():
     assert forwarded.phases[0].goals[0].name == "G1"
 
     # Verify history clear was triggered
-    assert manager._send_clear_llm_history.await_count == 1
+    assert (
+        manager._send_clear_llm_history.await_count == 2
+    )  # first sends program to UserInterrupt, then clears LLM
 
 
 @pytest.mark.asyncio
