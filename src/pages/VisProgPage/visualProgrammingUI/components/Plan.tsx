@@ -1,5 +1,6 @@
-import { GoalReduce } from "../nodes/GoalNode"
 import { type Node } from "@xyflow/react"
+import { GoalReduce } from "../nodes/GoalNode"
+
 
 export type Plan = {
     name: string,

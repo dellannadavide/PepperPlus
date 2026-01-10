@@ -27,8 +27,9 @@ export function insertGoalInPlan(plan: Plan, goalNode: GoalNode): Plan {
  * @param goalID: the goal node to delete.
  * @returns: a new plan with the goal removed.
  */
-export function deleteGoalInPlanByID(plan: Plan, goalID: string): Plan {
-    return {...plan,
+export function deleteGoalInPlanByID(plan: Plan, goalID: string) {
+    const updatedPlan = {...plan,
         steps: plan.steps.filter((x) => x.id !== goalID)
     }
+    return updatedPlan.steps.length == 0 ? undefined : updatedPlan
 }

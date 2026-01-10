@@ -69,7 +69,7 @@ export default function TriggerNode(props: NodeProps<TriggerNode>) {
       <SingleConnectionHandle
         type="target"
         position={Position.Bottom}
-        id="beliefs"
+        id="TriggerBeliefs"
         style={{ left: '40%' }} 
         rules={[
           allowOnlyConnectionsFromType(['basic_belief']),
