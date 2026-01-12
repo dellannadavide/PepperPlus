@@ -318,7 +318,7 @@ class BDICoreAgent(BaseAgent):
         self.bdi_agent.call(
             agentspeak.Trigger.addition,
             agentspeak.GoalType.belief,
-            agentspeak.Literal("force_norm", (agentspeak.Literal(agentspeak.asl_repr(name)),)),
+            agentspeak.Literal(f"force_{name}"),
             agentspeak.runtime.Intention(),
         )
 
