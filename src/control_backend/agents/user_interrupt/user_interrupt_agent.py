@@ -260,27 +260,6 @@ class UserInterruptAgent(BaseAgent):
         )
         await self.send(out_msg)
 
-    async def _send_to_program_manager(self, belief_id: str):
-        """
-        Send a button_override belief to the BDIProgramManager.
-
-        :param belief_id: The belief_id that overrides the goal/trigger/conditional norm.
-        this id can belong to a basic belief or an inferred belief.
-        See also: https://utrechtuniversity.youtrack.cloud/articles/N25B-A-27/UI-components
-        """
-        data = {"belief": belief_id}
-        message = InternalMessage(
-            to=settings.agent_settings.bdi_program_manager_name,
-            sender=self.name,
-            body=json.dumps(data),
-            thread="belief_override_id",
-        )
-        await self.send(message)
-        self.logger.info(
-            "Sent button_override belief with id '%s' to Program manager.",
-            belief_id,
-        )
-
     async def _send_to_bdi(self, thread: str, body: str):
         """Send slug of trigger to BDI"""
         msg = InternalMessage(
