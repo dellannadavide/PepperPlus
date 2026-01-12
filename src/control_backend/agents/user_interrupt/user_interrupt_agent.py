@@ -159,9 +159,10 @@ class UserInterruptAgent(BaseAgent):
                     await self._send_experiment_update(payload)
                     self.logger.info(f"UI Update: Goal {goal_name} started (ID: {ui_id})")
             case "active_norms_update":
-                asl_slugs = [s.strip() for s in msg.body.split(";")]
+                self.logger.info(f"msg.bodyy{msg.body}")
+                norm_list = [s.strip("() '\",") for s in msg.body.split(",") if s.strip("() '\",")]
 
-                await self._broadcast_cond_norms(asl_slugs)
+                await self._broadcast_cond_norms(norm_list)
             case _:
                 self.logger.debug(f"Received internal message on unhandled thread: {msg.thread}")
 
@@ -213,8 +214,7 @@ class UserInterruptAgent(BaseAgent):
                         norm_id = str(norm.id)
 
                         self._cond_norm_map[norm_id] = asl_slug
-                        self._cond_norm_reverse_map[asl_slug] = norm_id
-                        self._cond_norm_reverse_map[asl_slug] = norm_id
+                        self._cond_norm_reverse_map[norm.norm] = norm_id
                         self.logger.debug("Added conditional norm %s", asl_slug)
 
             self.logger.info(
