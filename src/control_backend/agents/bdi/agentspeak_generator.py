@@ -3,6 +3,7 @@ from functools import singledispatchmethod
 from slugify import slugify
 
 from control_backend.agents.bdi.agentspeak_ast import (
+    AstAtom,
     AstBinaryOp,
     AstExpression,
     AstLiteral,
@@ -215,7 +216,11 @@ class AgentSpeakGenerator:
 
         match norm:
             case ConditionalNorm(condition=cond):
-                rule = AstRule(self._astify(norm), self._astify(phase) & self._astify(cond))
+                rule = AstRule(
+                    self._astify(norm),
+                    self._astify(phase) & self._astify(cond)
+                    | AstAtom(f"force_{self.slugify(norm)}"),
+                )
             case BasicNorm():
                 rule = AstRule(self._astify(norm), self._astify(phase))
 

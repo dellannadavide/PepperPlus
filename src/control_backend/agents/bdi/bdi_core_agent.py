@@ -341,7 +341,6 @@ class BDICoreAgent(BaseAgent):
 
             norm_update_message = InternalMessage(
                 to=settings.agent_settings.user_interrupt_name,
-                sender=self.name,
                 thread="active_norms_update",
                 body=str(norms),
             )
@@ -363,6 +362,14 @@ class BDICoreAgent(BaseAgent):
             message_text = agentspeak.grounded(term.args[0], intention.scope)
             norms = agentspeak.grounded(term.args[1], intention.scope)
             goal = agentspeak.grounded(term.args[2], intention.scope)
+
+            norm_update_message = InternalMessage(
+                to=settings.agent_settings.user_interrupt_name,
+                thread="active_norms_update",
+                body=str(norms),
+            )
+
+            self.add_behavior(self.send(norm_update_message))
 
             self.logger.debug(
                 '"reply_with_goal" action called with message=%s, norms=%s, goal=%s',
