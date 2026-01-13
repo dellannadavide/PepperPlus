@@ -85,7 +85,7 @@ class BDIProgramManager(BaseAgent):
                 await self._transition_phase(phases["old"], phases["new"])
             case "achieve_goal":
                 goal_id = msg.body
-                self._send_achieved_goal_to_semantic_belief_extractor(goal_id)
+                await self._send_achieved_goal_to_semantic_belief_extractor(goal_id)
 
     async def _transition_phase(self, old: str, new: str):
         if old != str(self._phase.id):
