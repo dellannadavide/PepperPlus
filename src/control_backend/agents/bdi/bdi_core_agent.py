@@ -156,8 +156,7 @@ class BDICoreAgent(BaseAgent):
                 )
                 await self.send(out_msg)
             case settings.agent_settings.user_interrupt_name:
-                content = msg.body
-                self.logger.debug("Received user interruption: %s", content)
+                self.logger.debug("Received user interruption: %s", msg)
 
                 match msg.thread:
                     case "force_phase_transition":
@@ -166,6 +165,8 @@ class BDICoreAgent(BaseAgent):
                         self._force_trigger(msg.body)
                     case "force_norm":
                         self._force_norm(msg.body)
+                    case "force_next_phase":
+                        self._force_next_phase()
                     case _:
                         self.logger.warning("Received unknow user interruption: %s", msg)
 
@@ -304,25 +305,20 @@ class BDICoreAgent(BaseAgent):
         self.logger.debug(f"Set goal !{self.format_belief_string(name, args)}.")
 
     def _force_trigger(self, name: str):
-        self.bdi_agent.call(
-            agentspeak.Trigger.addition,
-            agentspeak.GoalType.achievement,
-            agentspeak.Literal(name),
-            agentspeak.runtime.Intention(),
-        )
+        self._set_goal(name)
 
         self.logger.info("Manually forced trigger %s.", name)
 
     # TODO: make this compatible for critical norms
     def _force_norm(self, name: str):
-        self.bdi_agent.call(
-            agentspeak.Trigger.addition,
-            agentspeak.GoalType.belief,
-            agentspeak.Literal(f"force_{name}"),
-            agentspeak.runtime.Intention(),
-        )
+        self._add_belief(f"force_{name}")
 
         self.logger.info("Manually forced norm %s.", name)
+
+    def _force_next_phase(self):
+        self._set_goal("force_transition_phase")
+
+        self.logger.info("Manually forced phase transition.")
 
     def _add_custom_actions(self) -> None:
         """
@@ -519,6 +515,10 @@ class BDICoreAgent(BaseAgent):
             self.add_behavior(self.send(msg))
 
             yield
+
+        @self.actions.add(".notify_ui", 0)
+        def _notify_ui(agent, term, intention):
+            pass
 
     async def _send_to_llm(self, text: str, norms: str, goals: str):
         """
