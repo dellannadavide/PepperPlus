@@ -342,13 +342,10 @@ class BDICoreAgent(BaseAgent):
             norm_update_message = InternalMessage(
                 to=settings.agent_settings.user_interrupt_name,
                 thread="active_norms_update",
-                body=norms,
+                body=str(norms),
             )
 
             self.add_behavior(self.send(norm_update_message))
-
-            self.logger.debug("Norms: %s", norms)
-            self.logger.debug("User text: %s", message_text)
 
             self.add_behavior(self._send_to_llm(str(message_text), str(norms), ""))
             yield
@@ -369,13 +366,6 @@ class BDICoreAgent(BaseAgent):
             )
 
             self.add_behavior(self.send(norm_update_message))
-
-            self.logger.debug(
-                '"reply_with_goal" action called with message=%s, norms=%s, goal=%s',
-                message_text,
-                norms,
-                goal,
-            )
             self.add_behavior(self._send_to_llm(str(message_text), str(norms), str(goal)))
             yield
 
