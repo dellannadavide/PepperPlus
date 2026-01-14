@@ -97,6 +97,15 @@ class BDIProgramManager(BaseAgent):
 
         if new == "end":
             self._phase = None
+            # Notify user interaction agent
+            msg = InternalMessage(
+                to=settings.agent_settings.user_interrupt_name,
+                thread="transition_phase",
+                body="end",
+            )
+            self.logger.info("Transitioned to end phase, notifying UserInterruptAgent.")
+
+            self.add_behavior(self.send(msg))
             return
 
         for phase in self._program.phases:

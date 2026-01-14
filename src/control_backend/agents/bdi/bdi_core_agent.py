@@ -107,7 +107,6 @@ class BDICoreAgent(BaseAgent):
                 if not maybe_more_work:
                     deadline = self.bdi_agent.shortest_deadline()
                     if deadline:
-                        self.logger.debug("Sleeping until %s", deadline)
                         await asyncio.sleep(deadline - time.time())
                         maybe_more_work = True
                     else:
@@ -335,14 +334,6 @@ class BDICoreAgent(BaseAgent):
             message_text = agentspeak.grounded(term.args[0], intention.scope)
             norms = agentspeak.grounded(term.args[1], intention.scope)
 
-            norm_update_message = InternalMessage(
-                to=settings.agent_settings.user_interrupt_name,
-                thread="active_norms_update",
-                body=str(norms),
-            )
-
-            self.add_behavior(self.send(norm_update_message))
-
             self.add_behavior(self._send_to_llm(str(message_text), str(norms), ""))
             yield
 
@@ -355,14 +346,20 @@ class BDICoreAgent(BaseAgent):
             message_text = agentspeak.grounded(term.args[0], intention.scope)
             norms = agentspeak.grounded(term.args[1], intention.scope)
             goal = agentspeak.grounded(term.args[2], intention.scope)
+            self.add_behavior(self._send_to_llm(str(message_text), str(norms), str(goal)))
+            yield
+
+        @self.actions.add(".notify_norms", 1)
+        def _notify_norms(agent, term, intention):
+            norms = agentspeak.grounded(term.args[0], intention.scope)
+
             norm_update_message = InternalMessage(
                 to=settings.agent_settings.user_interrupt_name,
                 thread="active_norms_update",
                 body=str(norms),
             )
 
-            self.add_behavior(self.send(norm_update_message))
-            self.add_behavior(self._send_to_llm(str(message_text), str(norms), str(goal)))
+            self.add_behavior(self.send(norm_update_message, should_log=False))
             yield
 
         @self.actions.add(".say", 1)
@@ -473,7 +470,6 @@ class BDICoreAgent(BaseAgent):
                 body=str(trigger_name),
             )
 
-            # TODO: check with Pim
             self.add_behavior(self.send(msg))
 
             yield
