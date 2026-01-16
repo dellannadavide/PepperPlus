@@ -48,6 +48,7 @@ handlers:
     class: control_backend.logging.DatedFileHandler
     formatter: experiment
     filters: [partial]
+    # Directory must match config.logging_settings.experiment_log_directory
     file_prefix: experiment_logs/experiment
 
 # Level for external libraries
@@ -59,6 +60,6 @@ loggers:
   control_backend:
     level: LLM
     handlers: [ui]
-  experiment:
+  experiment:  # This name must match config.logging_settings.experiment_logger_name
     level: DEBUG
     handlers: [ui, file]
