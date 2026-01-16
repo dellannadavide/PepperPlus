@@ -324,7 +324,7 @@ class RICommunicationAgent(BaseAgent):
     async def handle_message(self, msg: InternalMessage):
         try:
             pause_command = PauseCommand.model_validate_json(msg.body)
-            self._req_socket.send_json(pause_command.model_dump())
-            self.logger.debug(self._req_socket.recv_json())
+            await self._req_socket.send_json(pause_command.model_dump())
+            self.logger.debug(await self._req_socket.recv_json())
         except ValidationError:
             self.logger.warning("Incorrect message format for PauseCommand.")
