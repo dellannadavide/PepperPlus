@@ -167,7 +167,7 @@ class BDICoreAgent(BaseAgent):
                     case "force_next_phase":
                         self._force_next_phase()
                     case _:
-                        self.logger.warning("Received unknow user interruption: %s", msg)
+                        self.logger.warning("Received unknown user interruption: %s", msg)
 
     def _apply_belief_changes(self, belief_changes: BeliefMessage):
         """
