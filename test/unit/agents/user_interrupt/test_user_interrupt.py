@@ -63,7 +63,7 @@ async def test_send_to_bdi_belief(agent):
     """Verify belief update format."""
     context_str = "some_goal"
 
-    await agent._send_to_bdi_belief(context_str)
+    await agent._send_to_bdi_belief(context_str, "goal")
 
     assert agent.send.await_count == 1
     sent_msg = agent.send.call_args.args[0]
@@ -115,7 +115,7 @@ async def test_receive_loop_routing_success(agent):
     agent._send_to_gesture_agent.assert_awaited_once_with("Hello Gesture")
 
     # Override (since we mapped it to a goal)
-    agent._send_to_bdi_belief.assert_awaited_once_with("some_goal_slug")
+    agent._send_to_bdi_belief.assert_awaited_once_with("some_goal_slug", "goal")
 
     assert agent._send_to_speech_agent.await_count == 1
     assert agent._send_to_gesture_agent.await_count == 1

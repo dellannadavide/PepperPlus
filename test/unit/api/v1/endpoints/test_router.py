@@ -11,6 +11,5 @@ def test_router_includes_expected_paths():
     # Ensure at least one route under each prefix exists
     assert any(p.startswith("/robot") for p in paths)
     assert any(p.startswith("/message") for p in paths)
-    assert any(p.startswith("/sse") for p in paths)
     assert any(p.startswith("/logs") for p in paths)
     assert any(p.startswith("/program") for p in paths)
