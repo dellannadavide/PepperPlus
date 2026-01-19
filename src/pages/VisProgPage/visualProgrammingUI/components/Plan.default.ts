@@ -1,7 +1,7 @@
-import type { Plan } from "./Plan";
+import type { Plan, PlanElement } from "./Plan";
 
 export const defaultPlan: Plan = {
     name: "Default Plan",
     id: "-1",
-    steps: [],
+    steps: [] as PlanElement[],
 }
