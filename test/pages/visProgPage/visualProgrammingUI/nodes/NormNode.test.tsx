@@ -10,8 +10,9 @@ import NormNode, {
 import useFlowStore from '../../../../../src/pages/VisProgPage/visualProgrammingUI/VisProgStores';
 import type { Node } from '@xyflow/react';
 import '@testing-library/jest-dom'
-
-
+import { NormNodeDefaults } from '../../../../../src/pages/VisProgPage/visualProgrammingUI/nodes/NormNode.default.ts';
+import { BasicBeliefNodeDefaults } from '../../../../../src/pages/VisProgPage/visualProgrammingUI/nodes/BasicBeliefNode.default.ts';
+import BasicBeliefNode, { BasicBeliefConnectionSource } from '../../../../../src/pages/VisProgPage/visualProgrammingUI/nodes/BasicBeliefNode.tsx';
 
 describe('NormNode', () => {
   let user: ReturnType<typeof userEvent.setup>;
@@ -26,12 +27,7 @@ describe('NormNode', () => {
         id: 'norm-1',
         type: 'norm',
         position: { x: 0, y: 0 },
-        data: {
-          label: 'Test Norm',
-          droppable: true,
-          norm: '',
-          hasReduce: true,
-        },
+        data: {...JSON.parse(JSON.stringify(NormNodeDefaults))},
       };
 
       renderWithProviders(
@@ -60,6 +56,7 @@ describe('NormNode', () => {
         type: 'norm',
         position: { x: 0, y: 0 },
         data: {
+          ...JSON.parse(JSON.stringify(NormNodeDefaults)),
           label: 'Test Norm',
           droppable: true,
           norm: 'Be respectful to humans',
@@ -94,10 +91,13 @@ describe('NormNode', () => {
         type: 'norm',
         position: { x: 0, y: 0 },
         data: {
+          ...JSON.parse(JSON.stringify(NormNodeDefaults)),
           label: 'Test Norm',
           droppable: true,
+          conditions: [],
           norm: '',
           hasReduce: true,
+          critical: false
         },
       };
 
@@ -128,6 +128,7 @@ describe('NormNode', () => {
         type: 'norm',
         position: { x: 0, y: 0 },
         data: {
+          ...JSON.parse(JSON.stringify(NormNodeDefaults)),
           label: 'Test Norm',
           droppable: true,
           norm: 'Dragged norm',
@@ -164,6 +165,7 @@ describe('NormNode', () => {
         type: 'norm',
         position: { x: 0, y: 0 },
         data: {
+          ...JSON.parse(JSON.stringify(NormNodeDefaults)),
           label: 'Test Norm',
           droppable: true,
           norm: '',
@@ -209,6 +211,7 @@ describe('NormNode', () => {
         type: 'norm',
         position: { x: 0, y: 0 },
         data: {
+          ...JSON.parse(JSON.stringify(NormNodeDefaults)),
           label: 'Test Norm',
           droppable: true,
           norm: 'Initial norm text',
@@ -260,6 +263,7 @@ describe('NormNode', () => {
         type: 'norm',
         position: { x: 0, y: 0 },
         data: {
+          ...JSON.parse(JSON.stringify(NormNodeDefaults)),
           label: 'Test Norm',
           droppable: true,
           norm: '',
@@ -313,6 +317,7 @@ describe('NormNode', () => {
         type: 'norm',
         position: { x: 0, y: 0 },
         data: {
+          ...JSON.parse(JSON.stringify(NormNodeDefaults)),
           label: 'Test Norm',
           droppable: true,
           norm: '',
@@ -357,6 +362,7 @@ describe('NormNode', () => {
         type: 'norm',
         position: { x: 0, y: 0 },
         data: {
+          ...JSON.parse(JSON.stringify(NormNodeDefaults)),
           label: 'Test Norm',
           droppable: true,
           norm: '',
@@ -398,25 +404,41 @@ describe('NormNode', () => {
 
   describe('NormReduce Function', () => {
     it('should reduce a norm node to its essential data', () => {
+
+      const condition: Node = {
+        id: "belief-1",
+        type: 'basic_belief',
+        position: {x: 10, y: 10},
+        data: {
+          ...JSON.parse(JSON.stringify(BasicBeliefNodeDefaults))
+        }
+      }
+      
       const normNode: Node = {
         id: 'norm-1',
         type: 'norm',
         position: { x: 0, y: 0 },
         data: {
+          ...JSON.parse(JSON.stringify(NormNodeDefaults)),
           label: 'Safety Norm',
           droppable: true,
           norm: 'Never harm humans',
           hasReduce: true,
+          condition: "belief-1"
         },
       };
 
-      const allNodes: Node[] = [normNode];
+      const allNodes: Node[] = [normNode, condition];
       const result = NormReduce(normNode, allNodes);
-
       expect(result).toEqual({
         id: 'norm-1',
         label: 'Safety Norm',
         norm: 'Never harm humans',
+        critical: false,
+        condition: {
+          id: "belief-1", 
+          keyword: ""
+        },
       });
     });
 
@@ -426,6 +448,7 @@ describe('NormNode', () => {
         type: 'norm',
         position: { x: 0, y: 0 },
         data: {
+          ...JSON.parse(JSON.stringify(NormNodeDefaults)),
           label: 'Norm 1',
           droppable: true,
           norm: 'Be helpful',
@@ -438,6 +461,7 @@ describe('NormNode', () => {
         type: 'norm',
         position: { x: 100, y: 0 },
         data: {
+          ...JSON.parse(JSON.stringify(NormNodeDefaults)),
           label: 'Norm 2',
           droppable: true,
           norm: 'Be honest',
@@ -462,6 +486,7 @@ describe('NormNode', () => {
         type: 'norm',
         position: { x: 0, y: 0 },
         data: {
+          ...JSON.parse(JSON.stringify(NormNodeDefaults)),
           label: 'Empty Norm',
           droppable: true,
           norm: '',
@@ -481,6 +506,7 @@ describe('NormNode', () => {
         type: 'norm',
         position: { x: 0, y: 0 },
         data: {
+          ...JSON.parse(JSON.stringify(NormNodeDefaults)),
           label: 'Custom Label',
           droppable: false,
           norm: 'Test norm',
@@ -501,6 +527,7 @@ describe('NormNode', () => {
         type: 'norm',
         position: { x: 0, y: 0 },
         data: {
+          ...JSON.parse(JSON.stringify(NormNodeDefaults)),
           label: 'Test Norm',
           droppable: true,
           norm: 'Test',
@@ -513,6 +540,7 @@ describe('NormNode', () => {
         type: 'phase',
         position: { x: 100, y: 0 },
         data: {
+          ...JSON.parse(JSON.stringify(NormNodeDefaults)),
           label: 'Phase 1',
           droppable: true,
           children: [],
@@ -531,6 +559,7 @@ describe('NormNode', () => {
         type: 'norm',
         position: { x: 0, y: 0 },
         data: {
+          ...JSON.parse(JSON.stringify(NormNodeDefaults)),
           label: 'Test Norm',
           droppable: true,
           norm: 'Test',
@@ -543,6 +572,7 @@ describe('NormNode', () => {
         type: 'phase',
         position: { x: 100, y: 0 },
         data: {
+          ...JSON.parse(JSON.stringify(NormNodeDefaults)),
           label: 'Phase 1',
           droppable: true,
           children: [],
@@ -561,6 +591,7 @@ describe('NormNode', () => {
         type: 'norm',
         position: { x: 0, y: 0 },
         data: {
+          ...NormNodeDefaults,
           label: 'Test Norm',
           droppable: true,
           norm: 'Test',
@@ -582,6 +613,7 @@ describe('NormNode', () => {
         type: 'norm',
         position: { x: 0, y: 0 },
         data: {
+          ...JSON.parse(JSON.stringify(NormNodeDefaults)),
           label: 'Test Norm',
           droppable: true,
           norm: '',
@@ -627,12 +659,62 @@ describe('NormNode', () => {
       });
     });
 
+    it('should properly update the store when editing critical checkbox', async () => {
+      const mockNode: Node = {
+        id: 'norm-1',
+        type: 'norm',
+        position: { x: 0, y: 0 },
+        data: {
+          ...JSON.parse(JSON.stringify(NormNodeDefaults)),
+          label: 'Test Norm',
+          droppable: true,
+          norm: '',
+          hasReduce: true,
+          critical: false,
+        },
+      };
+
+      useFlowStore.setState({
+        nodes: [mockNode],
+        edges: [],
+      });
+
+      renderWithProviders(
+        <NormNode
+          id={mockNode.id}
+          type={mockNode.type as string}
+          data={mockNode.data as any}
+          selected={false}
+          isConnectable={true}
+          zIndex={0}
+          dragging={false}
+          selectable={true}
+          deletable={true}
+          draggable={true}
+          positionAbsoluteX={0}
+          positionAbsoluteY={0}
+        />
+      );
+
+      const checkbox = screen.getByLabelText('Critical:');
+      await user.click(checkbox);
+
+      await waitFor(() => {
+        const state = useFlowStore.getState();
+        expect(state.nodes).toHaveLength(1);
+        expect(state.nodes[0].id).toBe('norm-1');
+        expect(state.nodes[0].data.norm).toBe('');
+        expect(state.nodes[0].data.critical).toBe(true);
+      });
+    });
+
     it('should not affect other nodes when updating one norm node', async () => {
       const norm1: Node = {
         id: 'norm-1',
         type: 'norm',
         position: { x: 0, y: 0 },
         data: {
+          ...JSON.parse(JSON.stringify(NormNodeDefaults)),
           label: 'Norm 1',
           droppable: true,
           norm: 'Original norm 1',
@@ -645,6 +727,7 @@ describe('NormNode', () => {
         type: 'norm',
         position: { x: 100, y: 0 },
         data: {
+          ...JSON.parse(JSON.stringify(NormNodeDefaults)),
           label: 'Norm 2',
           droppable: true,
           norm: 'Original norm 2',
@@ -699,6 +782,7 @@ describe('NormNode', () => {
         type: 'norm',
         position: { x: 0, y: 0 },
         data: {
+          ...NormNodeDefaults,
           label: 'Test Norm',
           droppable: true,
           norm: 'haa haa fuyaaah - link',
@@ -729,21 +813,140 @@ describe('NormNode', () => {
       );
 
       const input = screen.getByPlaceholderText('Pepper should ...');
+      expect(input).toBeDefined()
 
-      await user.type(input, 'a');
+      await user.type(input, 'a{enter}');
       await waitFor(() => {
-        expect(useFlowStore.getState().nodes[0].data.norm).toBe('haa haa fuyaaah - link');
+        expect(useFlowStore.getState().nodes[0].data.norm).toBe('haa haa fuyaaah - linka');
       });
 
-      await user.type(input, 'b');
+      await user.type(input, 'b{enter}');
       await waitFor(() => {
-        expect(useFlowStore.getState().nodes[0].data.norm).toBe('haa haa fuyaaah - link');
+        expect(useFlowStore.getState().nodes[0].data.norm).toBe('haa haa fuyaaah - linkab');
       });
 
-      await user.type(input, 'c');
+      await user.type(input, 'c{enter}');
       await waitFor(() => {
-        expect(useFlowStore.getState().nodes[0].data.norm).toBe('haa haa fuyaaah - link');
-      }, { timeout: 3000 });
+        expect(useFlowStore.getState().nodes[0].data.norm).toBe('haa haa fuyaaah - linkabc');
+      });
+    });
+  });
+
+  describe('Integration beliefs', () => { 
+    it('should update visually when adding beliefs', async () => {
+      // Setup state
+      const mockNode: Node = {
+        id: 'norm-1',
+        type: 'norm',
+        position: { x: 0, y: 0 },
+        data: {
+          ...JSON.parse(JSON.stringify(NormNodeDefaults)),
+          label: 'Test Norm',
+          droppable: true,
+          norm: 'haa haa fuyaaah - link',
+          hasReduce: true,
+        }
+      };
+
+      const mockBelief: Node = {
+        id: 'basic_belief-1',
+        type: 'basic_belief',
+        position: {x:100, y:100},
+        data: {
+          ...JSON.parse(JSON.stringify(BasicBeliefNodeDefaults))
+        }
+      };
+
+      useFlowStore.setState({
+        nodes: [mockNode, mockBelief],
+        edges: [],
+      });
+       
+      // Simulate connecting
+      NormConnectionTarget(mockNode, mockBelief.id);
+      BasicBeliefConnectionSource(mockBelief, mockNode.id)
+      
+      renderWithProviders(
+        <div>
+        <NormNode
+          id={mockNode.id}
+          type={mockNode.type as string}
+          data={mockNode.data as any}
+          selected={false}
+          isConnectable={true}
+          zIndex={0}
+          dragging={false}
+          selectable={true}
+          deletable={true}
+          draggable={true}
+          positionAbsoluteX={0}
+          positionAbsoluteY={0}
+        />
+        <BasicBeliefNode
+          id={mockBelief.id}
+          type={mockBelief.type as string}
+          data={mockBelief.data as any}
+          selected={false}
+          isConnectable={true}
+          zIndex={0}
+          dragging={false}
+          selectable={true}
+          deletable={true}
+          draggable={true}
+          positionAbsoluteX={0}
+          positionAbsoluteY={0}
+        />
+        </div>
+      ); 
+
+      await waitFor(() => {
+        expect(screen.getByTestId('norm-condition-information')).toBeInTheDocument();
+      });
+
+
+    });
+  
+  it('should update the data when adding beliefs', async () => {
+      // Setup state
+      const mockNode: Node = {
+        id: 'norm-1',
+        type: 'norm',
+        position: { x: 0, y: 0 },
+        data: {
+          ...JSON.parse(JSON.stringify(NormNodeDefaults)),
+          label: 'Test Norm',
+          droppable: true,
+          norm: 'haa haa fuyaaah - link',
+          hasReduce: true,
+        }
+      };
+
+      const mockBelief1: Node = {
+        id: 'basic_belief-1',
+        type: 'basic_belief',
+        position: {x:100, y:100},
+        data: {
+          ...JSON.parse(JSON.stringify(BasicBeliefNodeDefaults))
+        }
+      };
+
+      useFlowStore.setState({
+        nodes: [mockNode, mockBelief1],
+        edges: [],
+      });
+       
+      // Simulate connecting
+      useFlowStore.getState().onConnect({
+        source: 'basic_belief-1',
+        target: 'norm-1',
+        sourceHandle: null,
+        targetHandle: null,
+      });
+   
+    
+      const state = useFlowStore.getState();
+      const updatedNorm = state.nodes.find(n => n.id === 'norm-1');
+      expect(updatedNorm?.data.condition).toEqual("basic_belief-1");
     });
   });
 });
