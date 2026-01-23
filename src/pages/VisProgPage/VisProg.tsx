@@ -164,6 +164,7 @@ function runProgram() {
     // when the program was sent to the backend successfully:
     useProgramStore.getState().setProgramState(structuredClone(program));
   }).catch(() => console.log("Failed to send program to the backend."));
+  console.log(program);
 }
 
 /**
