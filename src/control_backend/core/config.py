@@ -142,6 +142,20 @@ class SpeechModelSettings(BaseModel):
     openai_model_name: str = "small.en"
 
 
+class LoggingSettings(BaseModel):
+    """
+    Configuration for logging.
+
+    :ivar logging_config_file: Path to the logging configuration file.
+    :ivar experiment_log_directory: Location of the experiment logs. Must match the logging config.
+    :ivar experiment_logger_name: Name of the experiment logger. Must match the logging config.
+    """
+
+    logging_config_file: str = ".logging_config.yaml"
+    experiment_log_directory: str = "experiment_logs"
+    experiment_logger_name: str = "experiment"
+
+
 class Settings(BaseSettings):
     """
     Global application settings.
@@ -162,6 +176,8 @@ class Settings(BaseSettings):
     ui_url: str = "http://localhost:5173"
 
     ri_host: str = "localhost"
+
+    logging_settings: LoggingSettings = LoggingSettings()
 
     zmq_settings: ZMQSettings = ZMQSettings()
 
