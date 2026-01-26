@@ -223,7 +223,7 @@ docs/*
 !docs/conf.py
 
 # Generated files
-agentspeak.asl
+*.asl
 
 
 
