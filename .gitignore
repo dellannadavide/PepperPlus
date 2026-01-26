@@ -224,6 +224,7 @@ docs/*
 
 # Generated files
 *.asl
+experiment-*.log
 
 
 
