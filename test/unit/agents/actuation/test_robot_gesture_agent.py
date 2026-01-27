@@ -1,5 +1,5 @@
 import json
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 import zmq
@@ -17,6 +17,12 @@ def zmq_context(mocker):
     )
     mock_context.return_value = MagicMock()
     return mock_context
+
+
+@pytest.fixture(autouse=True)
+def mock_experiment_logger():
+    with patch("control_backend.agents.actuation.robot_gesture_agent.experiment_logger") as logger:
+        yield logger
 
 
 @pytest.mark.asyncio

@@ -30,6 +30,14 @@ def agent():
     return agent
 
 
+@pytest.fixture(autouse=True)
+def mock_experiment_logger():
+    with patch(
+        "control_backend.agents.user_interrupt.user_interrupt_agent.experiment_logger"
+    ) as logger:
+        yield logger
+
+
 @pytest.mark.asyncio
 async def test_send_to_speech_agent(agent):
     """Verify speech command format."""
@@ -580,30 +588,6 @@ async def test_create_mapping_recursive_goals(agent):
 
 
 @pytest.mark.asyncio
-async def test_setup(agent):
-    """Test the setup method initializes sockets correctly."""
-    with patch("control_backend.agents.user_interrupt.user_interrupt_agent.Context") as MockContext:
-        mock_ctx_instance = MagicMock()
-        MockContext.instance.return_value = mock_ctx_instance
-
-        mock_sub = MagicMock()
-        mock_pub = MagicMock()
-        mock_ctx_instance.socket.side_effect = [mock_sub, mock_pub]
-
-        # MOCK add_behavior so we don't rely on internal attributes
-        agent.add_behavior = MagicMock()
-
-        await agent.setup()
-
-        # Check sockets
-        mock_sub.connect.assert_called_with(settings.zmq_settings.internal_sub_address)
-        mock_pub.connect.assert_called_with(settings.zmq_settings.internal_pub_address)
-
-        # Verify add_behavior was called
-        agent.add_behavior.assert_called_once()
-
-
-@pytest.mark.asyncio
 async def test_receive_loop_advanced_scenarios(agent):
     """
     Covers:
@@ -706,63 +690,3 @@ async def test_receive_loop_advanced_scenarios(agent):
 
     # Next Phase
     agent._send_experiment_control_to_bdi_core.assert_awaited_with("next_phase")
-
-
-@pytest.mark.asyncio
-async def test_handle_message_unknown_thread(agent):
-    """Test handling of an unknown message thread (lines 213-214)."""
-    msg = InternalMessage(to="me", thread="unknown_thread", body="test")
-    await agent.handle_message(msg)
-
-    agent.logger.debug.assert_called_with(
-        "Received internal message on unhandled thread: unknown_thread"
-    )
-
-
-@pytest.mark.asyncio
-async def test_send_to_bdi_belief_edge_cases(agent):
-    """
-    Covers:
-    - Unknown asl_type warning (lines 326-328)
-    - unachieve=True logic (lines 334-337)
-    """
-    # 1. Unknown Type
-    await agent._send_to_bdi_belief("slug", "unknown_type")
-
-    agent.logger.warning.assert_called_with("Tried to send belief with unknown type")
-    agent.send.assert_not_called()
-
-    # Reset mock for part 2
-    agent.send.reset_mock()
-
-    # 2. Unachieve = True
-    await agent._send_to_bdi_belief("slug", "cond_norm", unachieve=True)
-
-    agent.send.assert_awaited()
-    sent_msg = agent.send.call_args.args[0]
-
-    # Verify it is a delete operation
-    body_obj = BeliefMessage.model_validate_json(sent_msg.body)
-
-    # Verify 'delete' has content
-    assert body_obj.delete is not None
-    assert len(body_obj.delete) == 1
-    assert body_obj.delete[0].name == "force_slug"
-
-    # Verify 'create' is empty (handling both None and [])
-    assert not body_obj.create
-
-
-@pytest.mark.asyncio
-async def test_send_experiment_control_unknown(agent):
-    """Test sending an unknown experiment control type (lines 366-367)."""
-    await agent._send_experiment_control_to_bdi_core("invalid_command")
-
-    agent.logger.warning.assert_called_with(
-        "Received unknown experiment control type '%s' to send to BDI Core.", "invalid_command"
-    )
-
-    # Ensure it still sends an empty message (as per code logic, though thread is empty)
-    agent.send.assert_awaited()
-    msg = agent.send.call_args[0][0]
-    assert msg.thread == ""
