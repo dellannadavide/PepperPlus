@@ -338,7 +338,7 @@ class BDICoreAgent(BaseAgent):
             yield
 
         @self.actions.add(".reply_with_goal", 3)
-        def _reply_with_goal(agent: "BDICoreAgent", term, intention):
+        def _reply_with_goal(agent, term, intention):
             """
             Let the LLM generate a response to a user's utterance with the current norms and a
             specific goal.
@@ -511,10 +511,6 @@ class BDICoreAgent(BaseAgent):
             self.add_behavior(self.send(msg))
 
             yield
-
-        @self.actions.add(".notify_ui", 0)
-        def _notify_ui(agent, term, intention):
-            pass
 
     async def _send_to_llm(self, text: str, norms: str, goals: str):
         """
