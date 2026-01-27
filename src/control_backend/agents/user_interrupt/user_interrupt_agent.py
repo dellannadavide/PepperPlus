@@ -1,4 +1,5 @@
 import json
+import logging
 
 import zmq
 from zmq.asyncio import Context
@@ -15,6 +16,8 @@ from control_backend.schemas.ri_message import (
     RIEndpoint,
     SpeechCommand,
 )
+
+experiment_logger = logging.getLogger(settings.logging_settings.experiment_logger_name)
 
 
 class UserInterruptAgent(BaseAgent):
@@ -296,6 +299,7 @@ class UserInterruptAgent(BaseAgent):
 
         :param text_to_say: The string that the robot has to say.
         """
+        experiment_logger.chat(text_to_say, extra={"role": "assistant"})
         cmd = SpeechCommand(data=text_to_say, is_priority=True)
         out_msg = InternalMessage(
             to=settings.agent_settings.robot_speech_name,

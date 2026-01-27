@@ -1,6 +1,7 @@
 import asyncio
 import copy
 import json
+import logging
 import time
 from collections.abc import Iterable
 
@@ -17,6 +18,9 @@ from control_backend.schemas.llm_prompt_message import LLMPromptMessage
 from control_backend.schemas.ri_message import GestureCommand, RIEndpoint, SpeechCommand
 
 DELIMITER = ";\n"  # TODO: temporary until we support lists in AgentSpeak
+
+
+experiment_logger = logging.getLogger(settings.logging_settings.experiment_logger_name)
 
 
 class BDICoreAgent(BaseAgent):
@@ -207,6 +211,9 @@ class BDICoreAgent(BaseAgent):
         else:
             term = agentspeak.Literal(name)
 
+        if name != "user_said":
+            experiment_logger.observation(f"Formed new belief: {name}{f'={args}' if args else ''}")
+
         self.bdi_agent.call(
             agentspeak.Trigger.addition,
             agentspeak.GoalType.belief,
@@ -243,6 +250,9 @@ class BDICoreAgent(BaseAgent):
         else:
             new_args = (agentspeak.Literal(arg) for arg in args)
             term = agentspeak.Literal(name, new_args)
+
+        if name != "user_said":
+            experiment_logger.observation(f"Removed belief: {name}{f'={args}' if args else ''}")
 
         result = self.bdi_agent.call(
             agentspeak.Trigger.removal,
@@ -385,6 +395,8 @@ class BDICoreAgent(BaseAgent):
                 thread="assistant_message",
                 body=str(message_text),
             )
+
+            experiment_logger.chat(str(message_text), extra={"role": "assistant"})
 
             self.add_behavior(self.send(chat_history_message))
 
