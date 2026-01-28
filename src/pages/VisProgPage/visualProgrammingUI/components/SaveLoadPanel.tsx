@@ -29,6 +29,8 @@ export default function SaveLoadPanel() {
       const text = await file.text();
       const parsed = JSON.parse(text) as SavedProject;
       if (!parsed.nodes || !parsed.edges) throw new Error("Invalid file format");
+      const {nodes, unregisterWarningsForId} = useFlowStore.getState();
+      nodes.forEach((node) => {unregisterWarningsForId(node.id);});
       setNodes(parsed.nodes);
       setEdges(parsed.edges);
     } catch (e) {
