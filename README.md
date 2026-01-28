@@ -27,3 +27,27 @@ npm run dev
 ```
 
 It should automatically reload when you save changes.
+
+## Git Hooks
+
+To activate automatic linting, branch name checks and commit message checks, run:
+
+```bash
+npm run prepare
+```
+
+You might get an error along the lines of `Can't install pre-commit with core.hooksPath` set. To fix this, simply unset the hooksPath by running:
+
+```bash
+git config --local --unset core.hooksPath
+```
+
+Then run the pre-commit install commands again.
+
+## Documentation
+
+Generate documentation webpages with the command:
+
+```shell
+npx typedoc --entryPointStrategy Expand src
+```
