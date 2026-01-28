@@ -1,3 +1,6 @@
+// This program has been developed by students from the bachelor Computer Science at Utrecht
+// University within the Software Project course.
+// © Copyright Utrecht University (Department of Information and Computing Sciences)
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import MonitoringPage from '../../../src/pages/MonitoringPage/MonitoringPage';
@@ -27,7 +30,7 @@ jest.mock('../../../src/pages/MonitoringPage/MonitoringPageAPI', () => ({
 // Mock VisProg functionality
 jest.mock('../../../src/pages/VisProgPage/VisProgLogic', () => ({
   graphReducer: jest.fn(),
-  runProgramm: jest.fn(),
+  runProgram: jest.fn(),
 }));
 
 // Mock Child Components to reduce noise (optional, but keeps unit test focused)
@@ -160,12 +163,12 @@ describe('MonitoringPage', () => {
 
       expect(VisProg.graphReducer).toHaveBeenCalled();
       expect(mockSetProgramState).toHaveBeenCalledWith({ phases: [{ id: 'new-phase' }] });
-      expect(VisProg.runProgramm).toHaveBeenCalled();
+      expect(VisProg.runProgram).toHaveBeenCalled();
     });
     
     test('Reset Experiment handles errors gracefully', async () => {
         const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-        (VisProg.runProgramm as jest.Mock).mockRejectedValue(new Error('Fail'));
+        (VisProg.runProgram as jest.Mock).mockRejectedValue(new Error('Fail'));
         
         render(<MonitoringPage />);
         await act(async () => {

@@ -1,6 +1,8 @@
+// This program has been developed by students from the bachelor Computer Science at Utrecht
+// University within the Software Project course.
+// © Copyright Utrecht University (Department of Information and Computing Sciences)
 import { Routes, Route, Link } from 'react-router'
 import './App.css'
-import TemplatePage from './pages/TemplatePage/Template.tsx'
 import Home from './pages/Home/Home.tsx'
 import Robot from './pages/Robot/Robot.tsx';
 import ConnectedRobots from './pages/ConnectedRobots/ConnectedRobots.tsx'
@@ -15,6 +17,7 @@ function App(){
   return (
     <>
       <header>
+        <span>© Utrecht University (ICS)</span>
         <Link to={"/"}>Home</Link>
         <button onClick={() => setShowLogs(!showLogs)}>Developer Logs</button>
       </header>
@@ -22,7 +25,6 @@ function App(){
         <main className={"flex-col align-center flex-1 scroll-y"}>
           <Routes>
             <Route path="/" element={<Home />} />
-            <Route path="/template" element={<TemplatePage />} />
             <Route path="/editor" element={<VisProg />} />
             <Route path="/robot" element={<Robot />} />
             <Route path="/ConnectedRobots" element={<ConnectedRobots />} />

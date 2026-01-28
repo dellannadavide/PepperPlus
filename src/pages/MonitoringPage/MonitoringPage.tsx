@@ -1,3 +1,6 @@
+// This program has been developed by students from the bachelor Computer Science at Utrecht
+// University within the Software Project course.
+// © Copyright Utrecht University (Department of Information and Computing Sciences)
 import React, { useCallback, useState } from 'react';
 import styles from './MonitoringPage.module.css';
 
@@ -15,7 +18,7 @@ import {
   type CondNormsStateUpdate, 
   type PhaseUpdate 
 } from "./MonitoringPageAPI";
-import { graphReducer, runProgramm } from '../VisProgPage/VisProgLogic.ts';
+import { graphReducer, runProgram } from '../VisProgPage/VisProgLogic.ts';
 
 // Types
 import type { NormNodeData } from '../VisProgPage/visualProgrammingUI/nodes/NormNode';
@@ -132,7 +135,7 @@ function useExperimentLogic() {
       setGoalIndex(0);
       setIsFinished(false);
 
-      await runProgramm();
+      await runProgram();
       console.log("Experiment & UI successfully reset.");
     } catch (err) {
       console.error("Failed to reset program:", err);
