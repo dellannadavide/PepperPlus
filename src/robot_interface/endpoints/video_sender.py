@@ -68,10 +68,10 @@ class VideoSender(SocketBase):
                         height_bytes = struct.pack('<I', height)
 
                         self.socket.send_multipart([width_bytes, height_bytes, raw_data])
+                except KeyboardInterrupt:
+                    logging.info("Video receiving loop interrupted by user.")
                 except:
                     logging.warn("Failed to retrieve video image from robot.")
-        except KeyboardInterrupt:
-            logging.info("Video receiving loop interrupted by user.")
         finally:
             vid_service.unsubscribe(vid_stream_name)
             logging.info("Unsubscribed from video stream.")
