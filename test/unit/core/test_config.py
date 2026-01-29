@@ -1,4 +1,10 @@
-"""Test if settings load correctly and environment variables override defaults."""
+"""
+This program has been developed by students from the bachelor Computer Science at Utrecht
+University within the Software Project course.
+© Copyright Utrecht University (Department of Information and Computing Sciences)
+--------------------------------------------------------------------------------
+Test if settings load correctly and environment variables override defaults.
+"""
 
 from control_backend.core.config import Settings
 
