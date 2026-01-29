@@ -2,7 +2,6 @@ import zmq
 import threading
 import logging
 
-import numpy as np
 import struct
 
 from robot_interface.endpoints.socket_base import SocketBase
