@@ -185,6 +185,9 @@ class LLMAgent(BaseAgent):
             full_message = ""
             current_chunk = ""
             async for token in self._stream_query_llm(messages):
+                if self._interrupted:
+                    return
+
                 full_message += token
                 current_chunk += token
 
