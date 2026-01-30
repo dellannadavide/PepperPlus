@@ -23,6 +23,8 @@ export type WarningType =
   | 'PLAN_IS_UNDEFINED'
   | 'INCOMPLETE_PROGRAM'
   | 'NOT_CONNECTED_TO_PROGRAM'
+  | 'ELEMENT_STARTS_WITH_NUMBER' //(non-phase)elements are not allowed to be or start with a number
+  | 'DUPLICATE_ELEMENT_NAME' // elements are not allowed to have the same name as another element
   | string
 
 export type WarningSeverity =

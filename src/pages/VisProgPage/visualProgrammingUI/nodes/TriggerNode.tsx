@@ -115,12 +115,27 @@ export default function TriggerNode(props: NodeProps<TriggerNode>) {
       description: "This triggerNode is missing a plan, please make sure to create a plan by using the create plan button"
     };
 
-    if (!data.plan && outputCons.length !== 0){
+    if ((!data.plan || data.plan.steps?.length === 0) && outputCons.length !== 0){
       registerWarning(noPlanWarning);
       return;
     }
     unregisterWarning(props.id, noPlanWarning.type);
   },[data.plan, outputCons.length, props.id, registerWarning, unregisterWarning])
+
+  useEffect(() => {
+  const name = data.name || "";
+  
+  if (/^\d/.test(name)) {
+    registerWarning({
+      scope: { id: props.id },
+      type: 'ELEMENT_STARTS_WITH_NUMBER',
+      severity: 'ERROR',
+      description: "Trigger names are not allowed to start with a number."
+    });
+  } else {
+    unregisterWarning(props.id, 'ELEMENT_STARTS_WITH_NUMBER');
+  }
+}, [data.name, props.id, registerWarning, unregisterWarning]);
   return <>
 
     <Toolbar nodeId={props.id} allowDelete={true}/>
