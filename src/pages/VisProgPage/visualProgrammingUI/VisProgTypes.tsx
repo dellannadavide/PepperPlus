@@ -97,6 +97,11 @@ export type FlowState = {
   updateNodeData: (nodeId: string, data: object) => void;
 
   /**
+   * Validates that all node names are unique across the workspace.
+   */
+  validateDuplicateNames: (nodes: Node[]) => void;
+
+  /**
    * Adds a new node to the flow.
    * @param node - the Node object to add
    */
