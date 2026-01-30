@@ -4,8 +4,7 @@
 import { Routes, Route, Link } from 'react-router'
 import './App.css'
 import Home from './pages/Home/Home.tsx'
-import Robot from './pages/Robot/Robot.tsx';
-import ConnectedRobots from './pages/ConnectedRobots/ConnectedRobots.tsx'
+import UserManual from './pages/Manuals/Manuals.tsx';
 import VisProg from "./pages/VisProgPage/VisProg.tsx";
 import {useState} from "react";
 import Logging from "./components/Logging/Logging.tsx";
@@ -26,8 +25,7 @@ function App(){
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/editor" element={<VisProg />} />
-            <Route path="/robot" element={<Robot />} />
-            <Route path="/ConnectedRobots" element={<ConnectedRobots />} />
+            <Route path="/user_manual" element={<UserManual />} />
         </Routes>
         </main>
         {showLogs && <Logging />}
