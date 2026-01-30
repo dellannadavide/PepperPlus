@@ -7,7 +7,7 @@ University within the Software Project course.
 from enum import Enum
 from typing import Literal
 
-from pydantic import UUID4, BaseModel
+from pydantic import UUID4, BaseModel, field_validator
 
 
 class ProgramElement(BaseModel):
@@ -23,6 +23,13 @@ class ProgramElement(BaseModel):
 
     # To make program elements hashable
     model_config = {"frozen": True}
+
+    @field_validator("name")
+    @classmethod
+    def name_must_not_start_with_number(cls, v: str) -> str:
+        if v and v[0].isdigit():
+            raise ValueError('Field "name" must not start with a number.')
+        return v
 
 
 class LogicalOperator(Enum):
@@ -105,6 +112,7 @@ class InferredBelief(ProgramElement):
     left: Belief
     right: Belief
 
+
 class EmotionBelief(ProgramElement):
     """
     Represents a belief that is set when a certain emotion is detected.
@@ -114,6 +122,7 @@ class EmotionBelief(ProgramElement):
 
     name: str = ""
     emotion: str
+
 
 class Norm(ProgramElement):
     """
