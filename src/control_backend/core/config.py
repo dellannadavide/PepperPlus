@@ -1,4 +1,8 @@
 """
+This program has been developed by students from the bachelor Computer Science at Utrecht
+University within the Software Project course.
+© Copyright Utrecht University (Department of Information and Computing Sciences)
+--------------------------------------------------------------------------------
 An exhaustive overview of configurable options. All of these can be set using environment variables
 by nesting with double underscores (__). Start from the ``Settings`` class.
 

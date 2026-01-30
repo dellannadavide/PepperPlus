@@ -1,3 +1,9 @@
+"""
+This program has been developed by students from the bachelor Computer Science at Utrecht
+University within the Software Project course.
+© Copyright Utrecht University (Department of Information and Computing Sciences)
+"""
+
 from fastapi.routing import APIRoute
 
 from control_backend.api.v1.router import api_router  # <--- corrected import
