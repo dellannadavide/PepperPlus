@@ -28,6 +28,14 @@ npm run dev
 
 It should automatically reload when you save changes.
 
+## Environment
+
+Copy `.env.example` to `.env.local` and adjust values as needed:
+
+```shell
+cp .env.example .env.local
+```
+
 ## Git Hooks
 
 To activate automatic linting, branch name checks and commit message checks, run:
