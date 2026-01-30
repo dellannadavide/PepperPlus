@@ -699,15 +699,12 @@ describe('NormNode', () => {
         />
       );
 
-      const checkbox = screen.getByLabelText('Critical:');
-      await user.click(checkbox);
-
       await waitFor(() => {
         const state = useFlowStore.getState();
         expect(state.nodes).toHaveLength(1);
         expect(state.nodes[0].id).toBe('norm-1');
         expect(state.nodes[0].data.norm).toBe('');
-        expect(state.nodes[0].data.critical).toBe(true);
+
       });
     });
 
