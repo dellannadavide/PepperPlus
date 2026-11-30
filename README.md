@@ -6,19 +6,39 @@ This repository holds the final delivery (January 2026) of the Pepper+ student t
 
 ## What a researcher can do
 
-**Design a program (Program Editor).** A program is a graph of nodes, built by dragging nodes from a sidebar and connecting them:
+### Design a program (Program Editor)
 
-- **Start / End**: the entry and exit points of the program.
-- **Phase**: phases run in sequence and give the interaction its structure. Each phase has its own goals, norms and triggers.
-- **Goal**: something Pepper should achieve during the phase, for example "find out the user's name". Goals can have sub-goals, and a goal that can fail must be met before the program moves to the next phase.
-- **Norm**: a rule for Pepper's behaviour, for example "talk like a pirate". A norm becomes *conditional* when a belief is attached to it.
-- **Trigger**: actions that fire whenever a condition holds, for example offering food whenever the user says "I'm hungry".
-- **Belief** and **AND/OR**: the conditions that norms and triggers depend on, combinable into more complex conditions.
-- **Plans**: sequences of actions (speech, or gestures chosen directly or by expression tag) built in a dedicated Plan Editor.
+A program is a graph of nodes, built by dragging nodes from a sidebar and connecting them.
 
-The editor checks the program as you build it, with a warning sidebar that points to problem nodes. It also supports undo/redo and saving and loading programs locally. **Run Program** compiles the graph and starts the experiment.
+![The Program Editor](docs/images/program-editor.png)
 
-**Run and monitor an experiment (Monitoring Page).** While an experiment runs, the researcher sees the current phase and the overall progress, and which goals, norms and triggers are active or achieved. Live logs show what the robot heard and said, and the robot connection status is always visible. The researcher can also step in by skipping, pausing or restarting phases, overriding a goal's or trigger's status, making Pepper perform a gesture, or making it say predefined or custom sentences.
+*The Program Editor: (1) End node, (2) Start node, (3) a connection, (4) Run Program, (5) Undo/Redo, (6) drag-and-drop node bar, (7) save/load graph, (8) warning sidebar (collapsed), (9) live debug logs.*
+
+| Node | What it does |
+|---|---|
+| <img src="docs/images/node-start.png" height="45" alt="Start node"> <img src="docs/images/node-end.png" height="45" alt="End node"> | **Start / End**: the entry and exit points. The program runs every phase in the chain between them. |
+| <img src="docs/images/node-phase.png" width="280" alt="Phase node"> | **Phase**: phases run in sequence and give the interaction its structure. Each phase has its own goals, norms and triggers. |
+| <img src="docs/images/node-goal.png" width="280" alt="Goal node"> | **Goal**: something Pepper should achieve during the phase, for example "find out the user's name". Goals can have sub-goals, and a goal that can fail must be met before the program moves to the next phase. |
+| <img src="docs/images/node-norm.png" width="280" alt="Norm node"> | **Norm**: a rule for Pepper's behaviour, for example "talk like a pirate". A norm becomes *conditional* when a belief is attached to it. |
+| <img src="docs/images/node-trigger.png" width="280" alt="Trigger node"> | **Trigger**: actions that fire whenever a condition holds, for example offering food whenever the user says "I'm hungry". |
+| <img src="docs/images/node-belief.png" width="280" alt="Belief node"> | **Belief**: a condition (for example a keyword the user says) that a norm or trigger depends on. |
+| <img src="docs/images/node-and-or.png" width="110" alt="AND/OR node"> | **AND/OR**: combines two beliefs, or the output of other AND/OR nodes, into a more complex condition. |
+
+Goals and triggers carry **plans**: sequences of actions built in the Plan Editor. An action is either speech or a gesture, and a gesture can be chosen directly or picked at random from those that match an expression tag.
+
+<img src="docs/images/plan-editor.png" width="600" alt="The Plan Editor">
+
+The editor checks the program as you build it. A warning sidebar lists problems for the whole program and for single nodes, and clicking a warning jumps to the node it refers to. The editor also supports undo/redo and saving and loading programs locally. **Run Program** compiles the graph and starts the experiment.
+
+### Run and monitor an experiment (Monitoring Page)
+
+While an experiment runs, the researcher sees the current phase and the overall progress, and which goals, norms and triggers are active or achieved. Live logs show what the robot heard and said, and the robot connection status is always visible. The researcher can also step in by skipping, pausing or restarting phases, overriding a goal's or trigger's status, making Pepper perform a gesture, or making it say predefined or custom sentences.
+
+![The Monitoring Page](docs/images/monitoring-page.png)
+
+*The Monitoring Page: (1) experiment overview, (2) phase progress, (3) program controls (pause, resume, skip phase, restart), (4) robot connection status, (5) interaction logs, (6) phase overview, (7) status indicators (click to override), (8) gestures, (9) predefined speech, (10) custom speech.*
+
+Screenshots are taken from the [user manual](manuals/user_manual.pdf).
 
 ## Architecture
 
